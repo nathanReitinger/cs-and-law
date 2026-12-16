@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>&sect;03 Data &amp; privacy, part two: databases &middot; CS&amp;Law</title>
+<meta name="description" content="How do databases work, and why does “anonymized” data so often fail to stay anonymous? Students write SQL against a mock survey, then put names back on it by joining a public registry on ZIP code, gender, and birth date: Latanya Sweeney&#x27;s famous attack in a few lines. Then the defenses: k-anonymity, secure computation, synthetic data, and differential privacy.">
+<meta name="author" content="Nathan Reitinger">
+<meta property="og:title" content="§03 Data &amp; privacy, part two: databases · CS&amp;Law">
+<meta property="og:description" content="How do databases work, and why does “anonymized” data so often fail to stay anonymous? Students write SQL against a mock survey, then put names back on it by joining a public registry on ZIP code, gender, and birth date: Latanya Sweeney&#x27;s famous attack in a few lines. Then the defenses: k-anonymity, secure computation, synthetic data, and differential privacy.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://nathanreitinger.github.io/cs-and-law/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3efe6">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>(function(){try{var t=localStorage.getItem('cslaw-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="logo" href="../" aria-label="CS&amp;Law home"><span class="logo__mark">CS<i>&amp;</i>Law</span><span class="logo__meta">BUSCOM 615 / Fall 2026</span></a>
+  <nav class="nav" aria-label="Site">
+    <a href="../#course" aria-current="page"><span class="n">01</span>Course</a>
+    <a href="../demos/"><span class="n">02</span>Demo Lab</a>
+    <a href="../syllabus.html"><span class="n">03</span>Syllabus</a>
+    <a href="../teach.html"><span class="n">04</span>Teach it</a>
+  </nav>
+  <div class="head-tools">
+    <span class="clock" data-clock title="Local time where the seminar meets">Chicago <b>--:--:--</b></span>
+    <button class="theme-toggle" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 0 0 13V1.5Z" fill="currentColor"/><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+    <button class="menu-btn" type="button" aria-expanded="false">Menu</button>
+  </div>
+</div></header>
+<main id="main">
+<header class="phead phead--class"><div class="wrap" style="position:relative">
+  <span class="bignum" aria-hidden="true">03</span>
+  <div class="phead__kicker"><a href="../#course">&larr; All classes</a><span>&sect;03</span><span>Tuesday, September 8, 2026</span></div>
+  <h1>Data &amp; privacy, part two:<br><em>databases</em></h1>
+  <p class="phead__lede">How do databases work, and why does &ldquo;anonymized&rdquo; data so often fail to stay anonymous? Students write SQL against a mock survey, then put names back on it by joining a public registry on ZIP code, gender, and birth date: Latanya Sweeney's famous attack in a few lines. Then the defenses: k-anonymity, secure computation, synthetic data, and differential privacy.</p>
+  <div class="tech-line"><span class="badge badge--class">Data &amp; databases</span><span>Database systems &middot; SQL &middot; joins &middot; k-anonymity &middot; differential privacy</span></div>
+</div></header>
+<div class="wrap cbody">
+  <div class="cbody__main">
+    <section><div class="h-label"><span class="idx">01</span>The demos</div><article class="dcard reveal" id="demo-dbms">
+  <div>
+    <div class="dcard__top"><span class="badge badge--nb">Notebook</span><span class="badge badge--class">&sect;03 &middot; Data &amp; privacy II</span></div>
+    <h3>Databases &amp; re-identification</h3>
+    <p>A Colab notebook that teaches SELECT, WHERE, and JOIN on mock data, then re-identifies survey respondents by joining on ZIP code, gender, and birth date. It also includes a wine-label dataset for a trademark research question and fuzzy string matching.</p>
+    <p class="why"><b>In class.</b> The backbone of the third class. Students write each query themselves before running it.</p>
+    
+    <div class="dcard__acts"><a class="btn btn--hl" href="../notebooks/03-databases.html">Read the notebook <span class="arr">&rarr;</span></a><a class="btn" href="https://colab.research.google.com/github/nathanReitinger/cs-and-law/blob/main/notebooks/03-databases.ipynb" target="_blank" rel="noopener">Open in Colab &nearr;</a></div>
+  </div>
+  <a class="dcard__shot" href="../notebooks/03-databases.html" style="background-image:url('../assets/img/shots/dbms.jpg')" aria-label="Open Databases &amp; re-identification"></a>
+</article><article class="dcard reveal" id="demo-reidentify">
+  <div>
+    <div class="dcard__top"><span class="badge badge--here">Runs here</span><span class="badge badge--class">&sect;03 &middot; Data &amp; privacy II</span></div>
+    <h3>Re-identify the survey</h3>
+    <p>A guided SQL lab with the class's mock tables: an "anonymous" cookie survey and a public, identified registry. Six short steps take you from your first SELECT to the JOIN that puts names back on the answers, and then show why it works. The database runs in your browser.</p>
+    <p class="why"><b>In class.</b> The live version of the linkage attack from the third class, made so anyone can try it in five minutes.</p>
+    
+    <div class="dcard__acts"><a class="btn btn--hl" href="../demos/reidentify/">Launch the demo <span class="arr">&rarr;</span></a></div>
+  </div>
+  <a class="dcard__shot" href="../demos/reidentify/" style="background-image:url('../assets/img/shots/reidentify.jpg')" aria-label="Open Re-identify the survey"></a>
+</article></section>
+    <section><div class="h-label"><span class="idx">02</span>In the room</div><ol class="agenda"><li><div><b>Relational databases.</b> Tables, keys, and SQL: <code>SELECT</code>, <code>WHERE</code>, <code>AND</code>, and the <code>JOIN</code>.</div></li><li><div><b>Re-identification, live.</b> An anonymous survey joined to an identified registry on {ZIP, gender, birth date}.</div></li><li><div><b>What counts as identifying.</b> PII in the statutes (Schwartz &amp; Solove) against PII in practice (Ohm).</div></li><li><div><b>Defenses.</b> k-anonymity; an average salary computed without anyone revealing theirs; synthetic data; differential privacy by randomized response.</div></li><li><div><b>A paper idea.</b> Count the tells of AI-written text, like the em dash, in pro se court filings.</div></li></ol></section>
+    <section><div class="h-label"><span class="idx">03</span>For discussion</div><ol class="prompts"><li>If a dataset can be re-identified by joining it with another, is it personal data? Who is responsible: the publisher or the person who joins?</li><li>Cohen and Nissim give &ldquo;singling out&rdquo; a mathematical definition. Should courts adopt formal definitions of legal terms?</li></ol></section>
+    
+  </div>
+  <aside class="aside" aria-label="Readings"><div class="rgroup"><div class="rgroup__t"><span>Assigned reading</span><span>5</span></div><ul class="readings"><li class="reading"><span class="cite"><i>Weaving Technology and Policy Together to Maintain Confidentiality</i><br><span class="muted">Latanya Sweeney &middot; 25 J.L. Med. &amp; Ethics 98 (1997)</span></span><span class="meta"><span class="pages">Read: 98&ndash;102</span><a href="https://doi.org/10.1111/j.1748-720X.1997.tb01885.x" target="_blank" rel="noopener">doi.org &nearr;</a></span></li><li class="reading"><span class="cite"><i>Privacy and Synthetic Datasets</i><br><span class="muted">Steven M. Bellovin, Preetam K. Dutta &amp; Nathan Reitinger &middot; 22 Stan. Tech. L. Rev. 1 (2019)</span></span><span class="meta"><span class="pages">Read: 9&ndash;21</span><a href="https://law.stanford.edu/publications/privacy-and-synthetic-datasets/" target="_blank" rel="noopener">law.stanford.edu &nearr;</a></span></li><li class="reading"><span class="cite"><i>Broken Promises of Privacy: Responding to the Surprising Failure of Anonymization</i><br><span class="muted">Paul Ohm &middot; 57 UCLA L. Rev. 1701 (2010)</span></span><span class="meta"><a href="https://www.uclalawreview.org/broken-promises-of-privacy-responding-to-the-surprising-failure-of-anonymization-2/" target="_blank" rel="noopener">uclalawreview.org &nearr;</a></span></li><li class="reading"><span class="cite"><i>Towards Formalizing the GDPR's Notion of Singling Out</i><br><span class="muted">Aloni Cohen &amp; Kobbi Nissim &middot; 117 Proc. Nat'l Acad. Sci. 8344 (2020)</span></span><span class="meta"><span class="pages">Read: 8344&ndash;47</span><a href="https://doi.org/10.1073/pnas.1914598117" target="_blank" rel="noopener">doi.org &nearr;</a></span></li><li class="reading"><span class="cite"><i>The PII Problem: Privacy and a New Concept of Personally Identifiable Information</i><br><span class="muted">Paul M. Schwartz &amp; Daniel J. Solove &middot; 86 N.Y.U. L. Rev. 1814 (2011)</span></span><span class="meta"><span class="pages">Read: 1814&ndash;47</span><a href="https://nyulawreview.org/issues/volume-86-number-6/the-pii-problem-privacy-and-a-new-concept-of-personally-identifiable-information/" target="_blank" rel="noopener">nyulawreview.org &nearr;</a></span></li></ul></div><div class="rgroup"><div class="rgroup__t"><span>Optional</span><span>1</span></div><ul class="readings"><li class="reading"><span class="cite"><i>Database System Concepts</i><br><span class="muted">Abraham Silberschatz, Henry F. Korth &amp; S. Sudarshan &middot; McGraw-Hill (7th ed. 2020)</span></span><span class="meta"><span class="pages">Read: 1&ndash;29, 65&ndash;79</span><a href="https://www.db-book.com/" target="_blank" rel="noopener">db-book.com &nearr;</a></span></li></ul></div></aside>
+</div>
+<nav class="pager wrap" aria-label="Classes"><a href="02.html"><span class="k">&larr; &sect;02</span><br><span class="t">Data &amp; privacy I</span></a><a href="04.html"><span class="k">&sect;04 &rarr;</span><br><span class="t">The internet I</span></a></nav>
+</main>
+<footer class="site-foot"><div class="wrap">
+  <div class="foot-grid">
+    <div class="col-a">
+      <p class="foot-credit">Computer Science and the Law was designed, top to bottom, and is taught by <a href="https://www.law.northwestern.edu/faculty/profiles/nathanreitinger/" target="_blank" rel="noopener">Nathan Reitinger</a>.</p>
+      <p class="caps muted">Northwestern Pritzker School of Law &middot; BUSCOM 615 &middot; first taught Fall 2026</p>
+    </div>
+    <div class="col-b"><h4>This site</h4><ul>
+      <li><a href="../#course">Course outline</a></li>
+      <li><a href="../demos/">The Demo Lab</a></li>
+      <li><a href="../syllabus.html">Syllabus</a></li>
+      <li><a href="../teach.html">Teach it</a></li>
+      <li><a href="https://github.com/nathanReitinger/cs-and-law" target="_blank" rel="noopener">Source on GitHub &nearr;</a></li>
+    </ul></div>
+    <div class="col-c"><h4>Demo repositories</h4><ul><li><a href="https://github.com/nathanReitinger/roommates.com-demo" target="_blank" rel="noopener">Pizza poll &nearr;</a></li><li><a href="https://github.com/nathanReitinger/privacyWaves" target="_blank" rel="noopener">Panopti &nearr;</a></li><li><a href="https://github.com/nathanReitinger/ML-basics-groupCoding" target="_blank" rel="noopener">Group Python lab &nearr;</a></li><li><a href="https://github.com/nathanReitinger/simsim" target="_blank" rel="noopener">simsim &nearr;</a></li><li><a href="https://github.com/nathanReitinger/gandalf" target="_blank" rel="noopener">Gandalf &nearr;</a></li><li><a href="https://github.com/nathanReitinger/dialin-1986" target="_blank" rel="noopener">Dial-In 1986 &nearr;</a></li><li><a href="https://github.com/nathanReitinger/smash" target="_blank" rel="noopener">Stack Smash Stepper &nearr;</a></li></ul></div>
+  </div>
+  <div class="foot-mark" aria-hidden="true">CS<i>&amp;</i>Law</div>
+  <div class="foot-base">
+    <span>&copy; 2026 Nathan Reitinger</span>
+    <span>No cookies &middot; no trackers &middot; no analytics</span>
+    <span>Set in Instrument Serif, Newsreader &amp; JetBrains Mono</span>
+  </div>
+</div></footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% block page %}instructor{% endblock %}
+{% block title %}Instructor · {{ s.title }}{% endblock %}
+{% block body_class %}instructor{% endblock %}
+{% block body %}
+<header class="i-header">
+  <a class="i-brand" href="#results" title="{{ s.title }}" aria-label="{{ s.title }}, instructor: results">
+    <span class="home-icon">{% include "_icon.html" %}</span>
+    <span class="i-role">Instructor</span>
+  </a>
+  <nav class="tabs" aria-label="Sections">
+    <a class="tab" href="#results" data-tab="results">Results</a>
+    <a class="tab" href="#present" data-tab="present">Present</a>
+    <a class="tab" href="#builder" data-tab="builder">Builder</a>
+    <a class="tab" href="#settings" data-tab="settings">Settings</a>
+  </nav>
+  <div class="i-tools">
+    <span class="live" id="live" data-state="live"><span class="live-dot" aria-hidden="true"></span><span class="live-text">Live</span></span>
+    <a class="text-link" href="/" target="_blank" rel="noopener">Student page <span aria-hidden="true">&nearr;</span></a>
+    <button class="look-btn" type="button" data-theme-button aria-haspopup="dialog" aria-expanded="false" aria-label="Text and colors"><span aria-hidden="true">Aa</span></button>
+  </div>
+</header>
+
+<main class="i-main" id="main">
+
+  <!-- Results -->
+  <section class="i-view" id="view-results" data-view="results" aria-labelledby="h-results">
+    <div class="share">
+      <div class="share-text">
+        <p class="eyebrow">Send students to</p>
+        <p class="share-url" id="share-url"></p>
+        <div class="share-actions">
+          <button class="btn" type="button" id="copy-link">Copy link</button>
+          <label class="switch">
+            <input type="checkbox" id="accepting-results" data-accepting>
+            <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+            <span class="switch-label">Accepting answers</span>
+          </label>
+        </div>
+      </div>
+      <div class="qr-tile" id="share-qr" data-qr aria-hidden="true" hidden></div>
+    </div>
+
+    <div class="rwrap">
+      <div class="rtabs" role="tablist" aria-label="Results">
+        <button class="rtab" type="button" role="tab" id="rt-overview" data-rtab="overview" aria-controls="rp-overview" aria-selected="true">Overview</button>
+        <button class="rtab" type="button" role="tab" id="rt-votes" data-rtab="votes" aria-controls="rp-votes" aria-selected="false" tabindex="-1">Results</button>
+        <button class="rtab" type="button" role="tab" id="rt-trends" data-rtab="trends" aria-controls="rp-trends" aria-selected="false" tabindex="-1">Trends</button>
+        <button class="rtab" type="button" role="tab" id="rt-cases" data-rtab="cases" aria-controls="rp-cases" aria-selected="false" tabindex="-1">Cases</button>
+      </div>
+
+      <!-- Overview: who has taken it, how far along they are, what stands out -->
+      <section class="rpanel" id="rp-overview" role="tabpanel" aria-labelledby="rt-overview" tabindex="-1">
+        <h1 class="sr-only" id="h-results">Results</h1>
+        <section class="progress-panel" aria-label="Progress">
+          <div class="stats" role="group" aria-label="Totals">
+            <div class="stat"><span class="stat-num" id="stat-opened">0</span><span class="stat-label">opened the link</span></div>
+            <div class="stat"><span class="stat-num" id="stat-started">0</span><span class="stat-label">answered at least one</span></div>
+            <div class="stat"><span class="stat-num" id="stat-completed">0</span><span class="stat-label">answered everything</span></div>
+            <div class="stat"><span class="stat-num" id="stat-answers">0</span><span class="stat-label">answers in all</span></div>
+          </div>
+          <div class="class-progress" id="class-progress" hidden>
+            <p class="cp-head"><span class="kicker">How far along the class is</span><b class="cp-pct" id="cp-pct"></b></p>
+            <div class="cp-bar" aria-hidden="true"><span id="cp-fill"></span></div>
+          </div>
+          <div class="strip-wrap" id="strip-wrap" hidden>
+            <div class="strip" id="strip" role="img"></div>
+            <p class="strip-note" id="strip-note"></p>
+          </div>
+        </section>
+
+        <section class="warmup-panel" id="warmup-panel" aria-labelledby="h-warmup" hidden>
+          <h2 class="kicker" id="h-warmup">Warm-up</h2>
+          <div class="wu-list" id="wu-list"></div>
+        </section>
+
+        <section class="highlights" id="highlights" aria-labelledby="h-highlights" hidden>
+          <h2 class="kicker" id="h-highlights">What stands out</h2>
+          <div class="hl-grid" id="hl-grid"></div>
+        </section>
+
+      <details class="grid-panel" id="grid-panel">
+        <summary>
+          <span class="summary-title">Each student&rsquo;s answers</span>
+          <span class="summary-note" id="grid-note">One row per anonymous student, numbered in the order they opened the link.</span>
+        </summary>
+        <div class="matrix-wrap" id="matrix-wrap"></div>
+        <p class="legend"><span class="cell yes" aria-hidden="true"></span> Yes <span class="cell no" aria-hidden="true"></span> No <span class="cell none" aria-hidden="true"></span> Skipped</p>
+      </details>
+
+        <p class="downloads"><a href="/instructor/responses.csv">Download answers (CSV)</a></p>
+      </section>
+
+      <!-- Results: every scenario as a tile, in blocks along the scale -->
+      <section class="rpanel" id="rp-votes" role="tabpanel" aria-labelledby="rt-votes" tabindex="-1" hidden>
+        <div class="rp-head">
+          <h2 class="section-title">How the class voted</h2>
+          <p class="view-note">Each block is one of your groups, in order along the scale. Each tile is a scenario, with the share of the class that called it hacking and the exact yes and no counts. Click a tile to read its real case.</p>
+        </div>
+        <div class="glass" id="tiles"></div>
+        <p class="empty" id="tiles-empty" hidden>No scenarios are showing. Add or unhide some in the Builder.</p>
+      </section>
+
+      <!-- Trends: the class against the courts, and across the groups -->
+      <section class="rpanel" id="rp-trends" role="tabpanel" aria-labelledby="rt-trends" tabindex="-1" hidden>
+        <div class="rp-head">
+          <h2 class="section-title">The class and the courts</h2>
+          <p class="view-note" id="align-note"></p>
+        </div>
+        <div class="align-cards" id="align-cards"></div>
+        <div class="tr-charts" id="tr-charts">
+          <figure class="tr-fig tr-wide">
+            <figcaption><h3 class="tr-title">Every vote, and how its case came out</h3>
+              <p class="tr-note">On the left, every yes and no on a scenario with a real case. On the right, how those cases came out. Purple flows match the outcome, gray ones don’t, and pale ones went to cases that were never settled.</p></figcaption>
+            <div class="chart-box ch-sankey" id="ch-r-sankey"></div>
+          </figure>
+          <figure class="tr-fig">
+            <figcaption><h3 class="tr-title">The trend across your groups</h3>
+              <p class="tr-note">The share who called it hacking in each group, on average, for everyone and split by the warm-up answer.</p></figcaption>
+            <div class="chart-box" id="ch-r-trend"></div>
+          </figure>
+          <figure class="tr-fig">
+            <figcaption><h3 class="tr-title">How closely each of you matched the courts</h3>
+              <p class="tr-note">Each student’s share of answers that matched how a decided case came out. Cases that were never settled don’t count.</p></figcaption>
+            <div class="chart-box" id="ch-r-match"></div>
+          </figure>
+          <figure class="tr-fig tr-wide">
+            <figcaption><h3 class="tr-title">How strict each of you was</h3>
+              <p class="tr-note">How many scenarios each student called hacking.</p></figcaption>
+            <div class="chart-box" id="ch-r-hist"></div>
+          </figure>
+        </div>
+        <p class="empty" id="tr-off" hidden>The charts couldn’t load. Check the internet connection, then reload the page.</p>
+      </section>
+
+      <!-- Cases: what really happened in each scenario's real case -->
+      <section class="rpanel" id="rp-cases" role="tabpanel" aria-labelledby="rt-cases" tabindex="-1" hidden>
+        <div class="cases">
+          <nav class="case-list" id="case-list" aria-label="Scenarios"></nav>
+          <article class="case-detail" id="case-detail"></article>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- Present: the results dashboard, for showing the class -->
+  <section class="i-view dash" id="view-present" data-view="present" aria-label="Present" hidden>
+    <header class="dash-head">
+      <div class="dh-text">
+        <p class="kicker" id="dh-course"></p>
+        <h1 class="dh-title" id="dh-title"></h1>
+        <p class="dh-sub" id="dh-sub"></p>
+      </div>
+      <div class="dh-join"><div class="qr-tile" data-qr aria-hidden="true" hidden></div><p class="dh-url" id="dh-url"></p></div>
+    </header>
+    <div class="dash-nav">
+      <div class="dash-tabs" role="tablist" aria-label="Results">
+        <button class="dash-tab" type="button" role="tab" id="dt-hacker" aria-controls="dp-hacker" aria-selected="true" data-dash="hacker"><span class="dt-num">1</span>Who&rsquo;s a hacker?</button>
+        <button class="dash-tab" type="button" role="tab" id="dt-scale" aria-controls="dp-scale" aria-selected="false" tabindex="-1" data-dash="scale"><span class="dt-num">2</span>The scale</button>
+        <button class="dash-tab" type="button" role="tab" id="dt-courts" aria-controls="dp-courts" aria-selected="false" tabindex="-1" data-dash="courts"><span class="dt-num">3</span>The courts</button>
+        <button class="dash-tab" type="button" role="tab" id="dt-insights" aria-controls="dp-insights" aria-selected="false" tabindex="-1" data-dash="insights"><span class="dt-num">4</span>Insights</button>
+      </div>
+      <button class="btn quiet dash-full" type="button" id="dash-full">Full screen</button>
+    </div>
+    <div class="dash-panel" role="tabpanel" id="dp-hacker" aria-labelledby="dt-hacker" tabindex="0"></div>
+    <div class="dash-panel" role="tabpanel" id="dp-scale" aria-labelledby="dt-scale" tabindex="0" hidden></div>
+    <div class="dash-panel" role="tabpanel" id="dp-courts" aria-labelledby="dt-courts" tabindex="0" hidden></div>
+    <div class="dash-panel" role="tabpanel" id="dp-insights" aria-labelledby="dt-insights" tabindex="0" hidden></div>
+    <p class="present-help"><kbd>&rarr;</kbd> and <kbd>&larr;</kbd> (or a clicker) move between the tabs. On <b>The courts</b>, the first <kbd>&rarr;</kbd> reveals what the courts said. <kbd>F</kbd> is full screen. Numbers update live as answers come in.</p>
+  </section>
+
+  <!-- Builder -->
+  <section class="i-view" id="view-builder" data-view="builder" aria-labelledby="h-builder" hidden>
+    <div class="view-head">
+      <div>
+        <h1 class="section-title" id="h-builder">Builder</h1>
+        <p class="view-note">Write what students see, and watch the preview as you type. Tags, notes, and groups are for you alone. Students get your changes the next time they open or reload the page. Put <code>*asterisks*</code> around words to italicize them.</p>
+      </div>
+      <a class="btn" href="/" target="_blank" rel="noopener">Open the student page <span aria-hidden="true">&nearr;</span></a>
+    </div>
+    <div class="b-wrap">
+      <div class="b-main" id="builder"></div>
+      <aside class="b-preview" aria-label="Preview">
+        <p class="b-preview-label">Preview <span class="b-preview-what" id="pv-what"></span></p>
+        <div class="phone"><div class="pv" id="pv"></div></div>
+      </aside>
+    </div>
+    <datalist id="group-names"></datalist>
+  </section>
+
+  <!-- Settings -->
+  <section class="i-view" id="view-settings" data-view="settings" aria-labelledby="h-settings" hidden>
+    <h1 class="section-title" id="h-settings">Settings</h1>
+
+    <div class="panel">
+      <h2 class="panel-title">Answers</h2>
+      <label class="switch big">
+        <input type="checkbox" id="accepting-settings" data-accepting>
+        <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+        <span class="switch-label"><b>Accepting answers</b><small>Turn this off to freeze the results. Students can still read the scenarios.</small></span>
+      </label>
+      <label class="switch big">
+        <input type="checkbox" id="set-shuffle" data-setting="shuffle">
+        <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+        <span class="switch-label"><b>Shuffle the scenarios for each student</b><small>The warm-up always comes first. Each student keeps the same order if they reload.</small></span>
+      </label>
+      <label class="switch big">
+        <input type="checkbox" id="set-share" data-setting="share_results">
+        <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+        <span class="switch-label"><b>Show students the results</b><small>Their last screen shows how the class leaned, grouped your way, and updates on its own. Turn it on when you&rsquo;re ready to reveal.</small></span>
+      </label>
+    </div>
+
+    <div class="panel">
+      <h2 class="panel-title">How the student page looks</h2>
+      <p class="panel-note">Students start with these. Each of them can change their own screen from the <b>Aa</b> button, and so can you, without changing these.</p>
+      <p class="look-label" id="l-theme">Colors</p>
+      <div class="look-themes wide" id="default-theme" role="radiogroup" aria-labelledby="l-theme"></div>
+      <p class="look-label" id="l-font">Font</p>
+      <div class="look-fonts" id="default-font" role="radiogroup" aria-labelledby="l-font"></div>
+      <p class="look-label" id="l-size">Text size</p>
+      <div class="look-sizes narrow" id="default-size" role="radiogroup" aria-labelledby="l-size"></div>
+    </div>
+
+    <div class="panel">
+      <h2 class="panel-title">Font files</h2>
+      <p class="panel-note">Roslindale and YaleNew are licensed, so they stay out of the code. They load from the <code>public/fonts</code> folder, which <code>deploy.sh</code> sends to the live site. If a file is missing, upload it here from your <code>roslindale-web-fonts</code> folder. Until then the site uses similar free fonts.</p>
+      <ul class="font-list" id="font-list"></ul>
+      <form class="font-form" id="font-form">
+        <input class="sr-only file-input" type="file" id="font-files" accept=".woff2,font/woff2" multiple>
+        <label class="btn" for="font-files">Choose .woff2 files</label>
+        <span class="font-picked" id="font-picked">No files chosen</span>
+        <button class="btn primary" type="submit" id="font-upload" disabled>Upload</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2 class="panel-title">Your data</h2>
+      <p class="panel-note">Download the answers before you clear them. The questions file is a backup you can keep with your class notes.</p>
+      <p class="downloads"><a href="/instructor/responses.csv">Download answers (CSV)</a> <a href="/instructor/questions.json">Download questions (JSON)</a></p>
+      <div class="danger-row">
+        <button class="btn danger" type="button" id="clear-answers">Clear all answers</button>
+        <p class="hint" id="clear-hint">Removes every student&rsquo;s answers so you can start fresh. The questions stay.</p>
+      </div>
+      <div class="danger-row">
+        <button class="btn danger" type="button" id="reset-questions">Load the starting questions</button>
+        <p class="hint" id="reset-hint">Replaces the questions with the set that comes with the site, real cases included. Answers to questions that stay are kept.</p>
+      </div>
+    </div>
+
+    <form method="post" action="/instructor/logout" class="signout">
+      <button class="btn quiet" type="submit">Sign out</button>
+    </form>
+  </section>
+</main>
+
+<div class="savebar" id="savebar" role="region" aria-label="Unsaved changes" hidden>
+  <p class="savebar-text" id="savebar-text">Unsaved changes</p>
+  <button class="btn quiet" type="button" id="discard">Discard</button>
+  <button class="btn primary" type="button" id="save">Save changes</button>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script type="application/json" id="boot">{{ boot|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" id="qr-lib" async></script>
+<script src="{{ url_for('static', filename='trend.js') }}"></script>
+<script src="{{ url_for('static', filename='instructor.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,2236 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Databases & re-identification (notebook) &middot; CS&amp;Law</title>
+<meta name="description" content="SQL from zero, then Sweeney&#x27;s linkage attack on an &quot;anonymous&quot; survey. A notebook from CS&amp;Law, readable here or runnable in Colab.">
+<meta name="author" content="Nathan Reitinger">
+<meta property="og:title" content="Databases &amp; re-identification (notebook) · CS&amp;Law">
+<meta property="og:description" content="SQL from zero, then Sweeney&#x27;s linkage attack on an &quot;anonymous&quot; survey. A notebook from CS&amp;Law, readable here or runnable in Colab.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://nathanreitinger.github.io/cs-and-law/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3efe6">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>(function(){try{var t=localStorage.getItem('cslaw-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/css/nb.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="logo" href="../" aria-label="CS&amp;Law home"><span class="logo__mark">CS<i>&amp;</i>Law</span><span class="logo__meta">BUSCOM 615 / Fall 2026</span></a>
+  <nav class="nav" aria-label="Site">
+    <a href="../#course"><span class="n">01</span>Course</a>
+    <a href="../demos/" aria-current="page"><span class="n">02</span>Demo Lab</a>
+    <a href="../syllabus.html"><span class="n">03</span>Syllabus</a>
+    <a href="../teach.html"><span class="n">04</span>Teach it</a>
+  </nav>
+  <div class="head-tools">
+    <span class="clock" data-clock title="Local time where the seminar meets">Chicago <b>--:--:--</b></span>
+    <button class="theme-toggle" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 0 0 13V1.5Z" fill="currentColor"/><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+    <button class="menu-btn" type="button" aria-expanded="false">Menu</button>
+  </div>
+</div></header>
+<main id="main">
+<div class="dbar"><div class="wrap">
+  <div><div class="dbar__k"><a href="../demos/">Demo Lab</a> &middot; <a href="../classes/03.html">&sect;03 Data &amp; privacy II</a> &middot; Notebook</div><div class="dbar__t">Databases &amp; re-identification</div></div>
+  <div class="dbar__acts"><a class="btn btn--hl" href="https://colab.research.google.com/github/nathanReitinger/cs-and-law/blob/main/notebooks/03-databases.ipynb" target="_blank" rel="noopener">Open in Colab &nearr;</a><a class="btn" href="03-databases.ipynb" download>Download .ipynb</a><a class="btn btn--ghost" href="https://colab.research.google.com/drive/1pU8LvI8VoyaepEmPottVHWQZr53QzOrJ" target="_blank" rel="noopener">Original Colab &nearr;</a></div>
+</div></div>
+<div class="wrap nb-wrap"><div class="nbview"><div class="cell border-box-sizing text_cell rendered" id="cell-id=c000"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h1 id="Databases,-SQL,-and-re-identification">Databases, SQL, and re-identification<a class="anchor-link" href="#Databases,-SQL,-and-re-identification">¶</a></h1><p>From <strong>Computer Science and the Law</strong> (class 3), a seminar designed and taught by Nathan Reitinger at Northwestern Pritzker School of Law, Fall 2026. Course site: <a href="https://nathanreitinger.github.io/cs-and-law/">https://nathanreitinger.github.io/cs-and-law/</a></p>
+<p><a href="https://colab.research.google.com/github/nathanReitinger/cs-and-law/blob/main/notebooks/03-databases.ipynb"><img alt="Open In Colab" src="https://colab.research.google.com/assets/colab-badge.svg"/></a></p>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=c001"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h1 id="DBMS!"><strong>DBMS!</strong><a class="anchor-link" href="#DBMS!">¶</a></h1><p><em>Outline:</em></p>
+<ol>
+<li>SQL basics</li>
+<li>Database magic</li>
+<li>Privacy problems</li>
+</ol>
+<hr/>
+<pre><code>~~~~~~&gt; mental model: database &lt;~~~~~~
++----+------------+-----------+----------------------+
+| id | first_name | last_name | email                |
++----+------------+-----------+----------------------+
+|  1 | Alice      | Smith     | alice@school.edu     |
+|  2 | Bob        | Jones     | bob@school.edu       |
+|  3 | Carol      | Lee       | carol@school.edu     |
+|  4 | David      | Brown     | david@school.edu     |
++----+------------+-----------+----------------------+
+</code></pre>
+<hr/>
+<h3 id="Why-database">Why database<a class="anchor-link" href="#Why-database">¶</a></h3><ul>
+<li>Efficiency/speed despite large amounts of data</li>
+</ul>
+<h3 id="What-%22kind%22-of-database">What "kind" of database<a class="anchor-link" href="#What-%22kind%22-of-database">¶</a></h3><ul>
+<li>Most are Relational Database Management Systems (RDBMS)<ul>
+<li>organized collection of relations</li>
+</ul>
+</li>
+<li>Puts data into tables with rows and columns</li>
+<li>E.g., PostgreSQL, MySQL, Oracle Database</li>
+</ul>
+<h3 id="How-to-%22talk%22-to-a-database">How to "talk" to a database<a class="anchor-link" href="#How-to-%22talk%22-to-a-database">¶</a></h3><ul>
+<li>SQL (Structured Query Language) is the language you use to communicate with the databases.</li>
+</ul>
+<h3 id="What-is-SQL">What is SQL<a class="anchor-link" href="#What-is-SQL">¶</a></h3><ul>
+<li>A declarative language: You say what you want, as opposed to explaining what to do.</li>
+</ul>
+<h3 id="Two-primary-parts-of-SQL">Two primary parts of SQL<a class="anchor-link" href="#Two-primary-parts-of-SQL">¶</a></h3><ol>
+<li>[later] Data definition language (DDL) --- create or update tables (another day)</li>
+<li>[now] Data manipulation language (DML) --- inspect tables (query)</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=c002"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<hr/>
+<h1 id="1.-SQL-Basics">1. <strong>SQL Basics</strong><a class="anchor-link" href="#1.-SQL-Basics">¶</a></h1><hr/>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=c003"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h4 id="How-to-communicate-with-a-database"><strong>How to communicate with a database</strong><a class="anchor-link" href="#How-to-communicate-with-a-database">¶</a></h4><ul>
+<li><strong>Verb</strong> (Action (((needed)))): is the action you want the database to do, such as SELECT, INSERT, UPDATE, and DELETE.</li>
+<li><strong>Subject</strong> (Target (((needed)))): is the database object you work with, such as a table.</li>
+<li><strong>Condition</strong> (Filter (((optional)))): choose which data you’re interested in.</li>
+</ul>
+<h4 id="Example"><strong>Example</strong><a class="anchor-link" href="#Example">¶</a></h4><pre><code>1. SELECT    first_name &lt;-- the "column" you want
+2. FROM      employees &lt;-- the table you are using (like the 'tab' in Excel)
+3. WHERE     YEAR (hire_date) = 1999; &lt;-- conditional filtering
+</code></pre>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=c004"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h4 id="Let's-see-what-this-looks-like-(run-the-following-two-blocks-before-proceeding)">Let's see what this looks like (run the following two blocks before proceeding)<a class="anchor-link" href="#Let's-see-what-this-looks-like-(run-the-following-two-blocks-before-proceeding)">¶</a></h4>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c005">
+<div class="input">
+<div class="prompt input_prompt">In [31]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="c1">#@title Install packages</span>
+<span class="c1"># starter stuff, ignore this</span>
+<span class="err">!</span><span class="n">pip</span> <span class="n">install</span> <span class="n">jupysql</span> <span class="n">duckdb</span><span class="o">-</span><span class="n">engine</span> <span class="o">--</span><span class="n">quiet</span>
+<span class="o">%</span><span class="n">load_ext</span> <span class="n">sql</span>
+<span class="o">%</span><span class="n">sql</span> <span class="n">sqlite</span><span class="p">:</span><span class="o">//</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_subarea output_stream output_stdout output_text">
+<pre>The sql extension is already loaded. To reload it, use:
+  %reload_ext sql
+</pre>
+</div>
+</div>
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_html rendered_html output_subarea"><span style="None">Switching to connection 'sqlite://'</span></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c006">
+<div class="input">
+<div class="prompt input_prompt">In [32]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="c1">#@title Setup DB (tables and data)</span>
+<span class="o">%%</span><span class="n">sql</span>
+
+<span class="o">--</span> <span class="o">=========================================================================</span>
+<span class="o">--</span>  <span class="n">PRIVACY</span> <span class="n">LAB</span><span class="p">:</span> <span class="n">How</span> <span class="s2">"Anonymous"</span> <span class="n">Data</span> <span class="n">Can</span> <span class="n">Re</span><span class="o">-</span><span class="n">Identify</span> <span class="n">You</span>
+<span class="o">--</span> <span class="o">=========================================================================</span>
+<span class="o">--</span>  <span class="n">This</span> <span class="n">demo</span> <span class="n">recreates</span> <span class="n">a</span> <span class="n">classic</span> <span class="n">privacy</span> <span class="n">lesson</span><span class="p">:</span> <span class="n">Latanya</span> <span class="n">Sweeney</span><span class="s1">'s famous</span>
+<span class="o">--</span>  <span class="mi">1997</span> <span class="n">finding</span> <span class="n">that</span> <span class="o">~</span><span class="mi">87</span><span class="o">%</span> <span class="n">of</span> <span class="n">Americans</span> <span class="n">can</span> <span class="n">be</span> <span class="n">uniquely</span> <span class="n">identified</span> <span class="n">using</span>
+<span class="o">--</span>  <span class="n">just</span> <span class="n">three</span> <span class="s2">"harmless"</span> <span class="n">facts</span><span class="p">:</span> <span class="n">ZIP</span> <span class="n">code</span> <span class="o">+</span> <span class="n">gender</span> <span class="o">+</span> <span class="n">date</span> <span class="n">of</span> <span class="n">birth</span><span class="o">.</span>
+<span class="o">--</span>  <span class="n">She</span> <span class="n">used</span> <span class="n">this</span> <span class="n">exact</span> <span class="n">trick</span> <span class="n">to</span> <span class="n">re</span><span class="o">-</span><span class="n">identify</span> <span class="n">the</span> <span class="n">Governor</span> <span class="n">of</span> <span class="n">Massachusetts</span>
+<span class="o">--</span>  <span class="n">inside</span> <span class="s2">"anonymized"</span> <span class="n">hospital</span> <span class="n">records</span><span class="o">.</span>
+<span class="o">--</span>
+<span class="o">--</span>  <span class="err">⚠️</span>  <span class="n">SAFETY</span> <span class="n">NOTE</span><span class="p">:</span> <span class="n">All</span> <span class="n">SSNs</span> <span class="n">below</span> <span class="n">use</span> <span class="n">area</span> <span class="n">numbers</span> <span class="mi">900</span><span class="o">-</span><span class="mi">999</span><span class="p">,</span> <span class="n">a</span> <span class="nb">range</span> <span class="n">the</span>
+<span class="o">--</span>  <span class="n">Social</span> <span class="n">Security</span> <span class="n">Administration</span> <span class="n">has</span> <span class="n">NEVER</span> <span class="n">issued</span><span class="o">.</span> <span class="n">These</span> <span class="n">are</span> <span class="n">guaranteed</span>
+<span class="o">--</span>  <span class="n">fake</span> <span class="o">--</span> <span class="n">they</span> <span class="n">cannot</span> <span class="n">belong</span> <span class="n">to</span> <span class="n">a</span> <span class="n">real</span> <span class="n">person</span><span class="o">.</span> <span class="n">This</span> <span class="ow">is</span> <span class="n">the</span> <span class="n">same</span> <span class="n">idea</span> <span class="k">as</span>
+<span class="o">--</span>  <span class="n">using</span> <span class="mi">4111</span><span class="o">-</span><span class="mi">1111</span><span class="o">-</span><span class="mi">1111</span><span class="o">-</span><span class="mi">1111</span> <span class="k">as</span> <span class="n">a</span> <span class="n">fake</span> <span class="n">credit</span> <span class="n">card</span> <span class="n">number</span> <span class="ow">in</span> <span class="n">a</span> <span class="n">tutorial</span><span class="o">.</span>
+<span class="o">--</span>  <span class="n">All</span> <span class="n">names</span><span class="p">,</span> <span class="n">zips</span><span class="p">,</span> <span class="ow">and</span> <span class="n">DOBs</span> <span class="n">are</span> <span class="n">randomly</span> <span class="n">generated</span> <span class="n">fiction</span><span class="o">.</span>
+<span class="o">--</span>
+<span class="o">--</span>  <span class="n">THE</span> <span class="n">SETUP</span><span class="p">:</span>
+<span class="o">--</span>    <span class="mi">1</span><span class="p">)</span> <span class="n">identified_registry</span>  <span class="o">--</span> <span class="n">a</span> <span class="s2">"sensitive"</span> <span class="n">master</span> <span class="n">file</span><span class="p">:</span> <span class="n">name</span> <span class="o">+</span> <span class="n">SSN</span> <span class="o">+</span>
+<span class="o">--</span>                                <span class="nb">zip</span><span class="o">/</span><span class="n">gender</span><span class="o">/</span><span class="n">DOB</span><span class="o">.</span> <span class="n">Think</span> <span class="n">DMV</span> <span class="ow">or</span> <span class="n">voter</span> <span class="n">rolls</span><span class="o">.</span>
+<span class="o">--</span>    <span class="mi">2</span><span class="p">)</span> <span class="n">cookie_survey</span>        <span class="o">--</span> <span class="n">a</span> <span class="s2">"harmless"</span> <span class="n">public</span> <span class="n">survey</span><span class="p">:</span> <span class="n">favorite</span>
+<span class="o">--</span>                                <span class="n">cookie</span> <span class="o">+</span> <span class="nb">zip</span><span class="o">/</span><span class="n">gender</span><span class="o">/</span><span class="n">DOB</span><span class="o">.</span> <span class="n">NO</span> <span class="n">name</span><span class="p">,</span> <span class="n">NO</span> <span class="n">SSN</span><span class="o">.</span>
+<span class="o">--</span>                                <span class="n">This</span> <span class="ow">is</span> <span class="n">the</span> <span class="n">kind</span> <span class="n">of</span> <span class="n">data</span> <span class="n">companies</span> <span class="n">often</span>
+<span class="o">--</span>                                <span class="n">release</span> <span class="n">thinking</span> <span class="n">it</span><span class="s1">'s anonymous.</span>
+<span class="o">--</span>
+<span class="o">--</span>  <span class="n">THE</span> <span class="n">POINT</span><span class="p">:</span> <span class="n">even</span> <span class="n">though</span> <span class="n">cookie_survey</span> <span class="n">has</span> <span class="n">no</span> <span class="n">name</span> <span class="ow">or</span> <span class="n">SSN</span><span class="p">,</span> <span class="n">joining</span> <span class="n">it</span> <span class="n">to</span>
+<span class="o">--</span>  <span class="n">identified_registry</span> <span class="n">on</span> <span class="n">just</span> <span class="nb">zip</span> <span class="o">+</span> <span class="n">gender</span> <span class="o">+</span> <span class="n">DOB</span> <span class="n">can</span> <span class="n">unmask</span> <span class="n">exactly</span> <span class="n">who</span>
+<span class="o">--</span>  <span class="n">filled</span> <span class="n">it</span> <span class="n">out</span> <span class="o">--</span> <span class="ow">and</span> <span class="n">their</span> <span class="n">SSN</span> <span class="n">along</span> <span class="k">with</span> <span class="n">it</span><span class="o">.</span>
+<span class="o">--</span> <span class="o">=========================================================================</span>
+
+<span class="n">DROP</span> <span class="n">TABLE</span> <span class="n">IF</span> <span class="n">EXISTS</span> <span class="n">cookie_survey</span><span class="p">;</span>
+<span class="n">DROP</span> <span class="n">TABLE</span> <span class="n">IF</span> <span class="n">EXISTS</span> <span class="n">identified_registry</span><span class="p">;</span>
+
+<span class="o">--</span> <span class="o">-------------------------------------------------------------------------</span>
+<span class="o">--</span> <span class="n">STEP</span> <span class="mi">1</span><span class="p">:</span> <span class="n">The</span> <span class="s2">"sensitive"</span> <span class="n">identified</span> <span class="n">registry</span>
+<span class="o">--</span>   <span class="n">This</span> <span class="ow">is</span> <span class="n">the</span> <span class="n">kind</span> <span class="n">of</span> <span class="n">file</span> <span class="n">that</span> <span class="n">should</span> <span class="n">NEVER</span> <span class="n">be</span> <span class="n">public</span><span class="p">:</span> <span class="n">real</span> <span class="n">names</span>
+<span class="o">--</span>   <span class="n">tied</span> <span class="n">directly</span> <span class="n">to</span> <span class="n">SSNs</span><span class="o">.</span>
+<span class="o">--</span> <span class="o">-------------------------------------------------------------------------</span>
+<span class="n">CREATE</span> <span class="n">TABLE</span> <span class="n">identified_registry</span> <span class="p">(</span>
+    <span class="n">person_id</span>    <span class="n">INTEGER</span> <span class="n">PRIMARY</span> <span class="n">KEY</span><span class="p">,</span>
+    <span class="n">first_name</span>   <span class="n">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span> <span class="n">NOT</span> <span class="n">NULL</span><span class="p">,</span>
+    <span class="n">last_name</span>    <span class="n">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span> <span class="n">NOT</span> <span class="n">NULL</span><span class="p">,</span>
+    <span class="n">ssn</span>          <span class="n">VARCHAR</span><span class="p">(</span><span class="mi">11</span><span class="p">)</span> <span class="n">NOT</span> <span class="n">NULL</span><span class="p">,</span>   <span class="o">--</span> <span class="nb">format</span> <span class="c1">###-##-#### (fake, area 900-999)</span>
+    <span class="n">zip_code</span>     <span class="n">VARCHAR</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>  <span class="n">NOT</span> <span class="n">NULL</span><span class="p">,</span>
+    <span class="n">gender</span>       <span class="n">VARCHAR</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>  <span class="n">NOT</span> <span class="n">NULL</span><span class="p">,</span>   <span class="o">--</span> <span class="s1">'M'</span> <span class="ow">or</span> <span class="s1">'F'</span>
+    <span class="n">date_of_birth</span> <span class="n">DATE</span> <span class="n">NOT</span> <span class="n">NULL</span>
+<span class="p">);</span>
+
+<span class="o">--</span> <span class="o">-------------------------------------------------------------------------</span>
+<span class="o">--</span> <span class="n">STEP</span> <span class="mi">2</span><span class="p">:</span> <span class="n">The</span> <span class="s2">"harmless"</span> <span class="n">cookie</span> <span class="n">survey</span>
+<span class="o">--</span>   <span class="n">No</span> <span class="n">names</span><span class="o">.</span> <span class="n">No</span> <span class="n">SSNs</span><span class="o">.</span> <span class="n">Looks</span> <span class="n">totally</span> <span class="n">anonymous</span><span class="o">...</span> <span class="n">but</span> <span class="n">it</span> <span class="n">kept</span> <span class="nb">zip</span> <span class="n">code</span><span class="p">,</span>
+<span class="o">--</span>   <span class="n">gender</span><span class="p">,</span> <span class="ow">and</span> <span class="n">date</span> <span class="n">of</span> <span class="n">birth</span> <span class="s2">"just for demographics."</span>
+<span class="o">--</span> <span class="o">-------------------------------------------------------------------------</span>
+<span class="n">CREATE</span> <span class="n">TABLE</span> <span class="n">cookie_survey</span> <span class="p">(</span>
+    <span class="n">survey_id</span>       <span class="n">INTEGER</span> <span class="n">PRIMARY</span> <span class="n">KEY</span><span class="p">,</span>
+    <span class="n">favorite_cookie</span> <span class="n">VARCHAR</span><span class="p">(</span><span class="mi">40</span><span class="p">)</span> <span class="n">NOT</span> <span class="n">NULL</span><span class="p">,</span>
+    <span class="n">zip_code</span>        <span class="n">VARCHAR</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>  <span class="n">NOT</span> <span class="n">NULL</span><span class="p">,</span>
+    <span class="n">gender</span>          <span class="n">VARCHAR</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>  <span class="n">NOT</span> <span class="n">NULL</span><span class="p">,</span>
+    <span class="n">date_of_birth</span>   <span class="n">DATE</span> <span class="n">NOT</span> <span class="n">NULL</span>
+<span class="p">);</span>
+
+<span class="o">--</span> <span class="n">STEP</span> <span class="mi">3</span><span class="p">:</span> <span class="n">Populate</span> <span class="n">the</span> <span class="n">identified</span> <span class="n">registry</span> <span class="p">(</span><span class="mi">30</span> <span class="n">people</span><span class="p">)</span>
+<span class="n">INSERT</span> <span class="n">INTO</span> <span class="n">identified_registry</span> <span class="p">(</span><span class="n">person_id</span><span class="p">,</span> <span class="n">first_name</span><span class="p">,</span> <span class="n">last_name</span><span class="p">,</span> <span class="n">ssn</span><span class="p">,</span> <span class="n">zip_code</span><span class="p">,</span> <span class="n">gender</span><span class="p">,</span> <span class="n">date_of_birth</span><span class="p">)</span> <span class="n">VALUES</span>
+<span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s1">'David'</span><span class="p">,</span> <span class="s1">'Jones'</span><span class="p">,</span> <span class="s1">'912-47-9549'</span><span class="p">,</span> <span class="s1">'20003'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1996-01-03'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s1">'Sandra'</span><span class="p">,</span> <span class="s1">'Taylor'</span><span class="p">,</span> <span class="s1">'908-31-1487'</span><span class="p">,</span> <span class="s1">'98101'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1957-02-14'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="s1">'Susan'</span><span class="p">,</span> <span class="s1">'Johnson'</span><span class="p">,</span> <span class="s1">'907-74-9594'</span><span class="p">,</span> <span class="s1">'19104'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1969-11-21'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="s1">'Mary'</span><span class="p">,</span> <span class="s1">'Davis'</span><span class="p">,</span> <span class="s1">'918-70-1930'</span><span class="p">,</span> <span class="s1">'98101'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1990-03-10'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="s1">'Elizabeth'</span><span class="p">,</span> <span class="s1">'Moore'</span><span class="p">,</span> <span class="s1">'947-13-8975'</span><span class="p">,</span> <span class="s1">'60614'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1961-10-19'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="s1">'Charles'</span><span class="p">,</span> <span class="s1">'Johnson'</span><span class="p">,</span> <span class="s1">'999-41-7629'</span><span class="p">,</span> <span class="s1">'98101'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1986-11-18'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="s1">'Sandra'</span><span class="p">,</span> <span class="s1">'Anderson'</span><span class="p">,</span> <span class="s1">'989-32-1342'</span><span class="p">,</span> <span class="s1">'10001'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1974-04-26'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="s1">'Elizabeth'</span><span class="p">,</span> <span class="s1">'Taylor'</span><span class="p">,</span> <span class="s1">'977-10-1935'</span><span class="p">,</span> <span class="s1">'30305'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1976-12-15'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="s1">'Susan'</span><span class="p">,</span> <span class="s1">'Garcia'</span><span class="p">,</span> <span class="s1">'985-10-9144'</span><span class="p">,</span> <span class="s1">'02138'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1964-08-14'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="s1">'Betty'</span><span class="p">,</span> <span class="s1">'Lewis'</span><span class="p">,</span> <span class="s1">'963-75-7475'</span><span class="p">,</span> <span class="s1">'19104'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1976-12-12'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="s1">'Mark'</span><span class="p">,</span> <span class="s1">'Williams'</span><span class="p">,</span> <span class="s1">'907-94-5073'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1985-12-22'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="s1">'Nancy'</span><span class="p">,</span> <span class="s1">'Clark'</span><span class="p">,</span> <span class="s1">'902-60-5824'</span><span class="p">,</span> <span class="s1">'78701'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1973-12-13'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="s1">'Karen'</span><span class="p">,</span> <span class="s1">'Brown'</span><span class="p">,</span> <span class="s1">'916-95-4057'</span><span class="p">,</span> <span class="s1">'30305'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1958-04-25'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="s1">'Richard'</span><span class="p">,</span> <span class="s1">'Robinson'</span><span class="p">,</span> <span class="s1">'970-36-2244'</span><span class="p">,</span> <span class="s1">'98101'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1960-03-15'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="s1">'Margaret'</span><span class="p">,</span> <span class="s1">'Moore'</span><span class="p">,</span> <span class="s1">'929-20-1360'</span><span class="p">,</span> <span class="s1">'98101'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'2000-07-12'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="s1">'John'</span><span class="p">,</span> <span class="s1">'Davis'</span><span class="p">,</span> <span class="s1">'923-34-4620'</span><span class="p">,</span> <span class="s1">'19104'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1955-08-27'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">17</span><span class="p">,</span> <span class="s1">'John'</span><span class="p">,</span> <span class="s1">'Wilson'</span><span class="p">,</span> <span class="s1">'988-66-0885'</span><span class="p">,</span> <span class="s1">'10001'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1994-10-11'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">18</span><span class="p">,</span> <span class="s1">'Paul'</span><span class="p">,</span> <span class="s1">'Ramirez'</span><span class="p">,</span> <span class="s1">'961-82-6561'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1980-07-13'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">19</span><span class="p">,</span> <span class="s1">'Michael'</span><span class="p">,</span> <span class="s1">'Williams'</span><span class="p">,</span> <span class="s1">'976-07-1678'</span><span class="p">,</span> <span class="s1">'78701'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1983-03-04'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="s1">'Charles'</span><span class="p">,</span> <span class="s1">'Jones'</span><span class="p">,</span> <span class="s1">'926-79-6165'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1978-10-01'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">21</span><span class="p">,</span> <span class="s1">'Daniel'</span><span class="p">,</span> <span class="s1">'Rodriguez'</span><span class="p">,</span> <span class="s1">'914-63-7635'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1993-06-16'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">22</span><span class="p">,</span> <span class="s1">'Jessica'</span><span class="p">,</span> <span class="s1">'Martinez'</span><span class="p">,</span> <span class="s1">'994-34-7842'</span><span class="p">,</span> <span class="s1">'78701'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1964-02-24'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">23</span><span class="p">,</span> <span class="s1">'Thomas'</span><span class="p">,</span> <span class="s1">'Smith'</span><span class="p">,</span> <span class="s1">'903-98-8653'</span><span class="p">,</span> <span class="s1">'20003'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1988-06-05'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">24</span><span class="p">,</span> <span class="s1">'Daniel'</span><span class="p">,</span> <span class="s1">'Ramirez'</span><span class="p">,</span> <span class="s1">'921-46-3651'</span><span class="p">,</span> <span class="s1">'78701'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1999-05-17'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">25</span><span class="p">,</span> <span class="s1">'Sarah'</span><span class="p">,</span> <span class="s1">'Harris'</span><span class="p">,</span> <span class="s1">'930-52-3715'</span><span class="p">,</span> <span class="s1">'60614'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1995-04-20'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">26</span><span class="p">,</span> <span class="s1">'Thomas'</span><span class="p">,</span> <span class="s1">'Thomas'</span><span class="p">,</span> <span class="s1">'960-34-3173'</span><span class="p">,</span> <span class="s1">'30305'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'2001-01-01'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">27</span><span class="p">,</span> <span class="s1">'Barbara'</span><span class="p">,</span> <span class="s1">'Anderson'</span><span class="p">,</span> <span class="s1">'929-61-3223'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1978-02-08'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">28</span><span class="p">,</span> <span class="s1">'Michael'</span><span class="p">,</span> <span class="s1">'Thomas'</span><span class="p">,</span> <span class="s1">'984-16-6366'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1985-11-12'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">29</span><span class="p">,</span> <span class="s1">'Jessica'</span><span class="p">,</span> <span class="s1">'Lewis'</span><span class="p">,</span> <span class="s1">'992-51-7589'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1982-11-11'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="s1">'Lisa'</span><span class="p">,</span> <span class="s1">'Williams'</span><span class="p">,</span> <span class="s1">'975-60-2395'</span><span class="p">,</span> <span class="s1">'10001'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1965-03-01'</span><span class="p">);</span>
+
+<span class="o">--</span> <span class="n">STEP</span> <span class="mi">4</span><span class="p">:</span> <span class="n">Populate</span> <span class="n">the</span> <span class="s2">"anonymous"</span> <span class="n">cookie</span> <span class="n">survey</span> <span class="p">(</span><span class="n">same</span> <span class="mi">30</span> <span class="n">people</span><span class="p">,</span> <span class="n">no</span> <span class="n">names</span><span class="o">/</span><span class="n">SSNs</span><span class="p">)</span>
+<span class="n">INSERT</span> <span class="n">INTO</span> <span class="n">cookie_survey</span> <span class="p">(</span><span class="n">survey_id</span><span class="p">,</span> <span class="n">favorite_cookie</span><span class="p">,</span> <span class="n">zip_code</span><span class="p">,</span> <span class="n">gender</span><span class="p">,</span> <span class="n">date_of_birth</span><span class="p">)</span> <span class="n">VALUES</span>
+<span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s1">'Molasses'</span><span class="p">,</span> <span class="s1">'30305'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'2001-01-01'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s1">'Shortbread'</span><span class="p">,</span> <span class="s1">'98101'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1957-02-14'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="s1">'Shortbread'</span><span class="p">,</span> <span class="s1">'30305'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1976-12-15'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="s1">'Molasses'</span><span class="p">,</span> <span class="s1">'98101'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1986-11-18'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="s1">'Macadamia White Chip'</span><span class="p">,</span> <span class="s1">'19104'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1969-11-21'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="s1">'Molasses'</span><span class="p">,</span> <span class="s1">'02138'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1964-08-14'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="s1">'Molasses'</span><span class="p">,</span> <span class="s1">'10001'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1974-04-26'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="s1">'Oatmeal Raisin'</span><span class="p">,</span> <span class="s1">'19104'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1976-12-12'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="s1">'Molasses'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1985-12-22'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="s1">'Macadamia White Chip'</span><span class="p">,</span> <span class="s1">'30305'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1958-04-25'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="s1">'Sugar Cookie'</span><span class="p">,</span> <span class="s1">'20003'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1988-06-05'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="s1">'Macadamia White Chip'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1982-11-11'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="s1">'Snickerdoodle'</span><span class="p">,</span> <span class="s1">'98101'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'2000-07-12'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="s1">'Chocolate Chip'</span><span class="p">,</span> <span class="s1">'78701'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1983-03-04'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="s1">'Peanut Butter'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1985-11-12'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="s1">'Macadamia White Chip'</span><span class="p">,</span> <span class="s1">'98101'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1960-03-15'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">17</span><span class="p">,</span> <span class="s1">'Molasses'</span><span class="p">,</span> <span class="s1">'10001'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1965-03-01'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">18</span><span class="p">,</span> <span class="s1">'Gingerbread'</span><span class="p">,</span> <span class="s1">'10001'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1994-10-11'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">19</span><span class="p">,</span> <span class="s1">'Molasses'</span><span class="p">,</span> <span class="s1">'98101'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1990-03-10'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="s1">'Gingerbread'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1993-06-16'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">21</span><span class="p">,</span> <span class="s1">'Chocolate Chip'</span><span class="p">,</span> <span class="s1">'20003'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1996-01-03'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">22</span><span class="p">,</span> <span class="s1">'Peanut Butter'</span><span class="p">,</span> <span class="s1">'60614'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1995-04-20'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">23</span><span class="p">,</span> <span class="s1">'Shortbread'</span><span class="p">,</span> <span class="s1">'78701'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1999-05-17'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">24</span><span class="p">,</span> <span class="s1">'Chocolate Chip'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1980-07-13'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">25</span><span class="p">,</span> <span class="s1">'Oatmeal Raisin'</span><span class="p">,</span> <span class="s1">'60614'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1961-10-19'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">26</span><span class="p">,</span> <span class="s1">'Snickerdoodle'</span><span class="p">,</span> <span class="s1">'78701'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1973-12-13'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">27</span><span class="p">,</span> <span class="s1">'Snickerdoodle'</span><span class="p">,</span> <span class="s1">'78701'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1964-02-24'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">28</span><span class="p">,</span> <span class="s1">'Chocolate Chip'</span><span class="p">,</span> <span class="s1">'19104'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1955-08-27'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">29</span><span class="p">,</span> <span class="s1">'Snickerdoodle'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1978-10-01'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="s1">'Double Chocolate'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1978-02-08'</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_html rendered_html output_subarea"><span style="None">Running query in 'sqlite://'</span></div>
+</div>
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_html rendered_html output_subarea"><span style="color: green">30 rows affected.</span></div>
+</div>
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_html rendered_html output_subarea"><span style="color: green">30 rows affected.</span></div>
+</div>
+<div class="output_area">
+<div class="prompt output_prompt">Out[32]:</div>
+<div class="output_html rendered_html output_subarea output_execute_result"><table>
+<thead>
+<tr>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c007">
+<div class="input">
+<div class="prompt input_prompt">In [33]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="o">%%</span><span class="n">sql</span>
+<span class="n">SELECT</span> <span class="n">name</span>
+<span class="n">FROM</span> <span class="n">sqlite_master</span>
+<span class="n">WHERE</span> <span class="nb">type</span> <span class="o">=</span> <span class="s1">'table'</span><span class="p">;</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_html rendered_html output_subarea"><span style="None">Running query in 'sqlite://'</span></div>
+</div>
+<div class="output_area">
+<div class="prompt output_prompt">Out[33]:</div>
+<div class="output_html rendered_html output_subarea output_execute_result"><table>
+<thead>
+<tr>
+<th>name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>identified_registry</td>
+</tr>
+<tr>
+<td>cookie_survey</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c008">
+<div class="input">
+<div class="prompt input_prompt">In [34]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="o">%%</span><span class="n">sql</span>
+<span class="n">PRAGMA</span> <span class="n">table_info</span><span class="p">(</span><span class="n">identified_registry</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_html rendered_html output_subarea"><span style="None">Running query in 'sqlite://'</span></div>
+</div>
+<div class="output_area">
+<div class="prompt output_prompt">Out[34]:</div>
+<div class="output_html rendered_html output_subarea output_execute_result"><table>
+<thead>
+<tr>
+<th>cid</th>
+<th>name</th>
+<th>type</th>
+<th>notnull</th>
+<th>dflt_value</th>
+<th>pk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>person_id</td>
+<td>INTEGER</td>
+<td>0</td>
+<td>None</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>first_name</td>
+<td>VARCHAR(50)</td>
+<td>1</td>
+<td>None</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>last_name</td>
+<td>VARCHAR(50)</td>
+<td>1</td>
+<td>None</td>
+<td>0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ssn</td>
+<td>VARCHAR(11)</td>
+<td>1</td>
+<td>None</td>
+<td>0</td>
+</tr>
+<tr>
+<td>4</td>
+<td>zip_code</td>
+<td>VARCHAR(5)</td>
+<td>1</td>
+<td>None</td>
+<td>0</td>
+</tr>
+<tr>
+<td>5</td>
+<td>gender</td>
+<td>VARCHAR(1)</td>
+<td>1</td>
+<td>None</td>
+<td>0</td>
+</tr>
+<tr>
+<td>6</td>
+<td>date_of_birth</td>
+<td>DATE</td>
+<td>1</td>
+<td>None</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c009">
+<div class="input">
+<div class="prompt input_prompt">In [ ]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="o">%%</span><span class="n">sql</span>
+<span class="n">PRAGMA</span> <span class="n">table_info</span><span class="p">(</span><span class="n">cookie_survey</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=c010"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h2 id="Basic-select-statement">Basic select statement<a class="anchor-link" href="#Basic-select-statement">¶</a></h2>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c011">
+<div class="input">
+<div class="prompt input_prompt">In [37]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="o">%%</span><span class="n">sql</span>
+<span class="n">SELECT</span> <span class="o">*</span>              <span class="o">--&gt;</span> <span class="n">this</span> <span class="n">means</span> <span class="s2">"all"</span> <span class="k">for</span> <span class="n">the</span> <span class="n">syntax</span><span class="p">:</span> <span class="n">select</span> <span class="nb">all</span>
+<span class="n">FROM</span> <span class="n">cookie_survey</span>    <span class="o">--&gt;</span> <span class="n">the</span> <span class="n">table</span>              <span class="o">--&gt;</span> <span class="n">only</span> <span class="n">give</span> <span class="n">first</span> <span class="n">row</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_html rendered_html output_subarea"><span style="None">Running query in 'sqlite://'</span></div>
+</div>
+<div class="output_area">
+<div class="prompt output_prompt">Out[37]:</div>
+<div class="output_html rendered_html output_subarea output_execute_result"><table>
+<thead>
+<tr>
+<th>survey_id</th>
+<th>favorite_cookie</th>
+<th>zip_code</th>
+<th>gender</th>
+<th>date_of_birth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Molasses</td>
+<td>30305</td>
+<td>F</td>
+<td>2001-01-01</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Shortbread</td>
+<td>98101</td>
+<td>M</td>
+<td>1957-02-14</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Shortbread</td>
+<td>30305</td>
+<td>F</td>
+<td>1976-12-15</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Molasses</td>
+<td>98101</td>
+<td>M</td>
+<td>1986-11-18</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Macadamia White Chip</td>
+<td>19104</td>
+<td>M</td>
+<td>1969-11-21</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Molasses</td>
+<td>02138</td>
+<td>F</td>
+<td>1964-08-14</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Molasses</td>
+<td>10001</td>
+<td>F</td>
+<td>1974-04-26</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Oatmeal Raisin</td>
+<td>19104</td>
+<td>F</td>
+<td>1976-12-12</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Molasses</td>
+<td>94301</td>
+<td>F</td>
+<td>1985-12-22</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Macadamia White Chip</td>
+<td>30305</td>
+<td>F</td>
+<td>1958-04-25</td>
+</tr>
+</tbody>
+</table>
+<span style="font-style:italic;text-align:center;">Truncated to <a href="https://jupysql.ploomber.io/en/latest/api/configuration.html#displaylimit">displaylimit</a> of 10.</span></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=c012"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h2 id="Basic-filtering-statement">Basic filtering statement<a class="anchor-link" href="#Basic-filtering-statement">¶</a></h2>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c013">
+<div class="input">
+<div class="prompt input_prompt">In [38]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="o">%%</span><span class="n">sql</span>
+<span class="n">SELECT</span> <span class="o">*</span>                  <span class="o">--&gt;</span> <span class="n">this</span> <span class="n">means</span> <span class="s2">"all"</span> <span class="k">for</span> <span class="n">the</span> <span class="n">syntax</span><span class="p">:</span> <span class="n">select</span> <span class="nb">all</span>
+<span class="n">FROM</span> <span class="n">cookie_survey</span>        <span class="o">--&gt;</span> <span class="n">the</span> <span class="n">table</span>
+<span class="n">WHERE</span> <span class="n">zip_code</span> <span class="o">=</span> <span class="s1">'30305'</span>  <span class="o">--&gt;</span> <span class="n">notice</span> <span class="ow">not</span> <span class="n">double</span> <span class="o">=</span>
+                          <span class="o">--&gt;</span> <span class="n">notice</span> <span class="n">quotes</span> <span class="n">around</span> <span class="nb">zip</span> <span class="p">(</span><span class="n">string</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_html rendered_html output_subarea"><span style="None">Running query in 'sqlite://'</span></div>
+</div>
+<div class="output_area">
+<div class="prompt output_prompt">Out[38]:</div>
+<div class="output_html rendered_html output_subarea output_execute_result"><table>
+<thead>
+<tr>
+<th>survey_id</th>
+<th>favorite_cookie</th>
+<th>zip_code</th>
+<th>gender</th>
+<th>date_of_birth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Molasses</td>
+<td>30305</td>
+<td>F</td>
+<td>2001-01-01</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Shortbread</td>
+<td>30305</td>
+<td>F</td>
+<td>1976-12-15</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Macadamia White Chip</td>
+<td>30305</td>
+<td>F</td>
+<td>1958-04-25</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=c014"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h2 id="Basic-conditional-filtering">Basic conditional filtering<a class="anchor-link" href="#Basic-conditional-filtering">¶</a></h2>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c015">
+<div class="input">
+<div class="prompt input_prompt">In [39]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="o">%%</span><span class="n">sql</span>
+<span class="n">SELECT</span> <span class="o">*</span>                  <span class="o">--&gt;</span> <span class="n">this</span> <span class="n">means</span> <span class="s2">"all"</span> <span class="k">for</span> <span class="n">the</span> <span class="n">syntax</span><span class="p">:</span> <span class="n">select</span> <span class="nb">all</span>
+<span class="n">FROM</span> <span class="n">cookie_survey</span>        <span class="o">--&gt;</span> <span class="n">the</span> <span class="n">table</span>
+<span class="n">WHERE</span> <span class="n">zip_code</span> <span class="o">=</span> <span class="s1">'30305'</span>  <span class="o">--&gt;</span> <span class="n">original</span> <span class="n">condition</span>
+<span class="n">AND</span> <span class="n">gender</span> <span class="o">=</span> <span class="s1">'F'</span>          <span class="o">--&gt;</span> <span class="n">second</span> <span class="n">condition</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_html rendered_html output_subarea"><span style="None">Running query in 'sqlite://'</span></div>
+</div>
+<div class="output_area">
+<div class="prompt output_prompt">Out[39]:</div>
+<div class="output_html rendered_html output_subarea output_execute_result"><table>
+<thead>
+<tr>
+<th>survey_id</th>
+<th>favorite_cookie</th>
+<th>zip_code</th>
+<th>gender</th>
+<th>date_of_birth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Molasses</td>
+<td>30305</td>
+<td>F</td>
+<td>2001-01-01</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Shortbread</td>
+<td>30305</td>
+<td>F</td>
+<td>1976-12-15</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Macadamia White Chip</td>
+<td>30305</td>
+<td>F</td>
+<td>1958-04-25</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c016">
+<div class="input">
+<div class="prompt input_prompt">In [40]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="o">%%</span><span class="n">sql</span>
+<span class="n">SELECT</span> <span class="o">*</span>                  <span class="o">--&gt;</span> <span class="n">this</span> <span class="n">means</span> <span class="s2">"all"</span> <span class="k">for</span> <span class="n">the</span> <span class="n">syntax</span><span class="p">:</span> <span class="n">select</span> <span class="nb">all</span>
+<span class="n">FROM</span> <span class="n">cookie_survey</span>        <span class="o">--&gt;</span> <span class="n">the</span> <span class="n">table</span>
+<span class="n">WHERE</span> <span class="n">zip_code</span> <span class="o">=</span> <span class="s1">'30305'</span>  <span class="o">--&gt;</span> <span class="n">original</span> <span class="n">condition</span>
+<span class="n">AND</span> <span class="n">gender</span> <span class="o">=</span> <span class="s1">'F'</span>          <span class="o">--&gt;</span> <span class="n">second</span> <span class="n">condition</span>
+<span class="n">AND</span> <span class="n">survey_id</span> <span class="o">=</span> <span class="s1">'3'</span>       <span class="o">--&gt;</span> <span class="n">third</span> <span class="n">condition</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_html rendered_html output_subarea"><span style="None">Running query in 'sqlite://'</span></div>
+</div>
+<div class="output_area">
+<div class="prompt output_prompt">Out[40]:</div>
+<div class="output_html rendered_html output_subarea output_execute_result"><table>
+<thead>
+<tr>
+<th>survey_id</th>
+<th>favorite_cookie</th>
+<th>zip_code</th>
+<th>gender</th>
+<th>date_of_birth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>Shortbread</td>
+<td>30305</td>
+<td>F</td>
+<td>1976-12-15</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=c017"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<hr/>
+<h1 id="2.-Database-magic">2. <strong>Database magic</strong><a class="anchor-link" href="#2.-Database-magic">¶</a></h1><hr/>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=c018"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<p>Christopher Buccafusco,  Jonathan S. Masur &amp; Ryan Whalen, <em>Measuring the Value of Trademark Distinctiveness: Evidence From the Market for Bordeaux Wine</em>, 22 JELS 403 (2025)</p>
+<p>**RQ1: Do more distinctive wine names yield higher priced wine? **</p>
+<ul>
+<li><code>Our data is drawn from a proprietary dataset gathered by the website WineSearcher.com. WineSearcher.com is a search engine for wine purchasers.</code><ul>
+<li>Ok fine, but what about a free version for this demo!</li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c019">
+<div class="input">
+<div class="prompt input_prompt">In [41]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="c1">#@title get data</span>
+<span class="c1"># DATA: https://www.kaggle.com/datasets/zynicide/wine-reviews/data$0</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sqlite3</span>
+
+<span class="n">url</span> <span class="o">=</span> <span class="s2">"https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2019/2019-05-28/winemag-data-130k-v2.csv"</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+
+<span class="n">conn</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"wines.db"</span><span class="p">)</span>
+<span class="n">df</span><span class="o">.</span><span class="n">to_sql</span><span class="p">(</span><span class="s2">"wines"</span><span class="p">,</span> <span class="n">conn</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">if_exists</span><span class="o">=</span><span class="s2">"replace"</span><span class="p">)</span>
+<span class="n">conn</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_subarea output_text output_error">
+<pre>
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">OperationalError</span>                          Traceback (most recent call last)
+<span class="ansi-green-fg">/usr/local/lib/python3.13/dist-packages/pandas/io/sql.py</span> in <span class="ansi-cyan-fg">execute</span><span class="ansi-blue-fg">(self, sql, params)</span>
+<span class="ansi-green-intense-fg ansi-bold">   2673</span>         <span class="ansi-green-fg">try</span><span class="ansi-blue-fg">:</span>
+<span class="ansi-green-fg">-&gt; 2674</span><span class="ansi-red-fg">             </span>cur<span class="ansi-blue-fg">.</span>execute<span class="ansi-blue-fg">(</span>sql<span class="ansi-blue-fg">,</span> <span class="ansi-blue-fg">*</span>args<span class="ansi-blue-fg">)</span>
+<span class="ansi-green-intense-fg ansi-bold">   2675</span>             <span class="ansi-green-fg">return</span> cur
+
+<span class="ansi-red-fg">OperationalError</span>: database is locked
+
+The above exception was the direct cause of the following exception:
+
+<span class="ansi-red-fg">DatabaseError</span>                             Traceback (most recent call last)
+<span class="ansi-green-fg">/tmp/ipykernel_1540/1863897622.py</span> in <span class="ansi-cyan-fg">&lt;cell line: 0&gt;</span><span class="ansi-blue-fg">()</span>
+<span class="ansi-green-intense-fg ansi-bold">      8</span> 
+<span class="ansi-green-intense-fg ansi-bold">      9</span> conn <span class="ansi-blue-fg">=</span> sqlite3<span class="ansi-blue-fg">.</span>connect<span class="ansi-blue-fg">(</span><span class="ansi-blue-fg">"wines.db"</span><span class="ansi-blue-fg">)</span>
+<span class="ansi-green-fg">---&gt; 10</span><span class="ansi-red-fg"> </span>df<span class="ansi-blue-fg">.</span>to_sql<span class="ansi-blue-fg">(</span><span class="ansi-blue-fg">"wines"</span><span class="ansi-blue-fg">,</span> conn<span class="ansi-blue-fg">,</span> index<span class="ansi-blue-fg">=</span><span class="ansi-green-fg">False</span><span class="ansi-blue-fg">,</span> if_exists<span class="ansi-blue-fg">=</span><span class="ansi-blue-fg">"replace"</span><span class="ansi-blue-fg">)</span>
+<span class="ansi-green-intense-fg ansi-bold">     11</span> conn<span class="ansi-blue-fg">.</span>close<span class="ansi-blue-fg">(</span><span class="ansi-blue-fg">)</span>
+
+<span class="ansi-green-fg">/usr/local/lib/python3.13/dist-packages/pandas/util/_decorators.py</span> in <span class="ansi-cyan-fg">wrapper</span><span class="ansi-blue-fg">(*args, **kwargs)</span>
+<span class="ansi-green-intense-fg ansi-bold">    331</span>                     stacklevel<span class="ansi-blue-fg">=</span>find_stack_level<span class="ansi-blue-fg">(</span><span class="ansi-blue-fg">)</span><span class="ansi-blue-fg">,</span>
+<span class="ansi-green-intense-fg ansi-bold">    332</span>                 )
+<span class="ansi-green-fg">--&gt; 333</span><span class="ansi-red-fg">             </span><span class="ansi-green-fg">return</span> func<span class="ansi-blue-fg">(</span><span class="ansi-blue-fg">*</span>args<span class="ansi-blue-fg">,</span> <span class="ansi-blue-fg">**</span>kwargs<span class="ansi-blue-fg">)</span>
+<span class="ansi-green-intense-fg ansi-bold">    334</span> 
+<span class="ansi-green-intense-fg ansi-bold">    335</span>         <span class="ansi-red-fg"># error: "Callable[[VarArg(Any), KwArg(Any)], Any]" has no</span>
+
+<span class="ansi-green-fg">/usr/local/lib/python3.13/dist-packages/pandas/core/generic.py</span> in <span class="ansi-cyan-fg">to_sql</span><span class="ansi-blue-fg">(self, name, con, schema, if_exists, index, index_label, chunksize, dtype, method)</span>
+<span class="ansi-green-intense-fg ansi-bold">   3085</span>         <span class="ansi-green-fg">from</span> pandas<span class="ansi-blue-fg">.</span>io <span class="ansi-green-fg">import</span> sql
+<span class="ansi-green-intense-fg ansi-bold">   3086</span> 
+<span class="ansi-green-fg">-&gt; 3087</span><span class="ansi-red-fg">         return sql.to_sql(
+</span><span class="ansi-green-intense-fg ansi-bold">   3088</span>             self<span class="ansi-blue-fg">,</span>
+<span class="ansi-green-intense-fg ansi-bold">   3089</span>             name<span class="ansi-blue-fg">,</span>
+
+<span class="ansi-green-fg">/usr/local/lib/python3.13/dist-packages/pandas/io/sql.py</span> in <span class="ansi-cyan-fg">to_sql</span><span class="ansi-blue-fg">(frame, name, con, schema, if_exists, index, index_label, chunksize, dtype, method, engine, **engine_kwargs)</span>
+<span class="ansi-green-intense-fg ansi-bold">    840</span> 
+<span class="ansi-green-intense-fg ansi-bold">    841</span>     <span class="ansi-green-fg">with</span> pandasSQL_builder<span class="ansi-blue-fg">(</span>con<span class="ansi-blue-fg">,</span> schema<span class="ansi-blue-fg">=</span>schema<span class="ansi-blue-fg">,</span> need_transaction<span class="ansi-blue-fg">=</span><span class="ansi-green-fg">True</span><span class="ansi-blue-fg">)</span> <span class="ansi-green-fg">as</span> pandas_sql<span class="ansi-blue-fg">:</span>
+<span class="ansi-green-fg">--&gt; 842</span><span class="ansi-red-fg">         return pandas_sql.to_sql(
+</span><span class="ansi-green-intense-fg ansi-bold">    843</span>             frame<span class="ansi-blue-fg">,</span>
+<span class="ansi-green-intense-fg ansi-bold">    844</span>             name<span class="ansi-blue-fg">,</span>
+
+<span class="ansi-green-fg">/usr/local/lib/python3.13/dist-packages/pandas/io/sql.py</span> in <span class="ansi-cyan-fg">to_sql</span><span class="ansi-blue-fg">(self, frame, name, if_exists, index, index_label, schema, chunksize, dtype, method, engine, **engine_kwargs)</span>
+<span class="ansi-green-intense-fg ansi-bold">   2848</span>             dtype<span class="ansi-blue-fg">=</span>dtype<span class="ansi-blue-fg">,</span>
+<span class="ansi-green-intense-fg ansi-bold">   2849</span>         )
+<span class="ansi-green-fg">-&gt; 2850</span><span class="ansi-red-fg">         </span>table<span class="ansi-blue-fg">.</span>create<span class="ansi-blue-fg">(</span><span class="ansi-blue-fg">)</span>
+<span class="ansi-green-intense-fg ansi-bold">   2851</span>         <span class="ansi-green-fg">return</span> table<span class="ansi-blue-fg">.</span>insert<span class="ansi-blue-fg">(</span>chunksize<span class="ansi-blue-fg">,</span> method<span class="ansi-blue-fg">)</span>
+<span class="ansi-green-intense-fg ansi-bold">   2852</span> 
+
+<span class="ansi-green-fg">/usr/local/lib/python3.13/dist-packages/pandas/io/sql.py</span> in <span class="ansi-cyan-fg">create</span><span class="ansi-blue-fg">(self)</span>
+<span class="ansi-green-intense-fg ansi-bold">    986</span>                 <span class="ansi-green-fg">raise</span> ValueError<span class="ansi-blue-fg">(</span><span class="ansi-blue-fg">f"Table '{self.name}' already exists."</span><span class="ansi-blue-fg">)</span>
+<span class="ansi-green-intense-fg ansi-bold">    987</span>             <span class="ansi-green-fg">if</span> self<span class="ansi-blue-fg">.</span>if_exists <span class="ansi-blue-fg">==</span> <span class="ansi-blue-fg">"replace"</span><span class="ansi-blue-fg">:</span>
+<span class="ansi-green-fg">--&gt; 988</span><span class="ansi-red-fg">                 </span>self<span class="ansi-blue-fg">.</span>pd_sql<span class="ansi-blue-fg">.</span>drop_table<span class="ansi-blue-fg">(</span>self<span class="ansi-blue-fg">.</span>name<span class="ansi-blue-fg">,</span> self<span class="ansi-blue-fg">.</span>schema<span class="ansi-blue-fg">)</span>
+<span class="ansi-green-intense-fg ansi-bold">    989</span>                 self<span class="ansi-blue-fg">.</span>_execute_create<span class="ansi-blue-fg">(</span><span class="ansi-blue-fg">)</span>
+<span class="ansi-green-intense-fg ansi-bold">    990</span>             <span class="ansi-green-fg">elif</span> self<span class="ansi-blue-fg">.</span>if_exists <span class="ansi-blue-fg">==</span> <span class="ansi-blue-fg">"append"</span><span class="ansi-blue-fg">:</span>
+
+<span class="ansi-green-fg">/usr/local/lib/python3.13/dist-packages/pandas/io/sql.py</span> in <span class="ansi-cyan-fg">drop_table</span><span class="ansi-blue-fg">(self, name, schema)</span>
+<span class="ansi-green-intense-fg ansi-bold">   2870</span>     <span class="ansi-green-fg">def</span> drop_table<span class="ansi-blue-fg">(</span>self<span class="ansi-blue-fg">,</span> name<span class="ansi-blue-fg">:</span> str<span class="ansi-blue-fg">,</span> schema<span class="ansi-blue-fg">:</span> str <span class="ansi-blue-fg">|</span> <span class="ansi-green-fg">None</span> <span class="ansi-blue-fg">=</span> <span class="ansi-green-fg">None</span><span class="ansi-blue-fg">)</span> <span class="ansi-blue-fg">-&gt;</span> <span class="ansi-green-fg">None</span><span class="ansi-blue-fg">:</span>
+<span class="ansi-green-intense-fg ansi-bold">   2871</span>         drop_sql <span class="ansi-blue-fg">=</span> <span class="ansi-blue-fg">f"DROP TABLE {_get_valid_sqlite_name(name)}"</span>
+<span class="ansi-green-fg">-&gt; 2872</span><span class="ansi-red-fg">         </span>self<span class="ansi-blue-fg">.</span>execute<span class="ansi-blue-fg">(</span>drop_sql<span class="ansi-blue-fg">)</span>
+<span class="ansi-green-intense-fg ansi-bold">   2873</span> 
+<span class="ansi-green-intense-fg ansi-bold">   2874</span>     def _create_sql_schema(
+
+<span class="ansi-green-fg">/usr/local/lib/python3.13/dist-packages/pandas/io/sql.py</span> in <span class="ansi-cyan-fg">execute</span><span class="ansi-blue-fg">(self, sql, params)</span>
+<span class="ansi-green-intense-fg ansi-bold">   2684</span> 
+<span class="ansi-green-intense-fg ansi-bold">   2685</span>             ex <span class="ansi-blue-fg">=</span> DatabaseError<span class="ansi-blue-fg">(</span><span class="ansi-blue-fg">f"Execution failed on sql '{sql}': {exc}"</span><span class="ansi-blue-fg">)</span>
+<span class="ansi-green-fg">-&gt; 2686</span><span class="ansi-red-fg">             </span><span class="ansi-green-fg">raise</span> ex <span class="ansi-green-fg">from</span> exc
+<span class="ansi-green-intense-fg ansi-bold">   2687</span> 
+<span class="ansi-green-intense-fg ansi-bold">   2688</span>     <span class="ansi-blue-fg">@</span>staticmethod
+
+<span class="ansi-red-fg">DatabaseError</span>: Execution failed on sql 'DROP TABLE "wines"': database is locked</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c020">
+<div class="input">
+<div class="prompt input_prompt">In [42]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="c1">#@title load data</span>
+<span class="o">%</span><span class="n">load_ext</span> <span class="n">sql</span>
+<span class="o">%</span><span class="n">sql</span> <span class="n">sqlite</span><span class="p">:</span><span class="o">///</span><span class="n">wines</span><span class="o">.</span><span class="n">db</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_subarea output_stream output_stdout output_text">
+<pre>The sql extension is already loaded. To reload it, use:
+  %reload_ext sql
+</pre>
+</div>
+</div>
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_html rendered_html output_subarea"><span style="None">Switching to connection 'sqlite:///wines.db'</span></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=c021"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h3 id="First,-investigate-the-data">First, investigate the data<a class="anchor-link" href="#First,-investigate-the-data">¶</a></h3>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c022">
+<div class="input">
+<div class="prompt input_prompt">In [43]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="o">%%</span><span class="n">sql</span>
+<span class="n">PRAGMA</span> <span class="n">table_info</span><span class="p">(</span><span class="n">wines</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_html rendered_html output_subarea"><span style="None">Running query in 'sqlite:///wines.db'</span></div>
+</div>
+<div class="output_area">
+<div class="prompt output_prompt">Out[43]:</div>
+<div class="output_html rendered_html output_subarea output_execute_result"><table>
+<thead>
+<tr>
+<th>cid</th>
+<th>name</th>
+<th>type</th>
+<th>notnull</th>
+<th>dflt_value</th>
+<th>pk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Unnamed: 0</td>
+<td>INTEGER</td>
+<td>0</td>
+<td>None</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>country</td>
+<td>TEXT</td>
+<td>0</td>
+<td>None</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>description</td>
+<td>TEXT</td>
+<td>0</td>
+<td>None</td>
+<td>0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>designation</td>
+<td>TEXT</td>
+<td>0</td>
+<td>None</td>
+<td>0</td>
+</tr>
+<tr>
+<td>4</td>
+<td>points</td>
+<td>INTEGER</td>
+<td>0</td>
+<td>None</td>
+<td>0</td>
+</tr>
+<tr>
+<td>5</td>
+<td>price</td>
+<td>REAL</td>
+<td>0</td>
+<td>None</td>
+<td>0</td>
+</tr>
+<tr>
+<td>6</td>
+<td>province</td>
+<td>TEXT</td>
+<td>0</td>
+<td>None</td>
+<td>0</td>
+</tr>
+<tr>
+<td>7</td>
+<td>region_1</td>
+<td>TEXT</td>
+<td>0</td>
+<td>None</td>
+<td>0</td>
+</tr>
+<tr>
+<td>8</td>
+<td>region_2</td>
+<td>TEXT</td>
+<td>0</td>
+<td>None</td>
+<td>0</td>
+</tr>
+<tr>
+<td>9</td>
+<td>taster_name</td>
+<td>TEXT</td>
+<td>0</td>
+<td>None</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<span style="font-style:italic;text-align:center;">Truncated to <a href="https://jupysql.ploomber.io/en/latest/api/configuration.html#displaylimit">displaylimit</a> of 10.</span></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=c023"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h3 id="What-does-each-row-look-like?">What does each row look like?<a class="anchor-link" href="#What-does-each-row-look-like?">¶</a></h3>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c024">
+<div class="input">
+<div class="prompt input_prompt">In [44]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="o">%%</span><span class="n">sql</span>
+<span class="n">SELECT</span> <span class="o">*</span>
+<span class="n">FROM</span> <span class="n">wines</span>
+<span class="n">LIMIT</span> <span class="mi">4</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_html rendered_html output_subarea"><span style="None">Running query in 'sqlite:///wines.db'</span></div>
+</div>
+<div class="output_area">
+<div class="prompt output_prompt">Out[44]:</div>
+<div class="output_html rendered_html output_subarea output_execute_result"><table>
+<thead>
+<tr>
+<th>Unnamed: 0</th>
+<th>country</th>
+<th>description</th>
+<th>designation</th>
+<th>points</th>
+<th>price</th>
+<th>province</th>
+<th>region_1</th>
+<th>region_2</th>
+<th>taster_name</th>
+<th>taster_twitter_handle</th>
+<th>title</th>
+<th>variety</th>
+<th>winery</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Italy</td>
+<td>Aromas include tropical fruit, broom, brimstone and dried herb. The palate isn't overly expressive, offering unripened apple, citrus and dried sage alongside brisk acidity.</td>
+<td>Vulkà Bianco</td>
+<td>87</td>
+<td>None</td>
+<td>Sicily &amp; Sardinia</td>
+<td>Etna</td>
+<td>None</td>
+<td>Kerin O’Keefe</td>
+<td>@kerinokeefe</td>
+<td>Nicosia 2013 Vulkà Bianco  (Etna)</td>
+<td>White Blend</td>
+<td>Nicosia</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Portugal</td>
+<td>This is ripe and fruity, a wine that is smooth while still structured. Firm tannins are filled out with juicy red berry fruits and freshened with acidity. It's  already drinkable, although it will certainly be better from 2016.</td>
+<td>Avidagos</td>
+<td>87</td>
+<td>15.0</td>
+<td>Douro</td>
+<td>None</td>
+<td>None</td>
+<td>Roger Voss</td>
+<td>@vossroger</td>
+<td>Quinta dos Avidagos 2011 Avidagos Red (Douro)</td>
+<td>Portuguese Red</td>
+<td>Quinta dos Avidagos</td>
+</tr>
+<tr>
+<td>2</td>
+<td>US</td>
+<td>Tart and snappy, the flavors of lime flesh and rind dominate. Some green pineapple pokes through, with crisp acidity underscoring the flavors. The wine was all stainless-steel fermented.</td>
+<td>None</td>
+<td>87</td>
+<td>14.0</td>
+<td>Oregon</td>
+<td>Willamette Valley</td>
+<td>Willamette Valley</td>
+<td>Paul Gregutt</td>
+<td>@paulgwine </td>
+<td>Rainstorm 2013 Pinot Gris (Willamette Valley)</td>
+<td>Pinot Gris</td>
+<td>Rainstorm</td>
+</tr>
+<tr>
+<td>3</td>
+<td>US</td>
+<td>Pineapple rind, lemon pith and orange blossom start off the aromas. The palate is a bit more opulent, with notes of honey-drizzled guava and mango giving way to a slightly astringent, semidry finish.</td>
+<td>Reserve Late Harvest</td>
+<td>87</td>
+<td>13.0</td>
+<td>Michigan</td>
+<td>Lake Michigan Shore</td>
+<td>None</td>
+<td>Alexander Peartree</td>
+<td>None</td>
+<td>St. Julian 2013 Reserve Late Harvest Riesling (Lake Michigan Shore)</td>
+<td>Riesling</td>
+<td>St. Julian</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=c025"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h3 id="How-many-rows-are-there?">How many rows are there?<a class="anchor-link" href="#How-many-rows-are-there?">¶</a></h3>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c026">
+<div class="input">
+<div class="prompt input_prompt">In [45]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="o">%%</span><span class="n">sql</span>
+<span class="n">SELECT</span> <span class="n">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span>
+<span class="n">FROM</span> <span class="n">wines</span>
+<span class="n">WHERE</span> <span class="n">price</span> <span class="o">!=</span> <span class="s1">'None'</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_html rendered_html output_subarea"><span style="None">Running query in 'sqlite:///wines.db'</span></div>
+</div>
+<div class="output_area">
+<div class="prompt output_prompt">Out[45]:</div>
+<div class="output_html rendered_html output_subarea output_execute_result"><table>
+<thead>
+<tr>
+<th>COUNT(*)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>120975</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=c027"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h3 id="Most-expensive-wines?">Most expensive wines?<a class="anchor-link" href="#Most-expensive-wines?">¶</a></h3>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c028">
+<div class="input">
+<div class="prompt input_prompt">In [47]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="o">%%</span><span class="n">sql</span>
+<span class="n">SELECT</span> <span class="n">title</span><span class="p">,</span> <span class="n">price</span>
+<span class="n">FROM</span> <span class="n">wines</span>
+<span class="n">WHERE</span> <span class="n">price</span> <span class="n">IS</span> <span class="n">NOT</span> <span class="n">NULL</span>
+<span class="n">ORDER</span> <span class="n">BY</span> <span class="n">price</span> <span class="n">Asc</span>
+<span class="n">LIMIT</span> <span class="mi">20</span><span class="p">;</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_html rendered_html output_subarea"><span style="None">Running query in 'sqlite:///wines.db'</span></div>
+</div>
+<div class="output_area">
+<div class="prompt output_prompt">Out[47]:</div>
+<div class="output_html rendered_html output_subarea output_execute_result"><table>
+<thead>
+<tr>
+<th>title</th>
+<th>price</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Felix Solis 2013 Flirty Bird Syrah (Vino de la Tierra de Castilla)</td>
+<td>4.0</td>
+</tr>
+<tr>
+<td>Dancing Coyote 2015 White (Clarksburg)</td>
+<td>4.0</td>
+</tr>
+<tr>
+<td>Broke Ass 2009 Red Malbec-Syrah (Mendoza)</td>
+<td>4.0</td>
+</tr>
+<tr>
+<td>Bandit NV Chardonnay (California)</td>
+<td>4.0</td>
+</tr>
+<tr>
+<td>Pam's Cuties NV Unoaked Chardonnay (California)</td>
+<td>4.0</td>
+</tr>
+<tr>
+<td>Terrenal 2010 Cabernet Sauvignon (Yecla)</td>
+<td>4.0</td>
+</tr>
+<tr>
+<td>Bandit NV Merlot (California)</td>
+<td>4.0</td>
+</tr>
+<tr>
+<td>Bandit NV Merlot (California)</td>
+<td>4.0</td>
+</tr>
+<tr>
+<td>Terrenal 2010 Estate Bottled Tempranillo (Yecla)</td>
+<td>4.0</td>
+</tr>
+<tr>
+<td>Felix Solis 2012 Flirty Bird White (Vino de la Tierra de Castilla)</td>
+<td>4.0</td>
+</tr>
+</tbody>
+</table>
+<span style="font-style:italic;text-align:center;">Truncated to <a href="https://jupysql.ploomber.io/en/latest/api/configuration.html#displaylimit">displaylimit</a> of 10.</span></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=c029"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h3 id="Least-expensive-wines?">Least expensive wines?<a class="anchor-link" href="#Least-expensive-wines?">¶</a></h3>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c030">
+<div class="input">
+<div class="prompt input_prompt">In [ ]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="o">%%</span><span class="n">sql</span>
+<span class="n">SELECT</span> <span class="n">title</span><span class="p">,</span> <span class="n">price</span>
+<span class="n">FROM</span> <span class="n">wines</span>
+<span class="n">WHERE</span> <span class="n">price</span> <span class="n">IS</span> <span class="n">NOT</span> <span class="n">NULL</span>
+<span class="n">ORDER</span> <span class="n">BY</span> <span class="n">price</span> <span class="n">ASC</span>
+<span class="n">LIMIT</span> <span class="mi">20</span><span class="p">;</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=c031"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h1 id="We-need-a-plan:">We need a plan:<a class="anchor-link" href="#We-need-a-plan:">¶</a></h1><h3 id="**RQ1:-Do-more-distinctive-wine-names-yield-higher-priced-wine?-**">**RQ1: Do more distinctive wine names yield higher priced wine? **<a class="anchor-link" href="#**RQ1:-Do-more-distinctive-wine-names-yield-higher-priced-wine?-**">¶</a></h3><ol>
+<li>Do a pairwise comparison between every single wine name and every single other wine name and check how similar they are, keep track of the score</li>
+<li>Print a list of the top 10 wine names (title) and their average simialr score from all comparisons</li>
+<li>List the 10 least similar wines, and price, as compared to all other wines (average of comparison scores)</li>
+<li>List the 10 most similar wines, and price, as compared to all other wines</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=c032"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h3 id="Back-to-Python-(get-data-SQL,-analyze-data-Python)">Back to Python (get data SQL, analyze data Python)<a class="anchor-link" href="#Back-to-Python-(get-data-SQL,-analyze-data-Python)">¶</a></h3><ul>
+<li>use a package of tools called "pandas"</li>
+<li>lets us handle table information easily</li>
+<li>holds a "table" in a "dataframe" which is usually called a "df"</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c033">
+<div class="input">
+<div class="prompt input_prompt">In [49]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">sqlite3</span>
+<span class="n">conn</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"wines.db"</span><span class="p">)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="s2">"SELECT * FROM wines"</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span> <span class="c1"># nested sql query to grab data</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=c034"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c035">
+<div class="input">
+<div class="prompt input_prompt">In [50]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="k">for</span> <span class="n">index</span><span class="p">,</span><span class="n">row</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">iterrows</span><span class="p">():</span>
+  <span class="nb">print</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+  <span class="k">break</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_subarea output_stream output_stdout output_text">
+<pre>Unnamed: 0                                                               0
+country                                                              Italy
+description              Aromas include tropical fruit, broom, brimston...
+designation                                                   Vulkà Bianco
+points                                                                  87
+price                                                                  NaN
+province                                                 Sicily &amp; Sardinia
+region_1                                                              Etna
+region_2                                                              None
+taster_name                                                  Kerin O’Keefe
+taster_twitter_handle                                         @kerinokeefe
+title                                    Nicosia 2013 Vulkà Bianco  (Etna)
+variety                                                        White Blend
+winery                                                             Nicosia
+Name: 0, dtype: object
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c036">
+<div class="input">
+<div class="prompt input_prompt">In [51]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="c1"># [this_wine, [per-wine-similarity-score], this_wine_price]</span>
+<span class="n">overall_comparison</span> <span class="o">=</span> <span class="p">[]</span>
+
+<span class="k">for</span> <span class="n">index</span><span class="p">,</span><span class="n">row</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">iterrows</span><span class="p">():</span>
+  <span class="n">this_wine</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s1">'title'</span><span class="p">]</span>
+  <span class="k">for</span> <span class="n">index2</span><span class="p">,</span> <span class="n">row2</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">iterrows</span><span class="p">():</span>
+    <span class="n">the_comparison_wine</span> <span class="o">=</span> <span class="n">row2</span><span class="p">[</span><span class="s1">'title'</span><span class="p">]</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="n">this_wine</span><span class="p">,</span> <span class="s2">"&lt;---&gt;"</span><span class="p">,</span> <span class="n">the_comparison_wine</span><span class="p">)</span>
+    <span class="k">break</span><span class="p">;</span>
+  <span class="k">break</span><span class="p">;</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_subarea output_stream output_stdout output_text">
+<pre>Nicosia 2013 Vulkà Bianco  (Etna) &lt;---&gt; Nicosia 2013 Vulkà Bianco  (Etna)
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c037">
+<div class="input">
+<div class="prompt input_prompt">In [52]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="err">!</span><span class="n">pip</span> <span class="n">install</span> <span class="n">rapidfuzz</span> <span class="o">-</span><span class="n">q</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rapidfuzz</span><span class="w"> </span><span class="kn">import</span> <span class="n">fuzz</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rapidfuzz.distance</span><span class="w"> </span><span class="kn">import</span> <span class="n">Levenshtein</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"how many rows to do:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">))</span>
+
+
+<span class="c1"># [this_wine, [per-wine-similarity-score], average_similarity_score, this_wine_price]</span>
+<span class="n">overall_comparison</span> <span class="o">=</span> <span class="p">[]</span>
+
+<span class="n">counter</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="k">for</span> <span class="n">index</span><span class="p">,</span><span class="n">row</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">iterrows</span><span class="p">():</span>
+  <span class="n">this_wine</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s1">'title'</span><span class="p">]</span>
+  <span class="n">this_wine_price</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s1">'price'</span><span class="p">]</span>
+  <span class="nb">print</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">this_wine_price</span><span class="p">))</span>
+  <span class="k">if</span> <span class="nb">str</span><span class="p">(</span><span class="n">this_wine_price</span><span class="p">)</span> <span class="o">!=</span> <span class="s1">'nan'</span><span class="p">:</span>
+    <span class="n">the_comparisons</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">index2</span><span class="p">,</span> <span class="n">row2</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">iterrows</span><span class="p">():</span>
+      <span class="n">the_comparison_wine</span> <span class="o">=</span> <span class="n">row2</span><span class="p">[</span><span class="s1">'title'</span><span class="p">]</span>
+
+      <span class="k">if</span> <span class="n">this_wine</span> <span class="o">!=</span> <span class="n">the_comparison_wine</span><span class="p">:</span>
+        <span class="n">the_similarity</span> <span class="o">=</span> <span class="n">fuzz</span><span class="o">.</span><span class="n">ratio</span><span class="p">(</span><span class="n">this_wine</span><span class="p">,</span> <span class="n">the_comparison_wine</span><span class="p">)</span>
+        <span class="n">the_comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">the_similarity</span><span class="p">)</span>
+    <span class="n">overall_comparison</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">this_wine</span><span class="p">,</span> <span class="n">the_comparisons</span><span class="p">,</span> <span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">the_comparisons</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">the_comparisons</span><span class="p">)),</span> <span class="n">this_wine_price</span><span class="p">])</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"DONE"</span><span class="p">,</span> <span class="n">counter</span><span class="p">)</span>
+    <span class="n">counter</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">if</span> <span class="n">counter</span> <span class="o">&gt;</span> <span class="mi">2</span><span class="p">:</span>
+      <span class="k">break</span><span class="p">;</span>
+
+<span class="n">df_analysis</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">overall_comparison</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s1">'name'</span><span class="p">,</span> <span class="s1">'similarity_scores'</span><span class="p">,</span> <span class="s1">'average_similarity'</span><span class="p">,</span> <span class="s1">'price'</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">df_analysis</span><span class="o">.</span><span class="n">head</span><span class="p">())</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_subarea output_stream output_stdout output_text">
+<pre>how many rows to do: 129971
+nan
+15.0
+DONE 0
+14.0
+DONE 1
+13.0
+DONE 2
+                                                name  \
+0      Quinta dos Avidagos 2011 Avidagos Red (Douro)   
+1      Rainstorm 2013 Pinot Gris (Willamette Valley)   
+2  St. Julian 2013 Reserve Late Harvest Riesling ...   
+
+                                   similarity_scores  average_similarity  \
+0  [43.58974358974359, 35.55555555555555, 35.7142...           35.787440   
+1  [43.58974358974359, 35.55555555555555, 37.5, 5...           39.738637   
+2  [31.999999999999996, 35.71428571428571, 37.5, ...           36.908480   
+
+   price  
+0   15.0  
+1   14.0  
+2   13.0  
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=c038"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h3 id="Too-slow,-just-ask-Claude">Too slow, just ask Claude<a class="anchor-link" href="#Too-slow,-just-ask-Claude">¶</a></h3>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c039">
+<div class="input">
+<div class="prompt input_prompt">In [53]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">rapidfuzz</span><span class="w"> </span><span class="kn">import</span> <span class="n">fuzz</span><span class="p">,</span> <span class="n">process</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tqdm.auto</span><span class="w"> </span><span class="kn">import</span> <span class="n">tqdm</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.feature_extraction.text</span><span class="w"> </span><span class="kn">import</span> <span class="n">TfidfVectorizer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">normalize</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">google.colab</span><span class="w"> </span><span class="kn">import</span> <span class="n">files</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">plotly.graph_objects</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">go</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">plotly.subplots</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_subplots</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+
+<span class="c1"># ---------------- SETUP ----------------</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s1">'title'</span><span class="p">,</span> <span class="s1">'price'</span><span class="p">])</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">titles</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s1">'title'</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">titles</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Total rows: </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">chunk_size</span> <span class="o">=</span> <span class="mi">2000</span>        <span class="c1"># lower if you hit memory issues, raise if you have RAM to spare</span>
+<span class="n">NEAR_DUP_THRESHOLD</span> <span class="o">=</span> <span class="mi">90</span>   <span class="c1"># similarity (0-100) above which two names count as "near-duplicates"</span>
+<span class="n">TOPK</span> <span class="o">=</span> <span class="mi">5</span>                  <span class="c1"># how many nearest neighbors to average for the top-k method</span>
+
+<span class="n">avg_sim</span>        <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>  <span class="c1"># original method: mean similarity to everyone</span>
+<span class="n">max_sim</span>        <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>  <span class="c1"># nearest-neighbor: similarity to closest match</span>
+<span class="n">topk_sim</span>       <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>  <span class="c1"># mean similarity to the K closest matches</span>
+<span class="n">near_dup_count</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>    <span class="c1"># how many other titles look basically the same</span>
+
+<span class="c1"># ---------------- METHODS A-C: character-level fuzzy match (one matrix, four stats) ----------------</span>
+<span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="n">tqdm</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">chunk_size</span><span class="p">),</span> <span class="n">desc</span><span class="o">=</span><span class="s2">"Char-level similarity"</span><span class="p">):</span>
+    <span class="n">end</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="n">chunk_size</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+    <span class="n">chunk_titles</span> <span class="o">=</span> <span class="n">titles</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">]</span>
+
+    <span class="n">sim_chunk</span> <span class="o">=</span> <span class="n">process</span><span class="o">.</span><span class="n">cdist</span><span class="p">(</span><span class="n">chunk_titles</span><span class="p">,</span> <span class="n">titles</span><span class="p">,</span> <span class="n">scorer</span><span class="o">=</span><span class="n">fuzz</span><span class="o">.</span><span class="n">ratio</span><span class="p">,</span> <span class="n">workers</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">end</span> <span class="o">-</span> <span class="n">start</span><span class="p">):</span>
+        <span class="n">sim_chunk</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">start</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>  <span class="c1"># exclude self-comparison</span>
+
+    <span class="n">avg_sim</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmean</span><span class="p">(</span><span class="n">sim_chunk</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">max_sim</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmax</span><span class="p">(</span><span class="n">sim_chunk</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="n">sorted_chunk</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">nan_to_num</span><span class="p">(</span><span class="n">sim_chunk</span><span class="p">,</span> <span class="n">nan</span><span class="o">=-</span><span class="mi">1</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)[:,</span> <span class="p">::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">topk_sim</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">]</span> <span class="o">=</span> <span class="n">sorted_chunk</span><span class="p">[:,</span> <span class="p">:</span><span class="n">TOPK</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="n">near_dup_count</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">sim_chunk</span> <span class="o">&gt;=</span> <span class="n">NEAR_DUP_THRESHOLD</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># NaN comparisons are False, self excluded automatically</span>
+
+<span class="n">data</span><span class="p">[</span><span class="s1">'avg_similarity'</span><span class="p">]</span>  <span class="o">=</span> <span class="n">avg_sim</span>
+<span class="n">data</span><span class="p">[</span><span class="s1">'max_similarity'</span><span class="p">]</span>  <span class="o">=</span> <span class="n">max_sim</span>
+<span class="n">data</span><span class="p">[</span><span class="s1">'topk_similarity'</span><span class="p">]</span> <span class="o">=</span> <span class="n">topk_sim</span>
+<span class="n">data</span><span class="p">[</span><span class="s1">'near_dup_count'</span><span class="p">]</span>  <span class="o">=</span> <span class="n">near_dup_count</span>
+
+<span class="n">np</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s1">'avg_similarity_raw.npy'</span><span class="p">,</span> <span class="n">avg_sim</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s1">'max_similarity_raw.npy'</span><span class="p">,</span> <span class="n">max_sim</span><span class="p">)</span>
+
+<span class="c1"># ---------------- METHOD D: TF-IDF word-level cosine similarity ----------------</span>
+<span class="c1"># fuzz.ratio rewards shared characters/substrings regardless of meaning. TF-IDF instead</span>
+<span class="c1"># compares which WORDS a name shares, and downweights generic ones (Reserve, Estate...)</span>
+<span class="c1"># that show up on thousands of labels -- letters (only) so vintage years don't count.</span>
+<span class="n">vectorizer</span> <span class="o">=</span> <span class="n">TfidfVectorizer</span><span class="p">(</span><span class="n">token_pattern</span><span class="o">=</span><span class="sa">r</span><span class="s2">"[a-zA-Z]+"</span><span class="p">,</span> <span class="n">ngram_range</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">min_df</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">tfidf</span> <span class="o">=</span> <span class="n">normalize</span><span class="p">(</span><span class="n">vectorizer</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">titles</span><span class="p">))</span>  <span class="c1"># L2-normalized so dot product = cosine sim</span>
+
+<span class="n">tfidf_avg_sim</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+<span class="n">tfidf_max_sim</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="n">tqdm</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">chunk_size</span><span class="p">),</span> <span class="n">desc</span><span class="o">=</span><span class="s2">"TF-IDF similarity"</span><span class="p">):</span>
+    <span class="n">end</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="n">chunk_size</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+    <span class="n">sim_chunk</span> <span class="o">=</span> <span class="p">(</span><span class="n">tfidf</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">]</span> <span class="o">@</span> <span class="n">tfidf</span><span class="o">.</span><span class="n">T</span><span class="p">)</span><span class="o">.</span><span class="n">toarray</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">end</span> <span class="o">-</span> <span class="n">start</span><span class="p">):</span>
+        <span class="n">sim_chunk</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">start</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+    <span class="n">sim_chunk</span> <span class="o">*=</span> <span class="mi">100</span>  <span class="c1"># same 0-100 scale as fuzz.ratio, for easy comparison</span>
+    <span class="n">tfidf_avg_sim</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmean</span><span class="p">(</span><span class="n">sim_chunk</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">tfidf_max_sim</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmax</span><span class="p">(</span><span class="n">sim_chunk</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="n">data</span><span class="p">[</span><span class="s1">'tfidf_avg_similarity'</span><span class="p">]</span> <span class="o">=</span> <span class="n">tfidf_avg_sim</span>
+<span class="n">data</span><span class="p">[</span><span class="s1">'tfidf_max_similarity'</span><span class="p">]</span> <span class="o">=</span> <span class="n">tfidf_max_sim</span>
+
+<span class="c1"># ---------------- METHOD E: word-frequency genericness (no pairwise comparison, O(n)) ----------------</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">tokenize</span><span class="p">(</span><span class="n">title</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[a-zA-Z]+"</span><span class="p">,</span> <span class="n">title</span><span class="o">.</span><span class="n">lower</span><span class="p">())</span>
+
+<span class="n">word_counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">titles</span><span class="p">:</span>
+    <span class="n">word_counts</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">tokenize</span><span class="p">(</span><span class="n">t</span><span class="p">)))</span>  <span class="c1"># document frequency: count each word once per title</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">genericness_score</span><span class="p">(</span><span class="n">title</span><span class="p">):</span>
+    <span class="n">words</span> <span class="o">=</span> <span class="n">tokenize</span><span class="p">(</span><span class="n">title</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">words</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">([</span><span class="n">word_counts</span><span class="p">[</span><span class="n">w</span><span class="p">]</span> <span class="o">/</span> <span class="n">n</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">words</span><span class="p">])</span> <span class="o">*</span> <span class="mi">100</span>  <span class="c1"># avg share of catalog sharing each word</span>
+
+<span class="n">data</span><span class="p">[</span><span class="s1">'word_genericness'</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">genericness_score</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tqdm</span><span class="p">(</span><span class="n">titles</span><span class="p">,</span> <span class="n">desc</span><span class="o">=</span><span class="s2">"Word genericness"</span><span class="p">)]</span>
+
+<span class="c1"># ---------------- COMPARE ALL METHODS AGAINST PRICE ----------------</span>
+<span class="n">methods</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s1">'avg_similarity'</span><span class="p">:</span>       <span class="s1">'Avg pairwise similarity (original)'</span><span class="p">,</span>
+    <span class="s1">'max_similarity'</span><span class="p">:</span>       <span class="s1">'Nearest-neighbor similarity (max)'</span><span class="p">,</span>
+    <span class="s1">'topk_similarity'</span><span class="p">:</span>      <span class="sa">f</span><span class="s1">'Top-</span><span class="si">{</span><span class="n">TOPK</span><span class="si">}</span><span class="s1"> nearest-neighbor avg similarity'</span><span class="p">,</span>
+    <span class="s1">'near_dup_count'</span><span class="p">:</span>       <span class="sa">f</span><span class="s1">'# of near-duplicates (&gt;= </span><span class="si">{</span><span class="n">NEAR_DUP_THRESHOLD</span><span class="si">}</span><span class="s1">)'</span><span class="p">,</span>
+    <span class="s1">'tfidf_avg_similarity'</span><span class="p">:</span> <span class="s1">'TF-IDF avg cosine similarity (word-level)'</span><span class="p">,</span>
+    <span class="s1">'tfidf_max_similarity'</span><span class="p">:</span> <span class="s1">'TF-IDF nearest-neighbor similarity (word-level)'</span><span class="p">,</span>
+    <span class="s1">'word_genericness'</span><span class="p">:</span>     <span class="s1">'Word genericness (no pairwise comparison)'</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">col</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">methods</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">r</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">pearsonr</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">col</span><span class="p">],</span> <span class="n">data</span><span class="p">[</span><span class="s1">'price'</span><span class="p">])</span>
+    <span class="n">rho</span><span class="p">,</span> <span class="n">rp</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">spearmanr</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">col</span><span class="p">],</span> <span class="n">data</span><span class="p">[</span><span class="s1">'price'</span><span class="p">])</span>
+    <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s1">'method'</span><span class="p">:</span> <span class="n">label</span><span class="p">,</span> <span class="s1">'column'</span><span class="p">:</span> <span class="n">col</span><span class="p">,</span> <span class="s1">'pearson_r'</span><span class="p">:</span> <span class="n">r</span><span class="p">,</span> <span class="s1">'pearson_p'</span><span class="p">:</span> <span class="n">p</span><span class="p">,</span>
+                     <span class="s1">'spearman_rho'</span><span class="p">:</span> <span class="n">rho</span><span class="p">,</span> <span class="s1">'spearman_p'</span><span class="p">:</span> <span class="n">rp</span><span class="p">})</span>
+
+<span class="n">results_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">results</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s1">'pearson_r'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">All uniqueness metrics are 'similarity/genericness' scores, so a NEGATIVE"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"correlation with price supports your hypothesis (more unique -&gt; higher price):</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">results_df</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+
+<span class="c1"># ---------------- VISUAL COMPARISON: ONE ROW PER METHOD ----------------</span>
+<span class="n">bin_order</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'Most unique'</span><span class="p">,</span> <span class="s1">'Below avg'</span><span class="p">,</span> <span class="s1">'Typical'</span><span class="p">,</span> <span class="s1">'Above avg'</span><span class="p">,</span> <span class="s1">'Most generic'</span><span class="p">]</span>
+<span class="n">palette</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'#440154'</span><span class="p">,</span> <span class="s1">'#3b528b'</span><span class="p">,</span> <span class="s1">'#21908c'</span><span class="p">,</span> <span class="s1">'#5dc863'</span><span class="p">,</span> <span class="s1">'#fde725'</span><span class="p">]</span>
+<span class="n">sample</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="mi">4000</span><span class="p">,</span> <span class="n">n</span><span class="p">),</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+
+<span class="n">fig</span> <span class="o">=</span> <span class="n">make_subplots</span><span class="p">(</span>
+    <span class="n">rows</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">methods</span><span class="p">),</span> <span class="n">cols</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">subplot_titles</span><span class="o">=</span><span class="nb">sum</span><span class="p">([[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">: Avg Price by Group"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">: vs Price"</span><span class="p">]</span> <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">methods</span><span class="o">.</span><span class="n">values</span><span class="p">()],</span> <span class="p">[]),</span>
+    <span class="n">horizontal_spacing</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">vertical_spacing</span><span class="o">=</span><span class="mf">0.04</span>
+<span class="p">)</span>
+
+<span class="k">for</span> <span class="n">row_i</span><span class="p">,</span> <span class="p">(</span><span class="n">col</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">methods</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="c1"># rank-based qcut: avoids errors on discrete/tied columns like near_dup_count</span>
+    <span class="n">binned</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">qcut</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">rank</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s1">'first'</span><span class="p">),</span> <span class="n">q</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="n">bin_order</span><span class="p">)</span>
+    <span class="n">bin_means</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">binned</span><span class="p">,</span> <span class="n">observed</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="s1">'price'</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">bin_order</span><span class="p">)</span>
+
+    <span class="n">fig</span><span class="o">.</span><span class="n">add_trace</span><span class="p">(</span><span class="n">go</span><span class="o">.</span><span class="n">Bar</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">bin_order</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="n">bin_means</span><span class="p">,</span> <span class="n">marker_color</span><span class="o">=</span><span class="n">palette</span><span class="p">,</span> <span class="n">showlegend</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+                  <span class="n">row</span><span class="o">=</span><span class="n">row_i</span><span class="p">,</span> <span class="n">col</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">fig</span><span class="o">.</span><span class="n">add_trace</span><span class="p">(</span><span class="n">go</span><span class="o">.</span><span class="n">Scatter</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">sample</span><span class="p">[</span><span class="n">col</span><span class="p">],</span> <span class="n">y</span><span class="o">=</span><span class="n">sample</span><span class="p">[</span><span class="s1">'price'</span><span class="p">],</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'markers'</span><span class="p">,</span>
+                              <span class="n">text</span><span class="o">=</span><span class="n">sample</span><span class="p">[</span><span class="s1">'title'</span><span class="p">],</span>
+                              <span class="n">hovertemplate</span><span class="o">=</span><span class="s1">'%</span><span class="si">{text}</span><span class="s1">&lt;br&gt;Score: %</span><span class="si">{x:.1f}</span><span class="s1">&lt;br&gt;Price: $%</span><span class="si">{y}</span><span class="s1">&lt;extra&gt;&lt;/extra&gt;'</span><span class="p">,</span>
+                              <span class="n">marker</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">opacity</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">sample</span><span class="p">[</span><span class="n">col</span><span class="p">],</span>
+                                          <span class="n">colorscale</span><span class="o">=</span><span class="s1">'Viridis'</span><span class="p">,</span> <span class="n">showscale</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+                              <span class="n">showlegend</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+                  <span class="n">row</span><span class="o">=</span><span class="n">row_i</span><span class="p">,</span> <span class="n">col</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="o">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">height</span><span class="o">=</span><span class="mi">320</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">methods</span><span class="p">),</span> <span class="n">width</span><span class="o">=</span><span class="mi">1300</span><span class="p">,</span>
+                   <span class="n">title_text</span><span class="o">=</span><span class="s2">"Comparing Uniqueness Metrics vs. Price"</span><span class="p">,</span>
+                   <span class="n">template</span><span class="o">=</span><span class="s1">'plotly_white'</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">write_html</span><span class="p">(</span><span class="s1">'uniqueness_methods_comparison.html'</span><span class="p">,</span> <span class="n">include_plotlyjs</span><span class="o">=</span><span class="s1">'cdn'</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="n">files</span><span class="o">.</span><span class="n">download</span><span class="p">(</span><span class="s1">'uniqueness_methods_comparison.html'</span><span class="p">)</span>
+
+<span class="n">data</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s1">'wine_uniqueness_all_methods.csv'</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">files</span><span class="o">.</span><span class="n">download</span><span class="p">(</span><span class="s1">'wine_uniqueness_all_methods.csv'</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_subarea output_stream output_stdout output_text">
+<pre>Total rows: 120975
+</pre>
+</div>
+</div>
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_text output_subarea">
+<pre>Char-level similarity:   0%|          | 0/61 [00:00&lt;?, ?it/s]</pre>
+</div>
+</div>
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_subarea output_text output_error">
+<pre>
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">KeyboardInterrupt</span>                         Traceback (most recent call last)
+<span class="ansi-green-fg">/tmp/ipykernel_1540/4160880576.py</span> in <span class="ansi-cyan-fg">&lt;cell line: 0&gt;</span><span class="ansi-blue-fg">()</span>
+<span class="ansi-green-intense-fg ansi-bold">     36</span>         sim_chunk<span class="ansi-blue-fg">[</span>i<span class="ansi-blue-fg">,</span> start <span class="ansi-blue-fg">+</span> i<span class="ansi-blue-fg">]</span> <span class="ansi-blue-fg">=</span> np<span class="ansi-blue-fg">.</span>nan  <span class="ansi-red-fg"># exclude self-comparison</span>
+<span class="ansi-green-intense-fg ansi-bold">     37</span> 
+<span class="ansi-green-fg">---&gt; 38</span><span class="ansi-red-fg">     </span>avg_sim<span class="ansi-blue-fg">[</span>start<span class="ansi-blue-fg">:</span>end<span class="ansi-blue-fg">]</span> <span class="ansi-blue-fg">=</span> np<span class="ansi-blue-fg">.</span>nanmean<span class="ansi-blue-fg">(</span>sim_chunk<span class="ansi-blue-fg">,</span> axis<span class="ansi-blue-fg">=</span><span class="ansi-cyan-fg">1</span><span class="ansi-blue-fg">)</span>
+<span class="ansi-green-intense-fg ansi-bold">     39</span>     max_sim<span class="ansi-blue-fg">[</span>start<span class="ansi-blue-fg">:</span>end<span class="ansi-blue-fg">]</span> <span class="ansi-blue-fg">=</span> np<span class="ansi-blue-fg">.</span>nanmax<span class="ansi-blue-fg">(</span>sim_chunk<span class="ansi-blue-fg">,</span> axis<span class="ansi-blue-fg">=</span><span class="ansi-cyan-fg">1</span><span class="ansi-blue-fg">)</span>
+<span class="ansi-green-intense-fg ansi-bold">     40</span> 
+
+<span class="ansi-green-fg">/usr/local/lib/python3.13/dist-packages/numpy/lib/_nanfunctions_impl.py</span> in <span class="ansi-cyan-fg">nanmean</span><span class="ansi-blue-fg">(a, axis, dtype, out, keepdims, where)</span>
+<span class="ansi-green-intense-fg ansi-bold">   1067</span>         <span class="ansi-green-fg">raise</span> TypeError<span class="ansi-blue-fg">(</span><span class="ansi-blue-fg">"If a is inexact, then out must be inexact"</span><span class="ansi-blue-fg">)</span>
+<span class="ansi-green-intense-fg ansi-bold">   1068</span> 
+<span class="ansi-green-fg">-&gt; 1069</span><span class="ansi-red-fg">     cnt = np.sum(~mask, axis=axis, dtype=np.intp, keepdims=keepdims,
+</span><span class="ansi-green-intense-fg ansi-bold">   1070</span>                  where=where)
+<span class="ansi-green-intense-fg ansi-bold">   1071</span>     tot = np.sum(arr, axis=axis, dtype=dtype, out=out, keepdims=keepdims,
+
+<span class="ansi-green-fg">/usr/local/lib/python3.13/dist-packages/numpy/_core/fromnumeric.py</span> in <span class="ansi-cyan-fg">sum</span><span class="ansi-blue-fg">(a, axis, dtype, out, keepdims, initial, where)</span>
+<span class="ansi-green-intense-fg ansi-bold">   2483</span>         <span class="ansi-green-fg">return</span> res
+<span class="ansi-green-intense-fg ansi-bold">   2484</span> 
+<span class="ansi-green-fg">-&gt; 2485</span><span class="ansi-red-fg">     return _wrapreduction(
+</span><span class="ansi-green-intense-fg ansi-bold">   2486</span>         a<span class="ansi-blue-fg">,</span> np<span class="ansi-blue-fg">.</span>add<span class="ansi-blue-fg">,</span> <span class="ansi-blue-fg">'sum'</span><span class="ansi-blue-fg">,</span> axis<span class="ansi-blue-fg">,</span> dtype<span class="ansi-blue-fg">,</span> out<span class="ansi-blue-fg">,</span>
+<span class="ansi-green-intense-fg ansi-bold">   2487</span>         keepdims<span class="ansi-blue-fg">=</span>keepdims<span class="ansi-blue-fg">,</span> initial<span class="ansi-blue-fg">=</span>initial<span class="ansi-blue-fg">,</span> where<span class="ansi-blue-fg">=</span>where
+
+<span class="ansi-green-fg">/usr/local/lib/python3.13/dist-packages/numpy/_core/fromnumeric.py</span> in <span class="ansi-cyan-fg">_wrapreduction</span><span class="ansi-blue-fg">(obj, ufunc, method, axis, dtype, out, **kwargs)</span>
+<span class="ansi-green-intense-fg ansi-bold">     84</span>                 <span class="ansi-green-fg">return</span> reduction<span class="ansi-blue-fg">(</span>axis<span class="ansi-blue-fg">=</span>axis<span class="ansi-blue-fg">,</span> out<span class="ansi-blue-fg">=</span>out<span class="ansi-blue-fg">,</span> <span class="ansi-blue-fg">**</span>passkwargs<span class="ansi-blue-fg">)</span>
+<span class="ansi-green-intense-fg ansi-bold">     85</span> 
+<span class="ansi-green-fg">---&gt; 86</span><span class="ansi-red-fg">     </span><span class="ansi-green-fg">return</span> ufunc<span class="ansi-blue-fg">.</span>reduce<span class="ansi-blue-fg">(</span>obj<span class="ansi-blue-fg">,</span> axis<span class="ansi-blue-fg">,</span> dtype<span class="ansi-blue-fg">,</span> out<span class="ansi-blue-fg">,</span> <span class="ansi-blue-fg">**</span>passkwargs<span class="ansi-blue-fg">)</span>
+<span class="ansi-green-intense-fg ansi-bold">     87</span> 
+<span class="ansi-green-intense-fg ansi-bold">     88</span> 
+
+<span class="ansi-red-fg">KeyboardInterrupt</span>: </pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=c040"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<hr/>
+<h1 id="3.-Privacy-Problems">3. <strong>Privacy Problems</strong><a class="anchor-link" href="#3.-Privacy-Problems">¶</a></h1><hr/>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=c041"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<p>The <code>cookie survey</code> (table) shared its results, and it "anonymized" those results.</p>
+<p>Let's check it out</p>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c042">
+<div class="input">
+<div class="prompt input_prompt">In [54]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="c1">#@title Setup DB (tables and data)</span>
+<span class="o">%%</span><span class="n">sql</span>
+
+<span class="o">--</span> <span class="o">=========================================================================</span>
+<span class="o">--</span>  <span class="n">PRIVACY</span> <span class="n">LAB</span><span class="p">:</span> <span class="n">How</span> <span class="s2">"Anonymous"</span> <span class="n">Data</span> <span class="n">Can</span> <span class="n">Re</span><span class="o">-</span><span class="n">Identify</span> <span class="n">You</span>
+<span class="o">--</span> <span class="o">=========================================================================</span>
+<span class="o">--</span>  <span class="n">This</span> <span class="n">demo</span> <span class="n">recreates</span> <span class="n">a</span> <span class="n">classic</span> <span class="n">privacy</span> <span class="n">lesson</span><span class="p">:</span> <span class="n">Latanya</span> <span class="n">Sweeney</span><span class="s1">'s famous</span>
+<span class="o">--</span>  <span class="mi">1997</span> <span class="n">finding</span> <span class="n">that</span> <span class="o">~</span><span class="mi">87</span><span class="o">%</span> <span class="n">of</span> <span class="n">Americans</span> <span class="n">can</span> <span class="n">be</span> <span class="n">uniquely</span> <span class="n">identified</span> <span class="n">using</span>
+<span class="o">--</span>  <span class="n">just</span> <span class="n">three</span> <span class="s2">"harmless"</span> <span class="n">facts</span><span class="p">:</span> <span class="n">ZIP</span> <span class="n">code</span> <span class="o">+</span> <span class="n">gender</span> <span class="o">+</span> <span class="n">date</span> <span class="n">of</span> <span class="n">birth</span><span class="o">.</span>
+<span class="o">--</span>  <span class="n">She</span> <span class="n">used</span> <span class="n">this</span> <span class="n">exact</span> <span class="n">trick</span> <span class="n">to</span> <span class="n">re</span><span class="o">-</span><span class="n">identify</span> <span class="n">the</span> <span class="n">Governor</span> <span class="n">of</span> <span class="n">Massachusetts</span>
+<span class="o">--</span>  <span class="n">inside</span> <span class="s2">"anonymized"</span> <span class="n">hospital</span> <span class="n">records</span><span class="o">.</span>
+<span class="o">--</span>
+<span class="o">--</span>  <span class="err">⚠️</span>  <span class="n">SAFETY</span> <span class="n">NOTE</span><span class="p">:</span> <span class="n">All</span> <span class="n">SSNs</span> <span class="n">below</span> <span class="n">use</span> <span class="n">area</span> <span class="n">numbers</span> <span class="mi">900</span><span class="o">-</span><span class="mi">999</span><span class="p">,</span> <span class="n">a</span> <span class="nb">range</span> <span class="n">the</span>
+<span class="o">--</span>  <span class="n">Social</span> <span class="n">Security</span> <span class="n">Administration</span> <span class="n">has</span> <span class="n">NEVER</span> <span class="n">issued</span><span class="o">.</span> <span class="n">These</span> <span class="n">are</span> <span class="n">guaranteed</span>
+<span class="o">--</span>  <span class="n">fake</span> <span class="o">--</span> <span class="n">they</span> <span class="n">cannot</span> <span class="n">belong</span> <span class="n">to</span> <span class="n">a</span> <span class="n">real</span> <span class="n">person</span><span class="o">.</span> <span class="n">This</span> <span class="ow">is</span> <span class="n">the</span> <span class="n">same</span> <span class="n">idea</span> <span class="k">as</span>
+<span class="o">--</span>  <span class="n">using</span> <span class="mi">4111</span><span class="o">-</span><span class="mi">1111</span><span class="o">-</span><span class="mi">1111</span><span class="o">-</span><span class="mi">1111</span> <span class="k">as</span> <span class="n">a</span> <span class="n">fake</span> <span class="n">credit</span> <span class="n">card</span> <span class="n">number</span> <span class="ow">in</span> <span class="n">a</span> <span class="n">tutorial</span><span class="o">.</span>
+<span class="o">--</span>  <span class="n">All</span> <span class="n">names</span><span class="p">,</span> <span class="n">zips</span><span class="p">,</span> <span class="ow">and</span> <span class="n">DOBs</span> <span class="n">are</span> <span class="n">randomly</span> <span class="n">generated</span> <span class="n">fiction</span><span class="o">.</span>
+<span class="o">--</span>
+<span class="o">--</span>  <span class="n">THE</span> <span class="n">SETUP</span><span class="p">:</span>
+<span class="o">--</span>    <span class="mi">1</span><span class="p">)</span> <span class="n">identified_registry</span>  <span class="o">--</span> <span class="n">a</span> <span class="s2">"sensitive"</span> <span class="n">master</span> <span class="n">file</span><span class="p">:</span> <span class="n">name</span> <span class="o">+</span> <span class="n">SSN</span> <span class="o">+</span>
+<span class="o">--</span>                                <span class="nb">zip</span><span class="o">/</span><span class="n">gender</span><span class="o">/</span><span class="n">DOB</span><span class="o">.</span> <span class="n">Think</span> <span class="n">DMV</span> <span class="ow">or</span> <span class="n">voter</span> <span class="n">rolls</span><span class="o">.</span>
+<span class="o">--</span>    <span class="mi">2</span><span class="p">)</span> <span class="n">cookie_survey</span>        <span class="o">--</span> <span class="n">a</span> <span class="s2">"harmless"</span> <span class="n">public</span> <span class="n">survey</span><span class="p">:</span> <span class="n">favorite</span>
+<span class="o">--</span>                                <span class="n">cookie</span> <span class="o">+</span> <span class="nb">zip</span><span class="o">/</span><span class="n">gender</span><span class="o">/</span><span class="n">DOB</span><span class="o">.</span> <span class="n">NO</span> <span class="n">name</span><span class="p">,</span> <span class="n">NO</span> <span class="n">SSN</span><span class="o">.</span>
+<span class="o">--</span>                                <span class="n">This</span> <span class="ow">is</span> <span class="n">the</span> <span class="n">kind</span> <span class="n">of</span> <span class="n">data</span> <span class="n">companies</span> <span class="n">often</span>
+<span class="o">--</span>                                <span class="n">release</span> <span class="n">thinking</span> <span class="n">it</span><span class="s1">'s anonymous.</span>
+<span class="o">--</span>
+<span class="o">--</span>  <span class="n">THE</span> <span class="n">POINT</span><span class="p">:</span> <span class="n">even</span> <span class="n">though</span> <span class="n">cookie_survey</span> <span class="n">has</span> <span class="n">no</span> <span class="n">name</span> <span class="ow">or</span> <span class="n">SSN</span><span class="p">,</span> <span class="n">joining</span> <span class="n">it</span> <span class="n">to</span>
+<span class="o">--</span>  <span class="n">identified_registry</span> <span class="n">on</span> <span class="n">just</span> <span class="nb">zip</span> <span class="o">+</span> <span class="n">gender</span> <span class="o">+</span> <span class="n">DOB</span> <span class="n">can</span> <span class="n">unmask</span> <span class="n">exactly</span> <span class="n">who</span>
+<span class="o">--</span>  <span class="n">filled</span> <span class="n">it</span> <span class="n">out</span> <span class="o">--</span> <span class="ow">and</span> <span class="n">their</span> <span class="n">SSN</span> <span class="n">along</span> <span class="k">with</span> <span class="n">it</span><span class="o">.</span>
+<span class="o">--</span> <span class="o">=========================================================================</span>
+
+<span class="n">DROP</span> <span class="n">TABLE</span> <span class="n">IF</span> <span class="n">EXISTS</span> <span class="n">cookie_survey</span><span class="p">;</span>
+<span class="n">DROP</span> <span class="n">TABLE</span> <span class="n">IF</span> <span class="n">EXISTS</span> <span class="n">identified_registry</span><span class="p">;</span>
+
+<span class="o">--</span> <span class="o">-------------------------------------------------------------------------</span>
+<span class="o">--</span> <span class="n">STEP</span> <span class="mi">1</span><span class="p">:</span> <span class="n">The</span> <span class="s2">"sensitive"</span> <span class="n">identified</span> <span class="n">registry</span>
+<span class="o">--</span>   <span class="n">This</span> <span class="ow">is</span> <span class="n">the</span> <span class="n">kind</span> <span class="n">of</span> <span class="n">file</span> <span class="n">that</span> <span class="n">should</span> <span class="n">NEVER</span> <span class="n">be</span> <span class="n">public</span><span class="p">:</span> <span class="n">real</span> <span class="n">names</span>
+<span class="o">--</span>   <span class="n">tied</span> <span class="n">directly</span> <span class="n">to</span> <span class="n">SSNs</span><span class="o">.</span>
+<span class="o">--</span> <span class="o">-------------------------------------------------------------------------</span>
+<span class="n">CREATE</span> <span class="n">TABLE</span> <span class="n">identified_registry</span> <span class="p">(</span>
+    <span class="n">person_id</span>    <span class="n">INTEGER</span> <span class="n">PRIMARY</span> <span class="n">KEY</span><span class="p">,</span>
+    <span class="n">first_name</span>   <span class="n">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span> <span class="n">NOT</span> <span class="n">NULL</span><span class="p">,</span>
+    <span class="n">last_name</span>    <span class="n">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span> <span class="n">NOT</span> <span class="n">NULL</span><span class="p">,</span>
+    <span class="n">ssn</span>          <span class="n">VARCHAR</span><span class="p">(</span><span class="mi">11</span><span class="p">)</span> <span class="n">NOT</span> <span class="n">NULL</span><span class="p">,</span>   <span class="o">--</span> <span class="nb">format</span> <span class="c1">###-##-#### (fake, area 900-999)</span>
+    <span class="n">zip_code</span>     <span class="n">VARCHAR</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>  <span class="n">NOT</span> <span class="n">NULL</span><span class="p">,</span>
+    <span class="n">gender</span>       <span class="n">VARCHAR</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>  <span class="n">NOT</span> <span class="n">NULL</span><span class="p">,</span>   <span class="o">--</span> <span class="s1">'M'</span> <span class="ow">or</span> <span class="s1">'F'</span>
+    <span class="n">date_of_birth</span> <span class="n">DATE</span> <span class="n">NOT</span> <span class="n">NULL</span>
+<span class="p">);</span>
+
+<span class="o">--</span> <span class="o">-------------------------------------------------------------------------</span>
+<span class="o">--</span> <span class="n">STEP</span> <span class="mi">2</span><span class="p">:</span> <span class="n">The</span> <span class="s2">"harmless"</span> <span class="n">cookie</span> <span class="n">survey</span>
+<span class="o">--</span>   <span class="n">No</span> <span class="n">names</span><span class="o">.</span> <span class="n">No</span> <span class="n">SSNs</span><span class="o">.</span> <span class="n">Looks</span> <span class="n">totally</span> <span class="n">anonymous</span><span class="o">...</span> <span class="n">but</span> <span class="n">it</span> <span class="n">kept</span> <span class="nb">zip</span> <span class="n">code</span><span class="p">,</span>
+<span class="o">--</span>   <span class="n">gender</span><span class="p">,</span> <span class="ow">and</span> <span class="n">date</span> <span class="n">of</span> <span class="n">birth</span> <span class="s2">"just for demographics."</span>
+<span class="o">--</span> <span class="o">-------------------------------------------------------------------------</span>
+<span class="n">CREATE</span> <span class="n">TABLE</span> <span class="n">cookie_survey</span> <span class="p">(</span>
+    <span class="n">survey_id</span>       <span class="n">INTEGER</span> <span class="n">PRIMARY</span> <span class="n">KEY</span><span class="p">,</span>
+    <span class="n">favorite_cookie</span> <span class="n">VARCHAR</span><span class="p">(</span><span class="mi">40</span><span class="p">)</span> <span class="n">NOT</span> <span class="n">NULL</span><span class="p">,</span>
+    <span class="n">zip_code</span>        <span class="n">VARCHAR</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>  <span class="n">NOT</span> <span class="n">NULL</span><span class="p">,</span>
+    <span class="n">gender</span>          <span class="n">VARCHAR</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>  <span class="n">NOT</span> <span class="n">NULL</span><span class="p">,</span>
+    <span class="n">date_of_birth</span>   <span class="n">DATE</span> <span class="n">NOT</span> <span class="n">NULL</span>
+<span class="p">);</span>
+
+<span class="o">--</span> <span class="n">STEP</span> <span class="mi">3</span><span class="p">:</span> <span class="n">Populate</span> <span class="n">the</span> <span class="n">identified</span> <span class="n">registry</span> <span class="p">(</span><span class="mi">30</span> <span class="n">people</span><span class="p">)</span>
+<span class="n">INSERT</span> <span class="n">INTO</span> <span class="n">identified_registry</span> <span class="p">(</span><span class="n">person_id</span><span class="p">,</span> <span class="n">first_name</span><span class="p">,</span> <span class="n">last_name</span><span class="p">,</span> <span class="n">ssn</span><span class="p">,</span> <span class="n">zip_code</span><span class="p">,</span> <span class="n">gender</span><span class="p">,</span> <span class="n">date_of_birth</span><span class="p">)</span> <span class="n">VALUES</span>
+<span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s1">'David'</span><span class="p">,</span> <span class="s1">'Jones'</span><span class="p">,</span> <span class="s1">'912-47-9549'</span><span class="p">,</span> <span class="s1">'20003'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1996-01-03'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s1">'Sandra'</span><span class="p">,</span> <span class="s1">'Taylor'</span><span class="p">,</span> <span class="s1">'908-31-1487'</span><span class="p">,</span> <span class="s1">'98101'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1957-02-14'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="s1">'Susan'</span><span class="p">,</span> <span class="s1">'Johnson'</span><span class="p">,</span> <span class="s1">'907-74-9594'</span><span class="p">,</span> <span class="s1">'19104'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1969-11-21'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="s1">'Mary'</span><span class="p">,</span> <span class="s1">'Davis'</span><span class="p">,</span> <span class="s1">'918-70-1930'</span><span class="p">,</span> <span class="s1">'98101'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1990-03-10'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="s1">'Elizabeth'</span><span class="p">,</span> <span class="s1">'Moore'</span><span class="p">,</span> <span class="s1">'947-13-8975'</span><span class="p">,</span> <span class="s1">'60614'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1961-10-19'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="s1">'Charles'</span><span class="p">,</span> <span class="s1">'Johnson'</span><span class="p">,</span> <span class="s1">'999-41-7629'</span><span class="p">,</span> <span class="s1">'98101'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1986-11-18'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="s1">'Sandra'</span><span class="p">,</span> <span class="s1">'Anderson'</span><span class="p">,</span> <span class="s1">'989-32-1342'</span><span class="p">,</span> <span class="s1">'10001'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1974-04-26'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="s1">'Elizabeth'</span><span class="p">,</span> <span class="s1">'Taylor'</span><span class="p">,</span> <span class="s1">'977-10-1935'</span><span class="p">,</span> <span class="s1">'30305'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1976-12-15'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="s1">'Susan'</span><span class="p">,</span> <span class="s1">'Garcia'</span><span class="p">,</span> <span class="s1">'985-10-9144'</span><span class="p">,</span> <span class="s1">'02138'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1964-08-14'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="s1">'Betty'</span><span class="p">,</span> <span class="s1">'Lewis'</span><span class="p">,</span> <span class="s1">'963-75-7475'</span><span class="p">,</span> <span class="s1">'19104'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1976-12-12'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="s1">'Mark'</span><span class="p">,</span> <span class="s1">'Williams'</span><span class="p">,</span> <span class="s1">'907-94-5073'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1985-12-22'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="s1">'Nancy'</span><span class="p">,</span> <span class="s1">'Clark'</span><span class="p">,</span> <span class="s1">'902-60-5824'</span><span class="p">,</span> <span class="s1">'78701'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1973-12-13'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="s1">'Karen'</span><span class="p">,</span> <span class="s1">'Brown'</span><span class="p">,</span> <span class="s1">'916-95-4057'</span><span class="p">,</span> <span class="s1">'30305'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1958-04-25'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="s1">'Richard'</span><span class="p">,</span> <span class="s1">'Robinson'</span><span class="p">,</span> <span class="s1">'970-36-2244'</span><span class="p">,</span> <span class="s1">'98101'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1960-03-15'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="s1">'Margaret'</span><span class="p">,</span> <span class="s1">'Moore'</span><span class="p">,</span> <span class="s1">'929-20-1360'</span><span class="p">,</span> <span class="s1">'98101'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'2000-07-12'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="s1">'John'</span><span class="p">,</span> <span class="s1">'Davis'</span><span class="p">,</span> <span class="s1">'923-34-4620'</span><span class="p">,</span> <span class="s1">'19104'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1955-08-27'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">17</span><span class="p">,</span> <span class="s1">'John'</span><span class="p">,</span> <span class="s1">'Wilson'</span><span class="p">,</span> <span class="s1">'988-66-0885'</span><span class="p">,</span> <span class="s1">'10001'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1994-10-11'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">18</span><span class="p">,</span> <span class="s1">'Paul'</span><span class="p">,</span> <span class="s1">'Ramirez'</span><span class="p">,</span> <span class="s1">'961-82-6561'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1980-07-13'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">19</span><span class="p">,</span> <span class="s1">'Michael'</span><span class="p">,</span> <span class="s1">'Williams'</span><span class="p">,</span> <span class="s1">'976-07-1678'</span><span class="p">,</span> <span class="s1">'78701'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1983-03-04'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="s1">'Charles'</span><span class="p">,</span> <span class="s1">'Jones'</span><span class="p">,</span> <span class="s1">'926-79-6165'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1978-10-01'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">21</span><span class="p">,</span> <span class="s1">'Daniel'</span><span class="p">,</span> <span class="s1">'Rodriguez'</span><span class="p">,</span> <span class="s1">'914-63-7635'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1993-06-16'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">22</span><span class="p">,</span> <span class="s1">'Jessica'</span><span class="p">,</span> <span class="s1">'Martinez'</span><span class="p">,</span> <span class="s1">'994-34-7842'</span><span class="p">,</span> <span class="s1">'78701'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1964-02-24'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">23</span><span class="p">,</span> <span class="s1">'Thomas'</span><span class="p">,</span> <span class="s1">'Smith'</span><span class="p">,</span> <span class="s1">'903-98-8653'</span><span class="p">,</span> <span class="s1">'20003'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1988-06-05'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">24</span><span class="p">,</span> <span class="s1">'Daniel'</span><span class="p">,</span> <span class="s1">'Ramirez'</span><span class="p">,</span> <span class="s1">'921-46-3651'</span><span class="p">,</span> <span class="s1">'78701'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1999-05-17'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">25</span><span class="p">,</span> <span class="s1">'Sarah'</span><span class="p">,</span> <span class="s1">'Harris'</span><span class="p">,</span> <span class="s1">'930-52-3715'</span><span class="p">,</span> <span class="s1">'60614'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1995-04-20'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">26</span><span class="p">,</span> <span class="s1">'Thomas'</span><span class="p">,</span> <span class="s1">'Thomas'</span><span class="p">,</span> <span class="s1">'960-34-3173'</span><span class="p">,</span> <span class="s1">'30305'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'2001-01-01'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">27</span><span class="p">,</span> <span class="s1">'Barbara'</span><span class="p">,</span> <span class="s1">'Anderson'</span><span class="p">,</span> <span class="s1">'929-61-3223'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1978-02-08'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">28</span><span class="p">,</span> <span class="s1">'Michael'</span><span class="p">,</span> <span class="s1">'Thomas'</span><span class="p">,</span> <span class="s1">'984-16-6366'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1985-11-12'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">29</span><span class="p">,</span> <span class="s1">'Jessica'</span><span class="p">,</span> <span class="s1">'Lewis'</span><span class="p">,</span> <span class="s1">'992-51-7589'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1982-11-11'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="s1">'Lisa'</span><span class="p">,</span> <span class="s1">'Williams'</span><span class="p">,</span> <span class="s1">'975-60-2395'</span><span class="p">,</span> <span class="s1">'10001'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1965-03-01'</span><span class="p">);</span>
+
+<span class="o">--</span> <span class="n">STEP</span> <span class="mi">4</span><span class="p">:</span> <span class="n">Populate</span> <span class="n">the</span> <span class="s2">"anonymous"</span> <span class="n">cookie</span> <span class="n">survey</span> <span class="p">(</span><span class="n">same</span> <span class="mi">30</span> <span class="n">people</span><span class="p">,</span> <span class="n">no</span> <span class="n">names</span><span class="o">/</span><span class="n">SSNs</span><span class="p">)</span>
+<span class="n">INSERT</span> <span class="n">INTO</span> <span class="n">cookie_survey</span> <span class="p">(</span><span class="n">survey_id</span><span class="p">,</span> <span class="n">favorite_cookie</span><span class="p">,</span> <span class="n">zip_code</span><span class="p">,</span> <span class="n">gender</span><span class="p">,</span> <span class="n">date_of_birth</span><span class="p">)</span> <span class="n">VALUES</span>
+<span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s1">'Molasses'</span><span class="p">,</span> <span class="s1">'30305'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'2001-01-01'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s1">'Shortbread'</span><span class="p">,</span> <span class="s1">'98101'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1957-02-14'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="s1">'Shortbread'</span><span class="p">,</span> <span class="s1">'30305'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1976-12-15'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="s1">'Molasses'</span><span class="p">,</span> <span class="s1">'98101'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1986-11-18'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="s1">'Macadamia White Chip'</span><span class="p">,</span> <span class="s1">'19104'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1969-11-21'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="s1">'Molasses'</span><span class="p">,</span> <span class="s1">'02138'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1964-08-14'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="s1">'Molasses'</span><span class="p">,</span> <span class="s1">'10001'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1974-04-26'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="s1">'Oatmeal Raisin'</span><span class="p">,</span> <span class="s1">'19104'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1976-12-12'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="s1">'Molasses'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1985-12-22'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="s1">'Macadamia White Chip'</span><span class="p">,</span> <span class="s1">'30305'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1958-04-25'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="s1">'Sugar Cookie'</span><span class="p">,</span> <span class="s1">'20003'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1988-06-05'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="s1">'Macadamia White Chip'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1982-11-11'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="s1">'Snickerdoodle'</span><span class="p">,</span> <span class="s1">'98101'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'2000-07-12'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="s1">'Chocolate Chip'</span><span class="p">,</span> <span class="s1">'78701'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1983-03-04'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="s1">'Peanut Butter'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1985-11-12'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="s1">'Macadamia White Chip'</span><span class="p">,</span> <span class="s1">'98101'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1960-03-15'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">17</span><span class="p">,</span> <span class="s1">'Molasses'</span><span class="p">,</span> <span class="s1">'10001'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1965-03-01'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">18</span><span class="p">,</span> <span class="s1">'Gingerbread'</span><span class="p">,</span> <span class="s1">'10001'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1994-10-11'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">19</span><span class="p">,</span> <span class="s1">'Molasses'</span><span class="p">,</span> <span class="s1">'98101'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1990-03-10'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="s1">'Gingerbread'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1993-06-16'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">21</span><span class="p">,</span> <span class="s1">'Chocolate Chip'</span><span class="p">,</span> <span class="s1">'20003'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1996-01-03'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">22</span><span class="p">,</span> <span class="s1">'Peanut Butter'</span><span class="p">,</span> <span class="s1">'60614'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1995-04-20'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">23</span><span class="p">,</span> <span class="s1">'Shortbread'</span><span class="p">,</span> <span class="s1">'78701'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1999-05-17'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">24</span><span class="p">,</span> <span class="s1">'Chocolate Chip'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1980-07-13'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">25</span><span class="p">,</span> <span class="s1">'Oatmeal Raisin'</span><span class="p">,</span> <span class="s1">'60614'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1961-10-19'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">26</span><span class="p">,</span> <span class="s1">'Snickerdoodle'</span><span class="p">,</span> <span class="s1">'78701'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1973-12-13'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">27</span><span class="p">,</span> <span class="s1">'Snickerdoodle'</span><span class="p">,</span> <span class="s1">'78701'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1964-02-24'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">28</span><span class="p">,</span> <span class="s1">'Chocolate Chip'</span><span class="p">,</span> <span class="s1">'19104'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1955-08-27'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">29</span><span class="p">,</span> <span class="s1">'Snickerdoodle'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'1978-10-01'</span><span class="p">),</span>
+<span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="s1">'Double Chocolate'</span><span class="p">,</span> <span class="s1">'94301'</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">,</span> <span class="s1">'1978-02-08'</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_html rendered_html output_subarea"><span style="None">Running query in 'sqlite:///wines.db'</span></div>
+</div>
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_subarea output_stream output_stderr output_text">
+<pre>RuntimeError: (sqlite3.OperationalError) database table is locked
+[SQL: DROP TABLE IF EXISTS cookie_survey;]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c043">
+<div class="input">
+<div class="prompt input_prompt">In [55]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="o">%%</span><span class="n">sql</span>
+<span class="n">SELECT</span> <span class="o">*</span> <span class="n">FROM</span> <span class="n">cookie_survey</span> <span class="n">LIMIT</span> <span class="mi">10</span><span class="p">;</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_html rendered_html output_subarea"><span style="None">Running query in 'sqlite:///wines.db'</span></div>
+</div>
+<div class="output_area">
+<div class="prompt output_prompt">Out[55]:</div>
+<div class="output_html rendered_html output_subarea output_execute_result"><table>
+<thead>
+<tr>
+<th>survey_id</th>
+<th>favorite_cookie</th>
+<th>zip_code</th>
+<th>gender</th>
+<th>date_of_birth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Molasses</td>
+<td>30305</td>
+<td>F</td>
+<td>2001-01-01</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Shortbread</td>
+<td>98101</td>
+<td>M</td>
+<td>1957-02-14</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Shortbread</td>
+<td>30305</td>
+<td>F</td>
+<td>1976-12-15</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Molasses</td>
+<td>98101</td>
+<td>M</td>
+<td>1986-11-18</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Macadamia White Chip</td>
+<td>19104</td>
+<td>M</td>
+<td>1969-11-21</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Molasses</td>
+<td>02138</td>
+<td>F</td>
+<td>1964-08-14</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Molasses</td>
+<td>10001</td>
+<td>F</td>
+<td>1974-04-26</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Oatmeal Raisin</td>
+<td>19104</td>
+<td>F</td>
+<td>1976-12-12</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Molasses</td>
+<td>94301</td>
+<td>F</td>
+<td>1985-12-22</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Macadamia White Chip</td>
+<td>30305</td>
+<td>F</td>
+<td>1958-04-25</td>
+</tr>
+</tbody>
+</table>
+<span style="font-style:italic;text-align:center;">Truncated to <a href="https://jupysql.ploomber.io/en/latest/api/configuration.html#displaylimit">displaylimit</a> of 10.</span></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=c044"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<p>Looks good to me! But wait, what if someone had access to the other table?</p>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c045">
+<div class="input">
+<div class="prompt input_prompt">In [56]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="o">%%</span><span class="n">sql</span>
+<span class="n">SELECT</span> <span class="o">*</span> <span class="n">FROM</span> <span class="n">identified_registry</span> <span class="n">LIMIT</span> <span class="mi">10</span><span class="p">;</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_html rendered_html output_subarea"><span style="None">Running query in 'sqlite:///wines.db'</span></div>
+</div>
+<div class="output_area">
+<div class="prompt output_prompt">Out[56]:</div>
+<div class="output_html rendered_html output_subarea output_execute_result"><table>
+<thead>
+<tr>
+<th>person_id</th>
+<th>first_name</th>
+<th>last_name</th>
+<th>ssn</th>
+<th>zip_code</th>
+<th>gender</th>
+<th>date_of_birth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>David</td>
+<td>Jones</td>
+<td>912-47-9549</td>
+<td>20003</td>
+<td>F</td>
+<td>1996-01-03</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Sandra</td>
+<td>Taylor</td>
+<td>908-31-1487</td>
+<td>98101</td>
+<td>M</td>
+<td>1957-02-14</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Susan</td>
+<td>Johnson</td>
+<td>907-74-9594</td>
+<td>19104</td>
+<td>M</td>
+<td>1969-11-21</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Mary</td>
+<td>Davis</td>
+<td>918-70-1930</td>
+<td>98101</td>
+<td>M</td>
+<td>1990-03-10</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Elizabeth</td>
+<td>Moore</td>
+<td>947-13-8975</td>
+<td>60614</td>
+<td>M</td>
+<td>1961-10-19</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Charles</td>
+<td>Johnson</td>
+<td>999-41-7629</td>
+<td>98101</td>
+<td>M</td>
+<td>1986-11-18</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Sandra</td>
+<td>Anderson</td>
+<td>989-32-1342</td>
+<td>10001</td>
+<td>F</td>
+<td>1974-04-26</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Elizabeth</td>
+<td>Taylor</td>
+<td>977-10-1935</td>
+<td>30305</td>
+<td>F</td>
+<td>1976-12-15</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Susan</td>
+<td>Garcia</td>
+<td>985-10-9144</td>
+<td>02138</td>
+<td>F</td>
+<td>1964-08-14</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Betty</td>
+<td>Lewis</td>
+<td>963-75-7475</td>
+<td>19104</td>
+<td>F</td>
+<td>1976-12-12</td>
+</tr>
+</tbody>
+</table>
+<span style="font-style:italic;text-align:center;">Truncated to <a href="https://jupysql.ploomber.io/en/latest/api/configuration.html#displaylimit">displaylimit</a> of 10.</span></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=c046"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<p>Phew, only the zip code and date of birth are matching column names. Oh wait...</p>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c047">
+<div class="input">
+<div class="prompt input_prompt">In [57]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-python"><pre><span></span><span class="o">%%</span><span class="n">sql</span>
+<span class="n">SELECT</span>
+    <span class="n">identified_registry</span><span class="o">.</span><span class="n">first_name</span><span class="p">,</span>
+    <span class="n">identified_registry</span><span class="o">.</span><span class="n">last_name</span><span class="p">,</span>
+    <span class="n">identified_registry</span><span class="o">.</span><span class="n">ssn</span><span class="p">,</span>
+    <span class="n">cookie_survey</span><span class="o">.</span><span class="n">favorite_cookie</span><span class="p">,</span>
+    <span class="n">cookie_survey</span><span class="o">.</span><span class="n">zip_code</span><span class="p">,</span>
+    <span class="n">cookie_survey</span><span class="o">.</span><span class="n">gender</span><span class="p">,</span>
+    <span class="n">cookie_survey</span><span class="o">.</span><span class="n">date_of_birth</span>
+<span class="n">FROM</span> <span class="n">cookie_survey</span>
+<span class="n">JOIN</span> <span class="n">identified_registry</span>
+    <span class="n">ON</span> <span class="n">cookie_survey</span><span class="o">.</span><span class="n">zip_code</span> <span class="o">=</span> <span class="n">identified_registry</span><span class="o">.</span><span class="n">zip_code</span>
+   <span class="n">AND</span> <span class="n">cookie_survey</span><span class="o">.</span><span class="n">gender</span> <span class="o">=</span> <span class="n">identified_registry</span><span class="o">.</span><span class="n">gender</span>
+   <span class="n">AND</span> <span class="n">cookie_survey</span><span class="o">.</span><span class="n">date_of_birth</span> <span class="o">=</span> <span class="n">identified_registry</span><span class="o">.</span><span class="n">date_of_birth</span>
+<span class="n">WHERE</span> <span class="n">cookie_survey</span><span class="o">.</span><span class="n">zip_code</span> <span class="o">=</span> <span class="s1">'30305'</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="prompt"></div>
+<div class="output_html rendered_html output_subarea"><span style="None">Running query in 'sqlite:///wines.db'</span></div>
+</div>
+<div class="output_area">
+<div class="prompt output_prompt">Out[57]:</div>
+<div class="output_html rendered_html output_subarea output_execute_result"><table>
+<thead>
+<tr>
+<th>first_name</th>
+<th>last_name</th>
+<th>ssn</th>
+<th>favorite_cookie</th>
+<th>zip_code</th>
+<th>gender</th>
+<th>date_of_birth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thomas</td>
+<td>Thomas</td>
+<td>960-34-3173</td>
+<td>Molasses</td>
+<td>30305</td>
+<td>F</td>
+<td>2001-01-01</td>
+</tr>
+<tr>
+<td>Elizabeth</td>
+<td>Taylor</td>
+<td>977-10-1935</td>
+<td>Shortbread</td>
+<td>30305</td>
+<td>F</td>
+<td>1976-12-15</td>
+</tr>
+<tr>
+<td>Karen</td>
+<td>Brown</td>
+<td>916-95-4057</td>
+<td>Macadamia White Chip</td>
+<td>30305</td>
+<td>F</td>
+<td>1958-04-25</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+</div>
+</div></div>
+</main>
+<footer class="site-foot"><div class="wrap">
+  <div class="foot-grid">
+    <div class="col-a">
+      <p class="foot-credit">Computer Science and the Law was designed, top to bottom, and is taught by <a href="https://www.law.northwestern.edu/faculty/profiles/nathanreitinger/" target="_blank" rel="noopener">Nathan Reitinger</a>.</p>
+      <p class="caps muted">Northwestern Pritzker School of Law &middot; BUSCOM 615 &middot; first taught Fall 2026</p>
+    </div>
+    <div class="col-b"><h4>This site</h4><ul>
+      <li><a href="../#course">Course outline</a></li>
+      <li><a href="../demos/">The Demo Lab</a></li>
+      <li><a href="../syllabus.html">Syllabus</a></li>
+      <li><a href="../teach.html">Teach it</a></li>
+      <li><a href="https://github.com/nathanReitinger/cs-and-law" target="_blank" rel="noopener">Source on GitHub &nearr;</a></li>
+    </ul></div>
+    <div class="col-c"><h4>Demo repositories</h4><ul><li><a href="https://github.com/nathanReitinger/roommates.com-demo" target="_blank" rel="noopener">Pizza poll &nearr;</a></li><li><a href="https://github.com/nathanReitinger/privacyWaves" target="_blank" rel="noopener">Panopti &nearr;</a></li><li><a href="https://github.com/nathanReitinger/ML-basics-groupCoding" target="_blank" rel="noopener">Group Python lab &nearr;</a></li><li><a href="https://github.com/nathanReitinger/simsim" target="_blank" rel="noopener">simsim &nearr;</a></li><li><a href="https://github.com/nathanReitinger/gandalf" target="_blank" rel="noopener">Gandalf &nearr;</a></li><li><a href="https://github.com/nathanReitinger/dialin-1986" target="_blank" rel="noopener">Dial-In 1986 &nearr;</a></li><li><a href="https://github.com/nathanReitinger/smash" target="_blank" rel="noopener">Stack Smash Stepper &nearr;</a></li></ul></div>
+  </div>
+  <div class="foot-mark" aria-hidden="true">CS<i>&amp;</i>Law</div>
+  <div class="foot-base">
+    <span>&copy; 2026 Nathan Reitinger</span>
+    <span>No cookies &middot; no trackers &middot; no analytics</span>
+    <span>Set in Instrument Serif, Newsreader &amp; JetBrains Mono</span>
+  </div>
+</div></footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

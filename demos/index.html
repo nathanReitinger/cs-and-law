@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Demo Lab &middot; CS&amp;Law</title>
+<meta name="description" content="Every demo from CS&amp;Law, working: in-browser versions of the classroom apps, live sites, notebooks, and unplugged activities.">
+<meta name="author" content="Nathan Reitinger">
+<meta property="og:title" content="The Demo Lab · CS&amp;Law">
+<meta property="og:description" content="Every demo from CS&amp;Law, working: in-browser versions of the classroom apps, live sites, notebooks, and unplugged activities.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://nathanreitinger.github.io/cs-and-law/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3efe6">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>(function(){try{var t=localStorage.getItem('cslaw-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="logo" href="../" aria-label="CS&amp;Law home"><span class="logo__mark">CS<i>&amp;</i>Law</span><span class="logo__meta">BUSCOM 615 / Fall 2026</span></a>
+  <nav class="nav" aria-label="Site">
+    <a href="../#course"><span class="n">01</span>Course</a>
+    <a href="../demos/" aria-current="page"><span class="n">02</span>Demo Lab</a>
+    <a href="../syllabus.html"><span class="n">03</span>Syllabus</a>
+    <a href="../teach.html"><span class="n">04</span>Teach it</a>
+  </nav>
+  <div class="head-tools">
+    <span class="clock" data-clock title="Local time where the seminar meets">Chicago <b>--:--:--</b></span>
+    <button class="theme-toggle" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 0 0 13V1.5Z" fill="currentColor"/><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+    <button class="menu-btn" type="button" aria-expanded="false">Menu</button>
+  </div>
+</div></header>
+<main id="main">
+<header class="phead"><div class="wrap">
+  <div class="phead__kicker"><span>02</span><span>The Demo Lab</span><span>18 demos from nine classes</span></div>
+  <h1>The Demo <em>Lab.</em></h1>
+  <p class="phead__lede">8 run right here in your browser, 5 are live sites, 3 are notebooks you can open in Colab, and 2 need nothing but a room.</p>
+</div></header>
+<div class="wrap">
+  <section class="sec sec--tight" style="padding-bottom:10px">
+    <div class="lab-filters" role="group" aria-label="Filter demos"><button type="button" data-filter="all" aria-pressed="true">All<span class="count">18</span></button><button type="button" data-filter="here" aria-pressed="false">Runs here<span class="count">8</span></button><button type="button" data-filter="live" aria-pressed="false">Live site<span class="count">5</span></button><button type="button" data-filter="nb" aria-pressed="false">Notebook<span class="count">3</span></button><button type="button" data-filter="room" aria-pressed="false">In the room<span class="count">2</span></button></div>
+<div class="lab"><a class="lrow" href="../demos/peek-inside/" data-kind="here" data-shot="../assets/img/shots/peek-inside.jpg">
+  <span class="lrow__n">01</span>
+  <span class="lrow__t">Peek inside <code>print("hi")</code></span>
+  <span class="lrow__d">One line of Python, taken apart: source, bytecode, bits, assembly, execution.</span>
+  <span class="lrow__c">&sect;01 &middot; Law on law</span>
+  <span class="lrow__go"><span class="badge badge--here">Runs here</span><span aria-hidden="true">&rarr;</span></span>
+</a><a class="lrow" href="../classes/01.html#spoons" data-kind="room">
+  <span class="lrow__n">02</span>
+  <span class="lrow__t">Spoons, as an algorithm</span>
+  <span class="lrow__d">A card game, written as pseudocode, with a race condition hiding in it.</span>
+  <span class="lrow__c">&sect;01 &middot; Law on law</span>
+  <span class="lrow__go"><span class="badge badge--room">In the room</span><span aria-hidden="true">&rarr;</span></span>
+</a><a class="lrow" href="../classes/01.html#inspect" data-kind="room">
+  <span class="lrow__n">03</span>
+  <span class="lrow__t">Edit the page you are reading</span>
+  <span class="lrow__d">Open the browser's inspector and rewrite a news headline, live.</span>
+  <span class="lrow__c">&sect;01 &middot; Law on law</span>
+  <span class="lrow__go"><span class="badge badge--room">In the room</span><span aria-hidden="true">&rarr;</span></span>
+</a><a class="lrow" href="../notebooks/02-data-basics.html" data-kind="nb" data-shot="../assets/img/shots/data-basics.jpg">
+  <span class="lrow__n">04</span>
+  <span class="lrow__t">Data basics</span>
+  <span class="lrow__d">Python's building blocks, a hand-made risk score, and the Pass the Ball program.</span>
+  <span class="lrow__c">&sect;02 &middot; Data &amp; privacy I</span>
+  <span class="lrow__go"><span class="badge badge--nb">Notebook</span><span aria-hidden="true">&rarr;</span></span>
+</a><a class="lrow" href="../demos/pass-the-ball/" data-kind="here" data-shot="../assets/img/shots/pass-the-ball.jpg">
+  <span class="lrow__n">05</span>
+  <span class="lrow__t">Pass the Ball</span>
+  <span class="lrow__d">A tiny program with a bug that becomes a fairness question.</span>
+  <span class="lrow__c">&sect;02 &middot; Data &amp; privacy I</span>
+  <span class="lrow__go"><span class="badge badge--here">Runs here</span><span aria-hidden="true">&rarr;</span></span>
+</a><a class="lrow" href="../notebooks/03-databases.html" data-kind="nb" data-shot="../assets/img/shots/dbms.jpg">
+  <span class="lrow__n">06</span>
+  <span class="lrow__t">Databases &amp; re-identification</span>
+  <span class="lrow__d">SQL from zero, then Sweeney's linkage attack on an "anonymous" survey.</span>
+  <span class="lrow__c">&sect;03 &middot; Data &amp; privacy II</span>
+  <span class="lrow__go"><span class="badge badge--nb">Notebook</span><span aria-hidden="true">&rarr;</span></span>
+</a><a class="lrow" href="../demos/reidentify/" data-kind="here" data-shot="../assets/img/shots/reidentify.jpg">
+  <span class="lrow__n">07</span>
+  <span class="lrow__t">Re-identify the survey</span>
+  <span class="lrow__d">Write SQL in the browser until an anonymous survey has names.</span>
+  <span class="lrow__c">&sect;03 &middot; Data &amp; privacy II</span>
+  <span class="lrow__go"><span class="badge badge--here">Runs here</span><span aria-hidden="true">&rarr;</span></span>
+</a><a class="lrow" href="../demos/hello-localhost/" data-kind="here" data-shot="../assets/img/shots/hello-localhost.jpg">
+  <span class="lrow__n">08</span>
+  <span class="lrow__t">Hello, localhost</span>
+  <span class="lrow__d">A nine-line web page served from a laptop, and every packet it took.</span>
+  <span class="lrow__c">&sect;04 &middot; The internet I</span>
+  <span class="lrow__go"><span class="badge badge--here">Runs here</span><span aria-hidden="true">&rarr;</span></span>
+</a><a class="lrow" href="../demos/pizza/" data-kind="here" data-shot="../assets/img/shots/pizza.jpg">
+  <span class="lrow__n">09</span>
+  <span class="lrow__t">Pizza poll: Section 230, four ways</span>
+  <span class="lrow__d">One poll, four designs, each mapped onto platform-liability doctrine.</span>
+  <span class="lrow__c">&sect;04 &middot; The internet I</span>
+  <span class="lrow__go"><span class="badge badge--here">Runs here</span><span aria-hidden="true">&rarr;</span></span>
+</a><a class="lrow" href="https://web.archive.org/web/2007/http://www.roommates.com/" target="_blank" rel="noopener" data-kind="live" data-shot="../assets/img/shots/wayback-roommates.jpg">
+  <span class="lrow__n">10</span>
+  <span class="lrow__t">Roommates.com, 2007</span>
+  <span class="lrow__d">The questionnaire at the heart of the Ninth Circuit's case, as it looked.</span>
+  <span class="lrow__c">&sect;04 &middot; The internet I</span>
+  <span class="lrow__go"><span class="badge badge--live">Live site</span><span aria-hidden="true">&nearr;</span></span>
+</a><a class="lrow" href="../demos/panopti/" data-kind="here" data-shot="../assets/img/shots/panopti.jpg">
+  <span class="lrow__n">11</span>
+  <span class="lrow__t">Panopti</span>
+  <span class="lrow__d">A fake store that shows you, live, everything it learns about you.</span>
+  <span class="lrow__c">&sect;05 &middot; The internet II</span>
+  <span class="lrow__go"><span class="badge badge--here">Runs here</span><span aria-hidden="true">&rarr;</span></span>
+</a><a class="lrow" href="../demos/ml-lab/" data-kind="here" data-shot="../assets/img/shots/ml-lab.jpg">
+  <span class="lrow__n">12</span>
+  <span class="lrow__t">Group Python lab</span>
+  <span class="lrow__d">Teams write a table, a neuron, and a trained network in a shared editor.</span>
+  <span class="lrow__c">&sect;06 &middot; Machine learning I</span>
+  <span class="lrow__go"><span class="badge badge--here">Runs here</span><span aria-hidden="true">&rarr;</span></span>
+</a><a class="lrow" href="https://nathanreitinger.github.io/simsim/" target="_blank" rel="noopener" data-kind="live" data-shot="../assets/img/shots/simsim.jpg">
+  <span class="lrow__n">13</span>
+  <span class="lrow__t">simsim</span>
+  <span class="lrow__d">Drop two images; 101 similarity tests, from file hashes to Meta's SSCD, vote on whether one copies the other.</span>
+  <span class="lrow__c">&sect;07 &middot; Machine learning II</span>
+  <span class="lrow__go"><span class="badge badge--live">Live site</span><span aria-hidden="true">&nearr;</span></span>
+</a><a class="lrow" href="https://gandalf.nathan-reitinger.workers.dev" target="_blank" rel="noopener" data-kind="live">
+  <span class="lrow__n">14</span>
+  <span class="lrow__t">Gandalf</span>
+  <span class="lrow__d">Talk a guarded AI into revealing its password, while it adds defenses.</span>
+  <span class="lrow__c">&sect;07 &middot; Machine learning II</span>
+  <span class="lrow__go"><span class="badge badge--live">Live site</span><span aria-hidden="true">&nearr;</span></span>
+</a><a class="lrow" href="../notebooks/08-encryption.html" data-kind="nb" data-shot="../assets/img/shots/encryption.jpg">
+  <span class="lrow__n">15</span>
+  <span class="lrow__t">Encryption, hands-on</span>
+  <span class="lrow__d">Caesar to AES: brute-force a PIN, salt a hash, encrypt with AES and RSA.</span>
+  <span class="lrow__c">&sect;08 &middot; Security I</span>
+  <span class="lrow__go"><span class="badge badge--nb">Notebook</span><span aria-hidden="true">&rarr;</span></span>
+</a><a class="lrow" href="https://nathanreitinger.github.io/dialin-1986/" target="_blank" rel="noopener" data-kind="live" data-shot="../assets/img/shots/dialin-1986.jpg">
+  <span class="lrow__n">16</span>
+  <span class="lrow__t">Dial-In 1986</span>
+  <span class="lrow__d">Dial into a fictional 1986 computer, guess the password, look around. Was that a crime?</span>
+  <span class="lrow__c">&sect;09 &middot; Security II</span>
+  <span class="lrow__go"><span class="badge badge--live">Live site</span><span aria-hidden="true">&nearr;</span></span>
+</a><a class="lrow" href="https://nathanreitinger.github.io/smash/" target="_blank" rel="noopener" data-kind="live" data-shot="../assets/img/shots/smash.jpg">
+  <span class="lrow__n">17</span>
+  <span class="lrow__t">Stack Smash Stepper</span>
+  <span class="lrow__d">Step through a buffer overflow, byte by byte, until it hijacks the program.</span>
+  <span class="lrow__c">&sect;09 &middot; Security II</span>
+  <span class="lrow__go"><span class="badge badge--live">Live site</span><span aria-hidden="true">&nearr;</span></span>
+</a><a class="lrow" href="../demos/is-this-hacking/" data-kind="here" data-shot="../assets/img/shots/is-this-hacking.jpg">
+  <span class="lrow__n">18</span>
+  <span class="lrow__t">Is this hacking?</span>
+  <span class="lrow__d">An anonymous phone poll: one scenario per screen, yes or no.</span>
+  <span class="lrow__c">&sect;09 &middot; Security II</span>
+  <span class="lrow__go"><span class="badge badge--here">Runs here</span><span aria-hidden="true">&rarr;</span></span>
+</a></div>
+<div class="peek" aria-hidden="true"></div>
+  </section>
+  <section class="sec sec--tight" style="padding-bottom:0">
+    <div class="note note--hl"><span class="k">How the classroom apps run here</span>The pizza poll, Panopti, the group lab, and the hacking poll are the same Flask apps used in class. On this site they run inside your browser: <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a> provides Python, and a small service worker hands each page request to the app instead of to a server. There is nothing to install or start. Each visitor gets a private copy that resets on reload, and nothing you type leaves your computer. For ideas on using each one with a room, see <a href="../teach.html#apps">Teach it</a>.</div>
+  </section>
+  <section class="sec sec--tight" id="c01" style="padding-bottom:0">
+  <div class="sec__label"><span class="idx">&sect;01</span><span class="grow"><a href="../classes/01.html" style="text-decoration:none">Law on law</a></span><span>Aug 25</span></div>
+  <article class="dcard reveal" id="demo-peek-inside">
+  <div>
+    <div class="dcard__top"><span class="badge badge--here">Runs here</span><span class="badge badge--class">&sect;01 &middot; Law on law</span></div>
+    <h3>Peek inside <code>print("hi")</code></h3>
+    <p>Type any line of Python and watch it become bytecode, then raw bits, then the instructions the interpreter actually runs. Python runs in your browser (Pyodide), so nothing is installed and nothing is sent anywhere.</p>
+    <p class="why"><b>In class.</b> The closing move of the first class: after descending the stack in the abstract, students watch one line of code fall through it. In class it ran in Google Colab; the notebook version is linked below.</p>
+    <p class="micro faint">Rebuilt for this site from the code shown in class.</p>
+    <div class="dcard__acts"><a class="btn btn--hl" href="../demos/peek-inside/">Launch the demo <span class="arr">&rarr;</span></a><a class="btn" href="https://colab.research.google.com/github/nathanReitinger/cs-and-law/blob/main/notebooks/01-peek-inside.ipynb" target="_blank" rel="noopener">Open in Colab &nearr;</a><a class="btn btn--ghost" href="../notebooks/01-peek-inside.html">Notebook version</a></div>
+  </div>
+  <a class="dcard__shot" href="../demos/peek-inside/" style="background-image:url('../assets/img/shots/peek-inside.jpg')" aria-label="Open Peek inside print(&quot;hi&quot;)"></a>
+</article><article class="dcard reveal" id="demo-spoons">
+  <div>
+    <div class="dcard__top"><span class="badge badge--room">In the room</span><span class="badge badge--class">&sect;01 &middot; Law on law</span></div>
+    <h3>Spoons, as an algorithm</h3>
+    <p>Students play a few rounds of Spoons, then write the rules down as an algorithm: deal, pass, check for four of a kind, grab. Writing it down forces precision, and the scramble for the spoons turns out to be a concurrency bug.</p>
+    <p class="why"><b>In class.</b> An unplugged opener for the first class. You need a deck of cards and one spoon fewer than players.</p>
+    
+    <div class="dcard__acts"><a class="btn btn--hl" href="../classes/01.html#spoons">How to run it <span class="arr">&rarr;</span></a></div>
+  </div>
+  <a class="dcard__shot dcard__shot--blank" href="../classes/01.html#spoons"><span>In the room</span></a>
+</article><article class="dcard reveal" id="demo-inspect">
+  <div>
+    <div class="dcard__top"><span class="badge badge--room">In the room</span><span class="badge badge--class">&sect;01 &middot; Law on law</span></div>
+    <h3>Edit the page you are reading</h3>
+    <p>Right-click any page, choose Inspect, and change the text of a headline. The change is real on your screen and nowhere else. It is a fast way to show that a web page is a document your computer renders, not a picture someone sent you.</p>
+    <p class="why"><b>In class.</b> A two-minute demonstration in the first class, revisited in the internet classes.</p>
+    
+    <div class="dcard__acts"><a class="btn btn--hl" href="../classes/01.html#inspect">How to run it <span class="arr">&rarr;</span></a></div>
+  </div>
+  <a class="dcard__shot dcard__shot--blank" href="../classes/01.html#inspect"><span>In the room</span></a>
+</article>
+</section><section class="sec sec--tight" id="c02" style="padding-bottom:0">
+  <div class="sec__label"><span class="idx">&sect;02</span><span class="grow"><a href="../classes/02.html" style="text-decoration:none">Data &amp; privacy, part one: <em>the bit</em></a></span><span>Sep 1</span></div>
+  <article class="dcard reveal" id="demo-data-basics">
+  <div>
+    <div class="dcard__top"><span class="badge badge--nb">Notebook</span><span class="badge badge--class">&sect;02 &middot; Data &amp; privacy I</span></div>
+    <h3>Data basics</h3>
+    <p>A Colab notebook for students who have never programmed: expressions, types, variables, booleans, and conditionals, used to build a COMPAS-style risk score by hand and then to simulate the Pass the Ball game.</p>
+    <p class="why"><b>In class.</b> Worked through together in the second class; students run every cell themselves.</p>
+    
+    <div class="dcard__acts"><a class="btn btn--hl" href="../notebooks/02-data-basics.html">Read the notebook <span class="arr">&rarr;</span></a><a class="btn" href="https://colab.research.google.com/github/nathanReitinger/cs-and-law/blob/main/notebooks/02-data-basics.ipynb" target="_blank" rel="noopener">Open in Colab &nearr;</a></div>
+  </div>
+  <a class="dcard__shot" href="../notebooks/02-data-basics.html" style="background-image:url('../assets/img/shots/data-basics.jpg')" aria-label="Open Data basics"></a>
+</article><article class="dcard reveal" id="demo-pass-the-ball">
+  <div>
+    <div class="dcard__top"><span class="badge badge--here">Runs here</span><span class="badge badge--class">&sect;02 &middot; Data &amp; privacy I</span></div>
+    <h3>Pass the Ball</h3>
+    <p>Two versions of the same short program: one with a subtle wraparound bug, one instrumented to explain exactly where the ball goes and why. Run both in your browser and decide whether the fixed version is fair.</p>
+    <p class="why"><b>In class.</b> Played first as a physical game in the room, then run as code. The bug is the point.</p>
+    
+    <div class="dcard__acts"><a class="btn btn--hl" href="../demos/pass-the-ball/">Launch the demo <span class="arr">&rarr;</span></a></div>
+  </div>
+  <a class="dcard__shot" href="../demos/pass-the-ball/" style="background-image:url('../assets/img/shots/pass-the-ball.jpg')" aria-label="Open Pass the Ball"></a>
+</article>
+</section><section class="sec sec--tight" id="c03" style="padding-bottom:0">
+  <div class="sec__label"><span class="idx">&sect;03</span><span class="grow"><a href="../classes/03.html" style="text-decoration:none">Data &amp; privacy, part two: <em>databases</em></a></span><span>Sep 8</span></div>
+  <article class="dcard reveal" id="demo-dbms">
+  <div>
+    <div class="dcard__top"><span class="badge badge--nb">Notebook</span><span class="badge badge--class">&sect;03 &middot; Data &amp; privacy II</span></div>
+    <h3>Databases &amp; re-identification</h3>
+    <p>A Colab notebook that teaches SELECT, WHERE, and JOIN on mock data, then re-identifies survey respondents by joining on ZIP code, gender, and birth date. It also includes a wine-label dataset for a trademark research question and fuzzy string matching.</p>
+    <p class="why"><b>In class.</b> The backbone of the third class. Students write each query themselves before running it.</p>
+    
+    <div class="dcard__acts"><a class="btn btn--hl" href="../notebooks/03-databases.html">Read the notebook <span class="arr">&rarr;</span></a><a class="btn" href="https://colab.research.google.com/github/nathanReitinger/cs-and-law/blob/main/notebooks/03-databases.ipynb" target="_blank" rel="noopener">Open in Colab &nearr;</a></div>
+  </div>
+  <a class="dcard__shot" href="../notebooks/03-databases.html" style="background-image:url('../assets/img/shots/dbms.jpg')" aria-label="Open Databases &amp; re-identification"></a>
+</article><article class="dcard reveal" id="demo-reidentify">
+  <div>
+    <div class="dcard__top"><span class="badge badge--here">Runs here</span><span class="badge badge--class">&sect;03 &middot; Data &amp; privacy II</span></div>
+    <h3>Re-identify the survey</h3>
+    <p>A guided SQL lab with the class's mock tables: an "anonymous" cookie survey and a public, identified registry. Six short steps take you from your first SELECT to the JOIN that puts names back on the answers, and then show why it works. The database runs in your browser.</p>
+    <p class="why"><b>In class.</b> The live version of the linkage attack from the third class, made so anyone can try it in five minutes.</p>
+    
+    <div class="dcard__acts"><a class="btn btn--hl" href="../demos/reidentify/">Launch the demo <span class="arr">&rarr;</span></a></div>
+  </div>
+  <a class="dcard__shot" href="../demos/reidentify/" style="background-image:url('../assets/img/shots/reidentify.jpg')" aria-label="Open Re-identify the survey"></a>
+</article>
+</section><section class="sec sec--tight" id="c04" style="padding-bottom:0">
+  <div class="sec__label"><span class="idx">&sect;04</span><span class="grow"><a href="../classes/04.html" style="text-decoration:none">The internet, part one: <em>protocols</em></a></span><span>Sep 15</span></div>
+  <article class="dcard reveal" id="demo-hello-localhost">
+  <div>
+    <div class="dcard__top"><span class="badge badge--here">Runs here</span><span class="badge badge--class">&sect;04 &middot; The internet I</span></div>
+    <h3>Hello, localhost</h3>
+    <p>The fourth class served a nine-line HTML file with <code>python3 -m http.server</code> and captured the exchange in Wireshark. This replay steps through all fourteen packets: the handshake, the request, the response, and the goodbye, with the bytes of each.</p>
+    <p class="why"><b>In class.</b> Run live on the projector. Students predict what the next packet will be before it appears.</p>
+    
+    <div class="dcard__acts"><a class="btn btn--hl" href="../demos/hello-localhost/">Launch the demo <span class="arr">&rarr;</span></a></div>
+  </div>
+  <a class="dcard__shot" href="../demos/hello-localhost/" style="background-image:url('../assets/img/shots/hello-localhost.jpg')" aria-label="Open Hello, localhost"></a>
+</article><article class="dcard reveal" id="demo-pizza">
+  <div>
+    <div class="dcard__top"><span class="badge badge--here">Runs here</span><span class="badge badge--class">&sect;04 &middot; The internet I</span></div>
+    <h3>Pizza poll: Section 230, four ways</h3>
+    <p>Students vote for pizza on their phones in four versions of the same poll: a fixed list, an open list, a list that randomly rejects entries, and a ranking that secretly weights one topping. Each version tracks a line of Section 230 cases, from Roommates.com to algorithmic ranking.</p>
+    <p class="why"><b>In class.</b> In class, the whole room voted at once from their phones, then argued about which versions Section 230 protects. Here, the real app runs inside your browser and three simulated phones share one poll.</p>
+    
+    <div class="dcard__acts"><a class="btn btn--hl" href="../demos/pizza/">Launch the demo <span class="arr">&rarr;</span></a><a class="btn btn--ghost" href="https://github.com/nathanReitinger/roommates.com-demo" target="_blank" rel="noopener">Source &nearr;</a></div>
+  </div>
+  <a class="dcard__shot" href="../demos/pizza/" style="background-image:url('../assets/img/shots/pizza.jpg')" aria-label="Open Pizza poll: Section 230, four ways"></a>
+</article><article class="dcard reveal" id="demo-wayback-roommates">
+  <div>
+    <div class="dcard__top"><span class="badge badge--live">Live site</span><span class="badge badge--class">&sect;04 &middot; The internet I</span></div>
+    <h3>Roommates.com, 2007</h3>
+    <p>The Internet Archive's captures of roommates.com from 2007, the period the en banc Ninth Circuit described. Reading the actual drop-down menus makes "material contribution" concrete.</p>
+    <p class="why"><b>In class.</b> Opened in class before the pizza poll.</p>
+    
+    <div class="dcard__acts"><a class="btn btn--hl" href="https://web.archive.org/web/2007/http://www.roommates.com/" target="_blank" rel="noopener">Open the live site <span class="arr">&rarr;</span></a></div>
+  </div>
+  <a class="dcard__shot" href="https://web.archive.org/web/2007/http://www.roommates.com/" target="_blank" rel="noopener" style="background-image:url('../assets/img/shots/wayback-roommates.jpg')" aria-label="Open Roommates.com, 2007"></a>
+</article>
+</section><section class="sec sec--tight" id="c05" style="padding-bottom:0">
+  <div class="sec__label"><span class="idx">&sect;05</span><span class="grow"><a href="../classes/05.html" style="text-decoration:none">The internet, part two: <em>tracking</em></a></span><span>Sep 22</span></div>
+  <article class="dcard reveal" id="demo-panopti">
+  <div>
+    <div class="dcard__top"><span class="badge badge--here">Runs here</span><span class="badge badge--class">&sect;05 &middot; The internet II</span></div>
+    <h3>Panopti</h3>
+    <p>Shop in a convincing online store while a side panel narrates every inference it draws, every partner it shares with, and every ad it chooses. Then switch from notice-and-choice (V1) to a GDPR-style regime (V2) and exercise your rights: access (with a generated PDF), rectification, erasure, portability, objection.</p>
+    <p class="why"><b>In class.</b> In class, students shopped on their own phones, then voted: V1 or V2, which gives you more privacy? Here, the same Flask app runs inside your browser.</p>
+    
+    <div class="dcard__acts"><a class="btn btn--hl" href="../demos/panopti/">Launch the demo <span class="arr">&rarr;</span></a><a class="btn btn--ghost" href="https://github.com/nathanReitinger/privacyWaves" target="_blank" rel="noopener">Source &nearr;</a></div>
+  </div>
+  <a class="dcard__shot" href="../demos/panopti/" style="background-image:url('../assets/img/shots/panopti.jpg')" aria-label="Open Panopti"></a>
+</article>
+</section><section class="sec sec--tight" id="c06" style="padding-bottom:0">
+  <div class="sec__label"><span class="idx">&sect;06</span><span class="grow"><a href="../classes/06.html" style="text-decoration:none">Machine learning, part one: <em>wow, this is going great</em></a></span><span>Sep 29</span></div>
+  <article class="dcard reveal" id="demo-ml-lab">
+  <div>
+    <div class="dcard__top"><span class="badge badge--here">Runs here</span><span class="badge badge--class">&sect;06 &middot; Machine learning I</span></div>
+    <h3>Group Python lab</h3>
+    <p>Each team picks a name and gets a shared code editor (with live co-editing) and a run button. Four graded steps go from printing a line to training a small neural network, with friendly automatic checks under each one. The instructor watches every group's code from a roster.</p>
+    <p class="why"><b>In class.</b> The main event of the sixth class: teams code side by side while the instructor watches the roster fill in. Here, one team and the instructor's view run side by side in your browser.</p>
+    
+    <div class="dcard__acts"><a class="btn btn--hl" href="../demos/ml-lab/">Launch the demo <span class="arr">&rarr;</span></a><a class="btn btn--ghost" href="https://github.com/nathanReitinger/ML-basics-groupCoding" target="_blank" rel="noopener">Source &nearr;</a></div>
+  </div>
+  <a class="dcard__shot" href="../demos/ml-lab/" style="background-image:url('../assets/img/shots/ml-lab.jpg')" aria-label="Open Group Python lab"></a>
+</article>
+</section><section class="sec sec--tight" id="c07" style="padding-bottom:0">
+  <div class="sec__label"><span class="idx">&sect;07</span><span class="grow"><a href="../classes/07.html" style="text-decoration:none">Machine learning, part two: <em>uh oh</em></a></span><span>Oct 6</span></div>
+  <article class="dcard reveal" id="demo-simsim">
+  <div>
+    <div class="dcard__top"><span class="badge badge--live">Live site</span><span class="badge badge--class">&sect;07 &middot; Machine learning II</span></div>
+    <h3>simsim</h3>
+    <p>A scanner that runs 101 tests side by side, from byte-level hashes and perceptual hashes to keypoints and neural copy detection, entirely in the browser. Its thesis is the lesson: computer similarity and legal similarity are different questions.</p>
+    <p class="why"><b>In class.</b> Groups generate look-alike images ("your image vs. ChatGPT") and score them, then argue about what the scores do and do not prove.</p>
+    
+    <div class="dcard__acts"><a class="btn btn--hl" href="https://nathanreitinger.github.io/simsim/" target="_blank" rel="noopener">Open the live site <span class="arr">&rarr;</span></a><a class="btn btn--ghost" href="https://github.com/nathanReitinger/simsim" target="_blank" rel="noopener">Source &nearr;</a></div>
+  </div>
+  <a class="dcard__shot" href="https://nathanreitinger.github.io/simsim/" target="_blank" rel="noopener" style="background-image:url('../assets/img/shots/simsim.jpg')" aria-label="Open simsim"></a>
+</article><article class="dcard reveal" id="demo-gandalf">
+  <div>
+    <div class="dcard__top"><span class="badge badge--live">Live site</span><span class="badge badge--class">&sect;07 &middot; Machine learning II</span></div>
+    <h3>Gandalf</h3>
+    <p>A rebuild of Lakera's 2023 prompt-injection game for class: a real model knows a secret, and each level adds a defense. The page shows which defense stopped you, so the arms race is visible.</p>
+    <p class="why"><b>In class.</b> Played in teams; the instructor's dashboard tracks who got how far.</p>
+    
+    <div class="dcard__acts"><a class="btn btn--hl" href="https://gandalf.nathan-reitinger.workers.dev" target="_blank" rel="noopener">Open the live site <span class="arr">&rarr;</span></a><a class="btn btn--ghost" href="https://github.com/nathanReitinger/gandalf" target="_blank" rel="noopener">Source &nearr;</a></div>
+  </div>
+  <a class="dcard__shot dcard__shot--blank" href="https://gandalf.nathan-reitinger.workers.dev" target="_blank" rel="noopener"><span>Live site</span></a>
+</article>
+</section><section class="sec sec--tight" id="c08" style="padding-bottom:0">
+  <div class="sec__label"><span class="idx">&sect;08</span><span class="grow"><a href="../classes/08.html" style="text-decoration:none">Security, part one: <em>encryption</em></a></span><span>Oct 13</span></div>
+  <article class="dcard reveal" id="demo-encryption">
+  <div>
+    <div class="dcard__top"><span class="badge badge--nb">Notebook</span><span class="badge badge--class">&sect;08 &middot; Security I</span></div>
+    <h3>Encryption, hands-on</h3>
+    <p>A Colab notebook that cracks every four-digit PIN, shows why salted, slow hashes (scrypt) matter, encrypts and decrypts with AES-GCM and RSA-OAEP, and explains Diffie&ndash;Hellman key exchange with paint.</p>
+    <p class="why"><b>In class.</b> Run during the (virtual) eighth class before the compelled-decryption discussion.</p>
+    
+    <div class="dcard__acts"><a class="btn btn--hl" href="../notebooks/08-encryption.html">Read the notebook <span class="arr">&rarr;</span></a><a class="btn" href="https://colab.research.google.com/github/nathanReitinger/cs-and-law/blob/main/notebooks/08-encryption.ipynb" target="_blank" rel="noopener">Open in Colab &nearr;</a></div>
+  </div>
+  <a class="dcard__shot" href="../notebooks/08-encryption.html" style="background-image:url('../assets/img/shots/encryption.jpg')" aria-label="Open Encryption, hands-on"></a>
+</article>
+</section><section class="sec sec--tight" id="c09" style="padding-bottom:0">
+  <div class="sec__label"><span class="idx">&sect;09</span><span class="grow"><a href="../classes/09.html" style="text-decoration:none">Security, part two: <em>hacking</em></a></span><span>Nov 5</span></div>
+  <article class="dcard reveal" id="demo-dialin-1986">
+  <div>
+    <div class="dcard__top"><span class="badge badge--live">Live site</span><span class="badge badge--class">&sect;09 &middot; Security II</span></div>
+    <h3>Dial-In 1986</h3>
+    <p>A period-accurate terminal simulation for teaching the Computer Fraud and Abuse Act. Students connect to a machine they have no account on, reason out a weak password from the login banner, list the files, and read them. They break nothing and take nothing.</p>
+    <p class="why"><b>In class.</b> Paired with a clip from <i>WarGames</i> (1983). Then: was that hacking? Instructor notes (with the answer) are in the repository.</p>
+    
+    <div class="dcard__acts"><a class="btn btn--hl" href="https://nathanreitinger.github.io/dialin-1986/" target="_blank" rel="noopener">Open the live site <span class="arr">&rarr;</span></a><a class="btn btn--ghost" href="https://github.com/nathanReitinger/dialin-1986" target="_blank" rel="noopener">Source &nearr;</a></div>
+  </div>
+  <a class="dcard__shot" href="https://nathanreitinger.github.io/dialin-1986/" target="_blank" rel="noopener" style="background-image:url('../assets/img/shots/dialin-1986.jpg')" aria-label="Open Dial-In 1986"></a>
+</article><article class="dcard reveal" id="demo-smash">
+  <div>
+    <div class="dcard__top"><span class="badge badge--live">Live site</span><span class="badge badge--class">&sect;09 &middot; Security II</span></div>
+    <h3>Stack Smash Stepper</h3>
+    <p>An interactive walk through the classic attack from Aleph One's "Smashing the Stack for Fun and Profit": first an overflow that flips a variable, then one that overwrites the return address and takes control of the program.</p>
+    <p class="why"><b>In class.</b> Projected and stepped through together, after the reading.</p>
+    
+    <div class="dcard__acts"><a class="btn btn--hl" href="https://nathanreitinger.github.io/smash/" target="_blank" rel="noopener">Open the live site <span class="arr">&rarr;</span></a><a class="btn btn--ghost" href="https://github.com/nathanReitinger/smash" target="_blank" rel="noopener">Source &nearr;</a></div>
+  </div>
+  <a class="dcard__shot" href="https://nathanreitinger.github.io/smash/" target="_blank" rel="noopener" style="background-image:url('../assets/img/shots/smash.jpg')" aria-label="Open Stack Smash Stepper"></a>
+</article><article class="dcard reveal" id="demo-is-this-hacking">
+  <div>
+    <div class="dcard__top"><span class="badge badge--here">Runs here</span><span class="badge badge--class">&sect;09 &middot; Security II</span></div>
+    <h3>Is this hacking?</h3>
+    <p>Students answer a warm-up and then a shuffled series of scenarios, from scraping to password sharing, each asking only: is it hacking? The instructor dashboard shows the room leaning one way or the other, grouped by theme.</p>
+    <p class="why"><b>In class.</b> Run on students' phones during the ninth class; the results drive the CFAA discussion. Here, the real app runs inside your browser with a student's phone and the instructor dashboard side by side.</p>
+    
+    <div class="dcard__acts"><a class="btn btn--hl" href="../demos/is-this-hacking/">Launch the demo <span class="arr">&rarr;</span></a></div>
+  </div>
+  <a class="dcard__shot" href="../demos/is-this-hacking/" style="background-image:url('../assets/img/shots/is-this-hacking.jpg')" aria-label="Open Is this hacking?"></a>
+</article>
+</section>
+  <div style="height:clamp(60px,8vw,120px)"></div>
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+  <div class="foot-grid">
+    <div class="col-a">
+      <p class="foot-credit">Computer Science and the Law was designed, top to bottom, and is taught by <a href="https://www.law.northwestern.edu/faculty/profiles/nathanreitinger/" target="_blank" rel="noopener">Nathan Reitinger</a>.</p>
+      <p class="caps muted">Northwestern Pritzker School of Law &middot; BUSCOM 615 &middot; first taught Fall 2026</p>
+    </div>
+    <div class="col-b"><h4>This site</h4><ul>
+      <li><a href="../#course">Course outline</a></li>
+      <li><a href="../demos/">The Demo Lab</a></li>
+      <li><a href="../syllabus.html">Syllabus</a></li>
+      <li><a href="../teach.html">Teach it</a></li>
+      <li><a href="https://github.com/nathanReitinger/cs-and-law" target="_blank" rel="noopener">Source on GitHub &nearr;</a></li>
+    </ul></div>
+    <div class="col-c"><h4>Demo repositories</h4><ul><li><a href="https://github.com/nathanReitinger/roommates.com-demo" target="_blank" rel="noopener">Pizza poll &nearr;</a></li><li><a href="https://github.com/nathanReitinger/privacyWaves" target="_blank" rel="noopener">Panopti &nearr;</a></li><li><a href="https://github.com/nathanReitinger/ML-basics-groupCoding" target="_blank" rel="noopener">Group Python lab &nearr;</a></li><li><a href="https://github.com/nathanReitinger/simsim" target="_blank" rel="noopener">simsim &nearr;</a></li><li><a href="https://github.com/nathanReitinger/gandalf" target="_blank" rel="noopener">Gandalf &nearr;</a></li><li><a href="https://github.com/nathanReitinger/dialin-1986" target="_blank" rel="noopener">Dial-In 1986 &nearr;</a></li><li><a href="https://github.com/nathanReitinger/smash" target="_blank" rel="noopener">Stack Smash Stepper &nearr;</a></li></ul></div>
+  </div>
+  <div class="foot-mark" aria-hidden="true">CS<i>&amp;</i>Law</div>
+  <div class="foot-base">
+    <span>&copy; 2026 Nathan Reitinger</span>
+    <span>No cookies &middot; no trackers &middot; no analytics</span>
+    <span>Set in Instrument Serif, Newsreader &amp; JetBrains Mono</span>
+  </div>
+</div></footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

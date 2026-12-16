@@ -1,0 +1,21 @@
+{
+ "files": [
+  "ads.py",
+  "app.py",
+  "catalog.py",
+  "config.py",
+  "narrate.py",
+  "partners.py",
+  "policy_text.py",
+  "profiler.py",
+  "requirements.txt",
+  "sar_pdf.py",
+  "static/css/panopti.css",
+  "static/js/observer.js",
+  "static/js/panopti.js",
+  "store.py",
+  "templates/index.html",
+  "templates/policy.html",
+  "tunnel.py"
+ ]
+}

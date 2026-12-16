@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Re-identify the survey &middot; CS&amp;Law</title>
+<meta name="description" content="Write SQL in the browser until an anonymous survey has names.">
+<meta name="author" content="Nathan Reitinger">
+<meta property="og:title" content="Re-identify the survey · CS&amp;Law">
+<meta property="og:description" content="Write SQL in the browser until an anonymous survey has names.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://nathanreitinger.github.io/cs-and-law/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3efe6">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script>(function(){try{var t=localStorage.getItem('cslaw-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="logo" href="../../" aria-label="CS&amp;Law home"><span class="logo__mark">CS<i>&amp;</i>Law</span><span class="logo__meta">BUSCOM 615 / Fall 2026</span></a>
+  <nav class="nav" aria-label="Site">
+    <a href="../../#course"><span class="n">01</span>Course</a>
+    <a href="../../demos/" aria-current="page"><span class="n">02</span>Demo Lab</a>
+    <a href="../../syllabus.html"><span class="n">03</span>Syllabus</a>
+    <a href="../../teach.html"><span class="n">04</span>Teach it</a>
+  </nav>
+  <div class="head-tools">
+    <span class="clock" data-clock title="Local time where the seminar meets">Chicago <b>--:--:--</b></span>
+    <button class="theme-toggle" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 0 0 13V1.5Z" fill="currentColor"/><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+    <button class="menu-btn" type="button" aria-expanded="false">Menu</button>
+  </div>
+</div></header>
+<main id="main">
+<div class="dbar"><div class="wrap">
+  <div>
+    <div class="dbar__k"><a href="../">Demo Lab</a> &middot; <a href="../../classes/03.html">&sect;03 Data &amp; privacy II</a> &middot; Runs in your browser</div>
+    <h1 class="dbar__t">Re-identify the survey</h1>
+  </div>
+  <div class="dbar__acts">
+    <span class="status is-boot" id="py-status"><i></i><span>Starting</span></span>
+    
+    <a class="btn btn--sm btn--ghost" href="#about">About this demo &darr;</a>
+  </div>
+</div></div>
+<div class="wrap reid">
+  <ol class="reid-steps" id="reid-steps"><li><button type="button" data-step="0" aria-pressed="true"><span>1</span>The anonymous survey</button></li><li><button type="button" data-step="1" aria-pressed="false"><span>2</span>Narrow it down</button></li><li><button type="button" data-step="2" aria-pressed="false"><span>3</span>Narrower</button></li><li><button type="button" data-step="3" aria-pressed="false"><span>4</span>A second dataset</button></li><li><button type="button" data-step="4" aria-pressed="false"><span>5</span>The join</button></li><li><button type="button" data-step="5" aria-pressed="false"><span>6</span>Everyone, and why</button></li></ol>
+  <div class="reid-grid">
+    <div class="reid-main">
+      <div class="reid-task"><p class="caps muted" id="reid-k">Step 1 of 6</p><h2 id="reid-t"></h2><p id="reid-x"></p></div>
+      <div class="reid-ed">
+        <textarea id="reid-sql" spellcheck="false" autocapitalize="off" aria-label="SQL query, editable"></textarea>
+        <div class="reid-acts">
+          <button class="btn btn--hl" type="button" id="reid-run" disabled>Run query <span class="arr">&rarr;</span></button>
+          <button class="btn btn--ghost" type="button" id="reid-undo">Reset this step</button>
+          <button class="btn btn--ghost" type="button" id="reid-next">Next step <span class="arr">&rarr;</span></button>
+          <span class="caps muted">Ctrl+Enter runs</span>
+        </div>
+      </div>
+      <div class="reid-res"><div class="reid-res__h" id="reid-meta">Results appear here.</div><div class="reid-table" id="reid-table"></div></div>
+    </div>
+    <aside class="reid-side"><p class="caps" style="margin-bottom:12px">The two tables</p><div class="reid-tbl"><b>cookie_survey</b><span class="muted">the &ldquo;anonymous&rdquo; survey &middot; 30 rows</span>
+        <ul><li>survey_id</li><li>favorite_cookie</li><li class="qi">zip_code</li><li class="qi">gender</li><li class="qi">date_of_birth</li></ul></div>
+      <div class="reid-tbl"><b>identified_registry</b><span class="muted">names attached &middot; 30 rows</span>
+        <ul><li>person_id</li><li class="id">first_name</li><li class="id">last_name</li><li class="id">ssn</li><li class="qi">zip_code</li><li class="qi">gender</li><li class="qi">date_of_birth</li></ul></div>
+      <p class="reid-key"><span class="qi">underlined</span> columns appear in both tables. <span class="id">Highlighted</span> columns identify a person.</p>
+      <button class="btn btn--sm btn--ghost" type="button" id="reid-reset" style="margin-top:16px">Rebuild the database</button></aside>
+  </div>
+</div>
+<script type="application/json" id="reid-config">{"seed": "seed.sql", "steps": [{"t": "The anonymous survey", "x": "A company publishes the results of its survey. No names, no Social Security numbers: just each person's favorite cookie, plus a ZIP code, gender, and birth date, kept &ldquo;for demographics.&rdquo; <code>SELECT *</code> means every column. Run it. Is this data anonymous?", "sql": "SELECT * FROM cookie_survey;"}, {"t": "Narrow it down", "x": "<code>WHERE</code> keeps only the rows that match. One ZIP code, and thirty people become three. (Note the single <code>=</code>, and the quotes: a ZIP code is text, not a number.)", "sql": "SELECT *\nFROM cookie_survey\nWHERE zip_code = '30305';"}, {"t": "Narrower", "x": "Add a second condition with <code>AND</code>. Each fact you add shrinks the crowd. How many facts would it take to point at exactly one person?", "sql": "SELECT *\nFROM cookie_survey\nWHERE zip_code = '30305'\nAND gender = 'F';"}, {"t": "A second dataset", "x": "Now a different table: a registry with names, like a voter roll or a motor-vehicle file. It holds the same three facts. In this mock data it also holds Social Security numbers, all fake: every one starts with 900&ndash;999, numbers that are never issued.", "sql": "SELECT *\nFROM identified_registry\nWHERE zip_code = '30305';"}, {"t": "The join", "x": "<code>JOIN</code> lines up rows from both tables wherever ZIP code, gender, and birth date all match. Run it: the &ldquo;anonymous&rdquo; answers now have names, and Social Security numbers, attached. This is the attack Latanya Sweeney used in 1997 to find the governor of Massachusetts in &ldquo;anonymized&rdquo; hospital records.", "sql": "SELECT\n    identified_registry.first_name,\n    identified_registry.last_name,\n    identified_registry.ssn,\n    cookie_survey.favorite_cookie,\n    cookie_survey.zip_code,\n    cookie_survey.gender,\n    cookie_survey.date_of_birth\nFROM cookie_survey\nJOIN identified_registry\n    ON cookie_survey.zip_code = identified_registry.zip_code\n   AND cookie_survey.gender = identified_registry.gender\n   AND cookie_survey.date_of_birth = identified_registry.date_of_birth\nWHERE cookie_survey.zip_code = '30305';"}, {"t": "Everyone, and why", "x": "Delete the <code>WHERE</code> line from the join and all thirty people are unmasked. This query shows why: grouped by the three facts, every group has exactly one person in it. In the language of <i>k</i>-anonymity, <i>k</i> = 1. Sweeney estimated that ZIP code, gender, and birth date single out about 87% of Americans.", "sql": "SELECT zip_code, gender, date_of_birth, COUNT(*) AS people\nFROM cookie_survey\nGROUP BY zip_code, gender, date_of_birth\nORDER BY people DESC;"}]}</script>
+<section class="wrap dinfo" id="about">
+  <div class="dinfo__main">
+    <h2>Re-identify the survey</h2>
+    <div class="prose"><p>A guided SQL lab with the class's mock tables: an "anonymous" cookie survey and a public, identified registry. Six short steps take you from your first SELECT to the JOIN that puts names back on the answers, and then show why it works. The database runs in your browser.</p></div>
+    <h3>Try this</h3>
+    <ol class="agenda"><li><div>Go through the steps in order and run each query before reading ahead. Predict how many rows will come back.</div></li><li><div>At the join, find the person whose favorite cookie is Shortbread in ZIP 30305. What else do you now know about her?</div></li><li><div>In step 6, change the grouping to just <code>zip_code, gender</code>. How big are the groups now? Is the data anonymous with two facts instead of three?</div></li><li><div>Write your own query. Which single column would you remove from the survey to protect people, and is that enough?</div></li></ol>
+    <h3>In class</h3>
+    <div class="prose"><p>The live version of the linkage attack from the third class, made so anyone can try it in five minutes.</p></div>
+    <h3>How it runs on this page</h3>
+    <div class="prose"><p>The database is SQLite, the same engine the notebook uses, running in <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a> in a background thread of this page. The tables are built from the notebook's own setup script (<a href="seed.sql">seed.sql</a>). Every name is invented, and every Social Security number is in a range that is never issued. Change anything you like; <b>Rebuild the database</b> starts fresh.</p></div>
+  </div>
+  <div class="dinfo__side">
+    <ul class="kv">
+      <li><span>Class</span><span><a href="../../classes/03.html">&sect;03 Data &amp; privacy, part two: databases</a></span></li>
+      <li><span>Date</span><span>Tue, Sep 8, 2026</span></li>
+      <li><span>Built with</span><span>SQLite &middot; Python &middot; Pyodide</span></li>
+      
+      <li><span>Source</span><span><a href="seed.sql">seed.sql</a> (from the class notebook)</span></li>
+      <li><span>Author</span><span>Nathan Reitinger</span></li>
+    </ul>
+    <p style="margin-top:22px"><a class="btn btn--hl" href="../../classes/03.html">Go to the class <span class="arr">&rarr;</span></a></p>
+  </div>
+</section>
+</main>
+<footer class="site-foot"><div class="wrap">
+  <div class="foot-grid">
+    <div class="col-a">
+      <p class="foot-credit">Computer Science and the Law was designed, top to bottom, and is taught by <a href="https://www.law.northwestern.edu/faculty/profiles/nathanreitinger/" target="_blank" rel="noopener">Nathan Reitinger</a>.</p>
+      <p class="caps muted">Northwestern Pritzker School of Law &middot; BUSCOM 615 &middot; first taught Fall 2026</p>
+    </div>
+    <div class="col-b"><h4>This site</h4><ul>
+      <li><a href="../../#course">Course outline</a></li>
+      <li><a href="../../demos/">The Demo Lab</a></li>
+      <li><a href="../../syllabus.html">Syllabus</a></li>
+      <li><a href="../../teach.html">Teach it</a></li>
+      <li><a href="https://github.com/nathanReitinger/cs-and-law" target="_blank" rel="noopener">Source on GitHub &nearr;</a></li>
+    </ul></div>
+    <div class="col-c"><h4>Demo repositories</h4><ul><li><a href="https://github.com/nathanReitinger/roommates.com-demo" target="_blank" rel="noopener">Pizza poll &nearr;</a></li><li><a href="https://github.com/nathanReitinger/privacyWaves" target="_blank" rel="noopener">Panopti &nearr;</a></li><li><a href="https://github.com/nathanReitinger/ML-basics-groupCoding" target="_blank" rel="noopener">Group Python lab &nearr;</a></li><li><a href="https://github.com/nathanReitinger/simsim" target="_blank" rel="noopener">simsim &nearr;</a></li><li><a href="https://github.com/nathanReitinger/gandalf" target="_blank" rel="noopener">Gandalf &nearr;</a></li><li><a href="https://github.com/nathanReitinger/dialin-1986" target="_blank" rel="noopener">Dial-In 1986 &nearr;</a></li><li><a href="https://github.com/nathanReitinger/smash" target="_blank" rel="noopener">Stack Smash Stepper &nearr;</a></li></ul></div>
+  </div>
+  <div class="foot-mark" aria-hidden="true">CS<i>&amp;</i>Law</div>
+  <div class="foot-base">
+    <span>&copy; 2026 Nathan Reitinger</span>
+    <span>No cookies &middot; no trackers &middot; no analytics</span>
+    <span>Set in Instrument Serif, Newsreader &amp; JetBrains Mono</span>
+  </div>
+</div></footer>
+<script src="../../assets/js/site.js" defer></script>
+<script src="../../assets/js/pyrun.js" defer></script>
+<script src="../../assets/js/demo-reid.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>&sect;02 Data &amp; privacy, part one: the bit &middot; CS&amp;Law</title>
+<meta name="description" content="What is data, physically and logically? Students learn the building blocks of programming by writing a COMPAS-style risk score by hand, then run a deceptively simple program whose bug becomes a fairness question. The readings ask whether cyberlaw is its own field and how data-driven decisions discriminate without anyone intending it.">
+<meta name="author" content="Nathan Reitinger">
+<meta property="og:title" content="§02 Data &amp; privacy, part one: the bit · CS&amp;Law">
+<meta property="og:description" content="What is data, physically and logically? Students learn the building blocks of programming by writing a COMPAS-style risk score by hand, then run a deceptively simple program whose bug becomes a fairness question. The readings ask whether cyberlaw is its own field and how data-driven decisions discriminate without anyone intending it.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://nathanreitinger.github.io/cs-and-law/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3efe6">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>(function(){try{var t=localStorage.getItem('cslaw-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="logo" href="../" aria-label="CS&amp;Law home"><span class="logo__mark">CS<i>&amp;</i>Law</span><span class="logo__meta">BUSCOM 615 / Fall 2026</span></a>
+  <nav class="nav" aria-label="Site">
+    <a href="../#course" aria-current="page"><span class="n">01</span>Course</a>
+    <a href="../demos/"><span class="n">02</span>Demo Lab</a>
+    <a href="../syllabus.html"><span class="n">03</span>Syllabus</a>
+    <a href="../teach.html"><span class="n">04</span>Teach it</a>
+  </nav>
+  <div class="head-tools">
+    <span class="clock" data-clock title="Local time where the seminar meets">Chicago <b>--:--:--</b></span>
+    <button class="theme-toggle" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 0 0 13V1.5Z" fill="currentColor"/><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+    <button class="menu-btn" type="button" aria-expanded="false">Menu</button>
+  </div>
+</div></header>
+<main id="main">
+<header class="phead phead--class"><div class="wrap" style="position:relative">
+  <span class="bignum" aria-hidden="true">02</span>
+  <div class="phead__kicker"><a href="../#course">&larr; All classes</a><span>&sect;02</span><span>Tuesday, September 1, 2026</span></div>
+  <h1>Data &amp; privacy, part one:<br><em>the bit</em></h1>
+  <p class="phead__lede">What is data, physically and logically? Students learn the building blocks of programming by writing a COMPAS-style risk score by hand, then run a deceptively simple program whose bug becomes a fairness question. The readings ask whether cyberlaw is its own field and how data-driven decisions discriminate without anyone intending it.</p>
+  <div class="tech-line"><span class="badge badge--class">Data &amp; databases</span><span>The bit &middot; data types &middot; data structures &middot; decision trees</span></div>
+</div></header>
+<div class="wrap cbody">
+  <div class="cbody__main">
+    <section><div class="h-label"><span class="idx">01</span>The demos</div><article class="dcard reveal" id="demo-data-basics">
+  <div>
+    <div class="dcard__top"><span class="badge badge--nb">Notebook</span><span class="badge badge--class">&sect;02 &middot; Data &amp; privacy I</span></div>
+    <h3>Data basics</h3>
+    <p>A Colab notebook for students who have never programmed: expressions, types, variables, booleans, and conditionals, used to build a COMPAS-style risk score by hand and then to simulate the Pass the Ball game.</p>
+    <p class="why"><b>In class.</b> Worked through together in the second class; students run every cell themselves.</p>
+    
+    <div class="dcard__acts"><a class="btn btn--hl" href="../notebooks/02-data-basics.html">Read the notebook <span class="arr">&rarr;</span></a><a class="btn" href="https://colab.research.google.com/github/nathanReitinger/cs-and-law/blob/main/notebooks/02-data-basics.ipynb" target="_blank" rel="noopener">Open in Colab &nearr;</a></div>
+  </div>
+  <a class="dcard__shot" href="../notebooks/02-data-basics.html" style="background-image:url('../assets/img/shots/data-basics.jpg')" aria-label="Open Data basics"></a>
+</article><article class="dcard reveal" id="demo-pass-the-ball">
+  <div>
+    <div class="dcard__top"><span class="badge badge--here">Runs here</span><span class="badge badge--class">&sect;02 &middot; Data &amp; privacy I</span></div>
+    <h3>Pass the Ball</h3>
+    <p>Two versions of the same short program: one with a subtle wraparound bug, one instrumented to explain exactly where the ball goes and why. Run both in your browser and decide whether the fixed version is fair.</p>
+    <p class="why"><b>In class.</b> Played first as a physical game in the room, then run as code. The bug is the point.</p>
+    
+    <div class="dcard__acts"><a class="btn btn--hl" href="../demos/pass-the-ball/">Launch the demo <span class="arr">&rarr;</span></a></div>
+  </div>
+  <a class="dcard__shot" href="../demos/pass-the-ball/" style="background-image:url('../assets/img/shots/pass-the-ball.jpg')" aria-label="Open Pass the Ball"></a>
+</article></section>
+    <section><div class="h-label"><span class="idx">02</span>In the room</div><ol class="agenda"><li><div><b>Is there a law of cyberspace?</b> Easterbrook's horse against Lessig's code.</div></li><li><div><b>Building blocks.</b> Values, types, variables, booleans, and conditionals, in a shared notebook.</div></li><li><div><b>A risk score by hand.</b> Then the COMPAS debate in a confusion matrix: false positives, false negatives, and who bears each.</div></li><li><div><b>Decision trees.</b> &ldquo;Should I go for a run?&rdquo; on a napkin, then a tree trained on the iris flowers with scikit-learn.</div></li><li><div><b>Pass the Ball.</b> A physical game, then the same game as code. Find the bug; decide whether the fix is fair.</div></li><li><div><b><i>Riley v. California</i>.</b> Is a phone a container, or something else?</div></li></ol></section>
+    <section><div class="h-label"><span class="idx">03</span>For discussion</div><ol class="prompts"><li>Barocas and Selbst show discrimination without intent. At which step of a data pipeline would you intervene, and with what law?</li><li>Kroll and coauthors argue accountability can be built in. What would an accountable risk score have to log, and for whom?</li></ol></section>
+    
+  </div>
+  <aside class="aside" aria-label="Readings"><div class="rgroup"><div class="rgroup__t"><span>Assigned reading</span><span>6</span></div><ul class="readings"><li class="reading"><span class="cite"><i>Cyberspace and the Law of the Horse</i><br><span class="muted">Frank H. Easterbrook &middot; 1996 U. Chi. Legal F. 207</span></span><span class="meta"><a href="https://chicagounbound.uchicago.edu/uclf/vol1996/iss1/7/" target="_blank" rel="noopener">chicagounbound.uchicago.edu &nearr;</a></span></li><li class="reading"><span class="cite"><i>Introduction to Computation and Programming Using Python: With Application to Computational Modeling and Understanding Data</i><br><span class="muted">John V. Guttag &middot; MIT Press (3d ed. 2021)</span></span><span class="meta"><span class="pages">Read: 9&ndash;47 (skim)</span><a href="https://mitpress.mit.edu/9780262542364/introduction-to-computation-and-programming-using-python/" target="_blank" rel="noopener">mitpress.mit.edu &nearr;</a></span></li><li class="reading"><span class="cite"><i>Big Data's Disparate Impact</i><br><span class="muted">Solon Barocas &amp; Andrew D. Selbst &middot; 104 Calif. L. Rev. 671 (2016)</span></span><span class="meta"><a href="https://doi.org/10.15779/Z38BG31" target="_blank" rel="noopener">doi.org &nearr;</a></span></li><li class="reading"><span class="cite"><i>Artificial Intelligence Law</i><br><span class="muted">Margot E. Kaminski, Paul Ohm &amp; Andrew D. Selbst &middot; Foundation Press (2026)</span></span><span class="meta"><span class="pages">Read: 35&ndash;57</span><a href="https://faculty.westacademic.com/Book/Detail?id=358012" target="_blank" rel="noopener">faculty.westacademic.com &nearr;</a></span></li><li class="reading"><span class="cite"><i>Accountable Algorithms</i><br><span class="muted">Joshua A. Kroll, Joanna Huey, Solon Barocas, Edward W. Felten, Joel R. Reidenberg, David G. Robinson &amp; Harlan Yu &middot; 165 U. Pa. L. Rev. 633 (2017)</span></span><span class="meta"><span class="pages">Read: 633&ndash;77</span><a href="https://pennlawreview.com/2017/02/23/accountable-algorithms/" target="_blank" rel="noopener">pennlawreview.com &nearr;</a></span></li><li class="reading"><span class="cite"><i>Riley v. California</i><br><span class="muted">573 U.S. 373 (2014)</span></span><span class="meta"><a href="https://www.law.cornell.edu/supremecourt/text/13-132" target="_blank" rel="noopener">law.cornell.edu &nearr;</a></span></li></ul></div><div class="rgroup"><div class="rgroup__t"><span>Optional</span><span>2</span></div><ul class="readings"><li class="reading"><span class="cite"><i>Code: Version 2.0</i><br><span class="muted">Lawrence Lessig &middot; Basic Books (2006)</span></span><span class="meta"><a href="https://archive.org/details/Code2.0" target="_blank" rel="noopener">archive.org &nearr;</a></span></li><li class="reading"><span class="cite"><i>Why (Special Agent) Johnny (Still) Can't Encrypt: A Security Analysis of the APCO Project 25 Two-Way Radio System</i><br><span class="muted">Sandy Clark, Travis Goodspeed, Perry Metzger, Zachary Wasserman, Kevin Xu &amp; Matt Blaze &middot; 20th USENIX Security Symposium (2011)</span></span><span class="meta"><a href="https://www.usenix.org/conference/usenix-security-11/why-special-agent-johnny-still-cant-encrypt-security-analysis-apco" target="_blank" rel="noopener">usenix.org &nearr;</a></span></li></ul></div></aside>
+</div>
+<nav class="pager wrap" aria-label="Classes"><a href="01.html"><span class="k">&larr; &sect;01</span><br><span class="t">Law on law</span></a><a href="03.html"><span class="k">&sect;03 &rarr;</span><br><span class="t">Data &amp; privacy II</span></a></nav>
+</main>
+<footer class="site-foot"><div class="wrap">
+  <div class="foot-grid">
+    <div class="col-a">
+      <p class="foot-credit">Computer Science and the Law was designed, top to bottom, and is taught by <a href="https://www.law.northwestern.edu/faculty/profiles/nathanreitinger/" target="_blank" rel="noopener">Nathan Reitinger</a>.</p>
+      <p class="caps muted">Northwestern Pritzker School of Law &middot; BUSCOM 615 &middot; first taught Fall 2026</p>
+    </div>
+    <div class="col-b"><h4>This site</h4><ul>
+      <li><a href="../#course">Course outline</a></li>
+      <li><a href="../demos/">The Demo Lab</a></li>
+      <li><a href="../syllabus.html">Syllabus</a></li>
+      <li><a href="../teach.html">Teach it</a></li>
+      <li><a href="https://github.com/nathanReitinger/cs-and-law" target="_blank" rel="noopener">Source on GitHub &nearr;</a></li>
+    </ul></div>
+    <div class="col-c"><h4>Demo repositories</h4><ul><li><a href="https://github.com/nathanReitinger/roommates.com-demo" target="_blank" rel="noopener">Pizza poll &nearr;</a></li><li><a href="https://github.com/nathanReitinger/privacyWaves" target="_blank" rel="noopener">Panopti &nearr;</a></li><li><a href="https://github.com/nathanReitinger/ML-basics-groupCoding" target="_blank" rel="noopener">Group Python lab &nearr;</a></li><li><a href="https://github.com/nathanReitinger/simsim" target="_blank" rel="noopener">simsim &nearr;</a></li><li><a href="https://github.com/nathanReitinger/gandalf" target="_blank" rel="noopener">Gandalf &nearr;</a></li><li><a href="https://github.com/nathanReitinger/dialin-1986" target="_blank" rel="noopener">Dial-In 1986 &nearr;</a></li><li><a href="https://github.com/nathanReitinger/smash" target="_blank" rel="noopener">Stack Smash Stepper &nearr;</a></li></ul></div>
+  </div>
+  <div class="foot-mark" aria-hidden="true">CS<i>&amp;</i>Law</div>
+  <div class="foot-base">
+    <span>&copy; 2026 Nathan Reitinger</span>
+    <span>No cookies &middot; no trackers &middot; no analytics</span>
+    <span>Set in Instrument Serif, Newsreader &amp; JetBrains Mono</span>
+  </div>
+</div></footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

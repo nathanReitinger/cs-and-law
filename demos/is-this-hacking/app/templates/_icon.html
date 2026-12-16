@@ -1,0 +1,13 @@
+{#- Lady Justice. icon.js swaps among the settled versions (frames), with a
+    quick burst of glitch frames between them; the -full ones are the
+    dashboard's. -#}
+{%- set frames = ["lady-justice.webp", "lady-justice-b.webp", "lady-justice-c.webp"] -%}
+{%- set glitch = ["lady-justice-g1.webp", "lady-justice-g2.webp", "lady-justice-g3.webp"] -%}
+{%- set full = ["lady-justice-full.webp", "lady-justice-full-b.webp", "lady-justice-full-c.webp", "lady-justice-full-d.webp"] -%}
+{%- set full_glitch = ["lady-justice-full-g1.webp", "lady-justice-full-g2.webp"] -%}
+<img class="hq-icon" src="{{ url_for('static', filename=frames[0]) }}" width="188" height="150" alt=""
+  data-frames="{% for f in frames %}{{ url_for('static', filename=f) }}{{ ' ' if not loop.last }}{% endfor %}"
+  data-glitch="{% for f in glitch %}{{ url_for('static', filename=f) }}{{ ' ' if not loop.last }}{% endfor %}"
+  data-full="{{ url_for('static', filename=full[0]) }}"
+  data-full-frames="{% for f in full %}{{ url_for('static', filename=f) }}{{ ' ' if not loop.last }}{% endfor %}"
+  data-full-glitch="{% for f in full_glitch %}{{ url_for('static', filename=f) }}{{ ' ' if not loop.last }}{% endfor %}">

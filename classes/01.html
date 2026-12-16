@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>&sect;01 Law on law &middot; CS&amp;Law</title>
+<meta name="description" content="The first class asks two questions at once: what does good legal scholarship about technology look like, and what is actually inside the machine? Students sort legal scholarship into its archetypes, then walk down the computing stack from the person at the keyboard to the bits, and finish by playing a card game that turns out to be an algorithm.">
+<meta name="author" content="Nathan Reitinger">
+<meta property="og:title" content="§01 Law on law · CS&amp;Law">
+<meta property="og:description" content="The first class asks two questions at once: what does good legal scholarship about technology look like, and what is actually inside the machine? Students sort legal scholarship into its archetypes, then walk down the computing stack from the person at the keyboard to the bits, and finish by playing a card game that turns out to be an algorithm.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://nathanreitinger.github.io/cs-and-law/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3efe6">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>(function(){try{var t=localStorage.getItem('cslaw-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="logo" href="../" aria-label="CS&amp;Law home"><span class="logo__mark">CS<i>&amp;</i>Law</span><span class="logo__meta">BUSCOM 615 / Fall 2026</span></a>
+  <nav class="nav" aria-label="Site">
+    <a href="../#course" aria-current="page"><span class="n">01</span>Course</a>
+    <a href="../demos/"><span class="n">02</span>Demo Lab</a>
+    <a href="../syllabus.html"><span class="n">03</span>Syllabus</a>
+    <a href="../teach.html"><span class="n">04</span>Teach it</a>
+  </nav>
+  <div class="head-tools">
+    <span class="clock" data-clock title="Local time where the seminar meets">Chicago <b>--:--:--</b></span>
+    <button class="theme-toggle" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 0 0 13V1.5Z" fill="currentColor"/><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+    <button class="menu-btn" type="button" aria-expanded="false">Menu</button>
+  </div>
+</div></header>
+<main id="main">
+<header class="phead phead--class"><div class="wrap" style="position:relative">
+  <span class="bignum" aria-hidden="true">01</span>
+  <div class="phead__kicker"><a href="../#course">&larr; All classes</a><span>&sect;01</span><span>Tuesday, August 25, 2026</span></div>
+  <h1>Law on law</h1>
+  <p class="phead__lede">The first class asks two questions at once: what does good legal scholarship about technology look like, and what is actually inside the machine? Students sort legal scholarship into its archetypes, then walk down the computing stack from the person at the keyboard to the bits, and finish by playing a card game that turns out to be an algorithm.</p>
+  <div class="tech-line"><span class="badge badge--class">People &amp; institutions</span><span>The computing stack &middot; algorithms &middot; source code to bits</span></div>
+</div></header>
+<div class="wrap cbody">
+  <div class="cbody__main">
+    <section><div class="h-label"><span class="idx">01</span>The demos</div><article class="dcard reveal" id="demo-peek-inside">
+  <div>
+    <div class="dcard__top"><span class="badge badge--here">Runs here</span><span class="badge badge--class">&sect;01 &middot; Law on law</span></div>
+    <h3>Peek inside <code>print("hi")</code></h3>
+    <p>Type any line of Python and watch it become bytecode, then raw bits, then the instructions the interpreter actually runs. Python runs in your browser (Pyodide), so nothing is installed and nothing is sent anywhere.</p>
+    <p class="why"><b>In class.</b> The closing move of the first class: after descending the stack in the abstract, students watch one line of code fall through it. In class it ran in Google Colab; the notebook version is linked below.</p>
+    <p class="micro faint">Rebuilt for this site from the code shown in class.</p>
+    <div class="dcard__acts"><a class="btn btn--hl" href="../demos/peek-inside/">Launch the demo <span class="arr">&rarr;</span></a><a class="btn" href="https://colab.research.google.com/github/nathanReitinger/cs-and-law/blob/main/notebooks/01-peek-inside.ipynb" target="_blank" rel="noopener">Open in Colab &nearr;</a><a class="btn btn--ghost" href="../notebooks/01-peek-inside.html">Notebook version</a></div>
+  </div>
+  <a class="dcard__shot" href="../demos/peek-inside/" style="background-image:url('../assets/img/shots/peek-inside.jpg')" aria-label="Open Peek inside print(&quot;hi&quot;)"></a>
+</article><article class="dcard reveal" id="demo-spoons">
+  <div>
+    <div class="dcard__top"><span class="badge badge--room">In the room</span><span class="badge badge--class">&sect;01 &middot; Law on law</span></div>
+    <h3>Spoons, as an algorithm</h3>
+    <p>Students play a few rounds of Spoons, then write the rules down as an algorithm: deal, pass, check for four of a kind, grab. Writing it down forces precision, and the scramble for the spoons turns out to be a concurrency bug.</p>
+    <p class="why"><b>In class.</b> An unplugged opener for the first class. You need a deck of cards and one spoon fewer than players.</p>
+    
+    <div class="dcard__acts"><a class="btn btn--hl" href="../classes/01.html#spoons">How to run it <span class="arr">&rarr;</span></a></div>
+  </div>
+  <a class="dcard__shot dcard__shot--blank" href="../classes/01.html#spoons"><span>In the room</span></a>
+</article><article class="dcard reveal" id="demo-inspect">
+  <div>
+    <div class="dcard__top"><span class="badge badge--room">In the room</span><span class="badge badge--class">&sect;01 &middot; Law on law</span></div>
+    <h3>Edit the page you are reading</h3>
+    <p>Right-click any page, choose Inspect, and change the text of a headline. The change is real on your screen and nowhere else. It is a fast way to show that a web page is a document your computer renders, not a picture someone sent you.</p>
+    <p class="why"><b>In class.</b> A two-minute demonstration in the first class, revisited in the internet classes.</p>
+    
+    <div class="dcard__acts"><a class="btn btn--hl" href="../classes/01.html#inspect">How to run it <span class="arr">&rarr;</span></a></div>
+  </div>
+  <a class="dcard__shot dcard__shot--blank" href="../classes/01.html#inspect"><span>In the room</span></a>
+</article></section>
+    <section><div class="h-label"><span class="idx">02</span>In the room</div><ol class="agenda"><li><div><b>Law on law.</b> The archetypes of legal scholarship, the new legal empiricism, and the old question of whether there is a &ldquo;law of the horse.&rdquo;</div></li><li><div><b>The stack, top to bottom.</b> People, applications, operating systems, hardware, each with a real example: a password on a sticky note caught in a news photo, a headline rewritten in the browser's inspector, a language model called with one line of <code>curl</code>.</div></li><li><div><b>Spoons.</b> Play the card game, then write it as an algorithm and find the race condition.</div></li><li><div><b>Peek inside <code>print("hi")</code>.</b> Source code to bytecode to bits to assembly to execution.</div></li><li><div><b>Straw poll.</b> Which computer science terms does the room already know? The answers shape the rest of the semester.</div></li></ol></section>
+    <section><div class="h-label"><span class="idx">03</span>For discussion</div><ol class="prompts"><li>Where in the stack does a legal rule actually bite: on the person, the program, or the machine?</li><li>Write the rules of a game you know as an algorithm. What did you have to decide that the rulebook never said?</li></ol></section>
+    <section id="spoons">
+  <div class="h-label"><span class="idx">&rarr;</span>Activity: Spoons, as an algorithm</div>
+  <div class="prose"><p>Deal four cards to each player and put one spoon fewer than the number of players in the middle of the table. Play a few fast rounds. Then ask the room to write the rules down precisely enough that a computer could follow them. Something like:</p></div>
+<pre class="code"><span class="c"># n players, n - 1 spoons in the middle</span>
+SPOONS(players):
+    deal 4 cards to every player
+    while more than one player remains:
+        PLAY-ROUND(players)
+        the player left without a spoon is out
+
+PLAY-ROUND(players):
+    repeat until every spoon is taken:
+        the dealer draws a card, keeps one, passes one left
+        every other player takes the card passed to them, keeps one, passes one left
+        if your hand is four of a kind: take a spoon
+        if you see anyone take a spoon: take one too, fast</pre>
+  <div class="prose"><p>The last line is where it gets interesting. Everyone is acting at once, the spoons are a shared resource, and two hands can reach for the last spoon at the same moment. That is a <b>race condition</b>, the same class of bug behind double-spent bank balances and oversold concert tickets. The rules of a children's game turn out to need the same care as a database.</p></div>
+</section><section id="inspect">
+  <div class="h-label"><span class="idx">&rarr;</span>Activity: edit the page you are reading</div>
+  <div class="prose"><ol>
+    <li>Open any news site in Chrome, Firefox, Safari, or Edge.</li>
+    <li>Right-click a headline and choose <b>Inspect</b> (in Safari, first enable the Develop menu in Settings &rarr; Advanced).</li>
+    <li>In the panel that opens, double-click the headline's text and type something new. Press Enter.</li>
+    <li>The front page now says what you wrote, on your screen. Reload, and it is gone.</li>
+  </ol>
+  <p>The lesson: a web page is a document your computer received and is rendering for you. You can change your copy; you cannot change theirs. Ask what that means for screenshots offered as evidence, for &ldquo;what the website said,&rdquo; and for paywalls that are only a layer drawn on top of the article.</p></div>
+</section>
+  </div>
+  <aside class="aside" aria-label="Readings"><p class="note" style="margin-bottom:22px"><span class="k">No reading assigned</span>The first class has no assigned reading. The material below frames the discussion.</p><div class="rgroup"><div class="rgroup__t"><span>Material</span><span>3</span></div><ul class="readings"><li class="reading"><span class="cite"><i>Archetypal Legal Scholarship: A Field Guide, 2d Edition</i><br><span class="muted">Martha Minow &amp; Susannah Barton Tobin &middot; 71 J. Legal Educ. 494 (2022)</span></span><span class="meta"><a href="https://jle.aals.org/home/vol71/iss3/7/" target="_blank" rel="noopener">jle.aals.org &nearr;</a></span></li><li class="reading"><span class="cite"><i>Toward a New Legal Empiricism: Empirical Legal Studies and New Legal Realism</i><br><span class="muted">Mark C. Suchman &amp; Elizabeth Mertz &middot; 6 Ann. Rev. L. &amp; Soc. Sci. 555 (2010)</span></span><span class="meta"><a href="https://doi.org/10.1146/annurev.lawsocsci.093008.131617" target="_blank" rel="noopener">doi.org &nearr;</a></span></li><li class="reading"><span class="cite"><i>Alternate Universes: Academic Publishing in Computer Science vs. Law</i><br><span class="muted">Steven M. Bellovin &middot; SMBlog (Dec. 6, 2013)</span></span><span class="meta"><a href="https://www.cs.columbia.edu/~smb/blog/2013-12/2013-12-06.html" target="_blank" rel="noopener">cs.columbia.edu &nearr;</a></span></li></ul></div><div class="rgroup"><div class="rgroup__t"><span>Media (optional)</span><span>4</span></div><ul class="readings"><li class="reading"><span class="cite"><i>Explained, &ldquo;Coding&rdquo; (season 2, episode 5)</i><br><span class="muted">Vox Media &middot; Netflix (2019)</span></span><span class="meta"><a href="https://www.netflix.com/title/80216752" target="_blank" rel="noopener">netflix.com &nearr;</a></span></li><li class="reading"><span class="cite"><i>AlphaGo</i><br><span class="muted">Greg Kohs, dir. &middot; Documentary (2017)</span></span><span class="meta"><a href="https://www.youtube.com/watch?v=WXuK6gekU1Y" target="_blank" rel="noopener">youtube.com &nearr;</a></span></li><li class="reading"><span class="cite"><i>The Thinking Game</i><br><span class="muted">Greg Kohs, dir. &middot; Documentary (2024)</span></span><span class="meta"><a href="https://www.youtube.com/watch?v=d95J8yzvjbQ" target="_blank" rel="noopener">youtube.com &nearr;</a></span></li><li class="reading"><span class="cite"><i>Scaling Laws: The Ivory Tower and AI</i><br><span class="muted">Kevin Frazier, Gus Hurwitz &amp; Neil Chilson &middot; Lawfare podcast (Sept. 30, 2025)</span></span><span class="meta"><a href="https://www.lawfaremedia.org/article/scaling-laws--the-ivory-tower-and-ai-(live-from-ihs&#x27;s-technology--liberalism--and-abundance-conference)" target="_blank" rel="noopener">lawfaremedia.org &nearr;</a></span></li></ul></div></aside>
+</div>
+<nav class="pager wrap" aria-label="Classes"><a href="../#course"><span class="k">&larr; Overview</span><br><span class="t">All classes</span></a><a href="02.html"><span class="k">&sect;02 &rarr;</span><br><span class="t">Data &amp; privacy I</span></a></nav>
+</main>
+<footer class="site-foot"><div class="wrap">
+  <div class="foot-grid">
+    <div class="col-a">
+      <p class="foot-credit">Computer Science and the Law was designed, top to bottom, and is taught by <a href="https://www.law.northwestern.edu/faculty/profiles/nathanreitinger/" target="_blank" rel="noopener">Nathan Reitinger</a>.</p>
+      <p class="caps muted">Northwestern Pritzker School of Law &middot; BUSCOM 615 &middot; first taught Fall 2026</p>
+    </div>
+    <div class="col-b"><h4>This site</h4><ul>
+      <li><a href="../#course">Course outline</a></li>
+      <li><a href="../demos/">The Demo Lab</a></li>
+      <li><a href="../syllabus.html">Syllabus</a></li>
+      <li><a href="../teach.html">Teach it</a></li>
+      <li><a href="https://github.com/nathanReitinger/cs-and-law" target="_blank" rel="noopener">Source on GitHub &nearr;</a></li>
+    </ul></div>
+    <div class="col-c"><h4>Demo repositories</h4><ul><li><a href="https://github.com/nathanReitinger/roommates.com-demo" target="_blank" rel="noopener">Pizza poll &nearr;</a></li><li><a href="https://github.com/nathanReitinger/privacyWaves" target="_blank" rel="noopener">Panopti &nearr;</a></li><li><a href="https://github.com/nathanReitinger/ML-basics-groupCoding" target="_blank" rel="noopener">Group Python lab &nearr;</a></li><li><a href="https://github.com/nathanReitinger/simsim" target="_blank" rel="noopener">simsim &nearr;</a></li><li><a href="https://github.com/nathanReitinger/gandalf" target="_blank" rel="noopener">Gandalf &nearr;</a></li><li><a href="https://github.com/nathanReitinger/dialin-1986" target="_blank" rel="noopener">Dial-In 1986 &nearr;</a></li><li><a href="https://github.com/nathanReitinger/smash" target="_blank" rel="noopener">Stack Smash Stepper &nearr;</a></li></ul></div>
+  </div>
+  <div class="foot-mark" aria-hidden="true">CS<i>&amp;</i>Law</div>
+  <div class="foot-base">
+    <span>&copy; 2026 Nathan Reitinger</span>
+    <span>No cookies &middot; no trackers &middot; no analytics</span>
+    <span>Set in Instrument Serif, Newsreader &amp; JetBrains Mono</span>
+  </div>
+</div></footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

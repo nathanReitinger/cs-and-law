@@ -30,14 +30,13 @@ def R(t, a, s, u="", p="", note=""):
 # ---------------------------------------------------------------------------
 # Lectures. part/title/nick/tech follow the syllabus headings; desc is a
 # short summary of the slides; sections are (name from the deck's agenda
-# slide, first slide). backup = first slide of the deck's backup slides.
+# slide, first slide). The backup slides at the end of decks 1 and 6 are not published.
 # ---------------------------------------------------------------------------
 CLASSES = [
     dict(
         n=1, date="2026-08-25", part="Law on law", title="Law on law", nick="", tech="Introduction",
         desc="Course overview; how legal scholarship and computer science scholarship differ; and the computing stack in thirty minutes, from hardware and bits through operating systems, programming languages, networks, APIs, and applications to the people who use them. The stack section ends with the card game Spoons written as an algorithm.",
-        sections=[("Housekeeping", 2), ("Why take this course", 13), ("Setting the stage", 22), ("The stack", 40), ("Spoons", 80), ("Backup slides (not used in class)", 83)],
-        backup=83,
+        sections=[("Housekeeping", 2), ("Why take this course", 13), ("Setting the stage", 22), ("The stack", 40), ("Spoons", 80)],
         readings=[],
         material=[
             R("Archetypal Legal Scholarship: A Field Guide, 2d Edition", "Martha Minow &amp; Susannah Barton Tobin", "71 J. Legal Educ. 494 (2022)", "https://jle.aals.org/home/vol71/iss3/7/"),
@@ -56,7 +55,6 @@ CLASSES = [
         n=2, date="2026-09-01", part="CS on law", title="Data/privacy (a)", nick="", tech="the bit; data structures",
         desc="Easterbrook's &ldquo;law of the horse&rdquo;; data basics in a Python notebook; COMPAS as a decision tree and a confusion matrix; disparate impact; accountable algorithms; and <i>Riley v. California</i>.",
         sections=[("Law of the Horse", 4), ("Data Basics", 11), ("COMPAS", 15), ("Disparate Impact", 37), ("Accountable Algorithms", 45), ("Riley v. CA", 56)],
-        backup=None,
         readings=[
             R("Cyberspace and the Law of the Horse", "Frank H. Easterbrook", "1996 U. Chi. Legal F. 207", "https://chicagounbound.uchicago.edu/uclf/vol1996/iss1/7/"),
             R("Introduction to Computation and Programming Using Python: With Application to Computational Modeling and Understanding Data", "John V. Guttag", "MIT Press (3d ed. 2021)", "https://mitpress.mit.edu/9780262542364/introduction-to-computation-and-programming-using-python/", p="9&ndash;47 (skim)"),
@@ -75,7 +73,6 @@ CLASSES = [
         n=3, date="2026-09-08", part="CS on law", title="Data/privacy (b)", nick="", tech="DBMS",
         desc="Databases and SQL in a notebook; why storing and sharing data creates privacy problems; legal responses (torts, HIPAA, the VPPA, GDPR access requests, PII 2.0) and technical ones (k-anonymity, synthetic data, secure multi-party computation, differential privacy); and ideas for paper projects.",
         sections=[("DBMS", 3), ("Data Problems", 9), ("Law/Tech Solutions", 23), ("Project Proposal Ideas", 61)],
-        backup=None,
         readings=[
             R("Weaving Technology and Policy Together to Maintain Confidentiality", "Latanya Sweeney", "25 J.L. Med. &amp; Ethics 98 (1997)", "https://doi.org/10.1111/j.1748-720X.1997.tb01885.x", p="98&ndash;102"),
             R("Privacy and Synthetic Datasets", "Steven M. Bellovin, Preetam K. Dutta &amp; Nathan Reitinger", "22 Stan. Tech. L. Rev. 1 (2019)", "https://law.stanford.edu/publications/privacy-and-synthetic-datasets/", p="9&ndash;21"),
@@ -92,7 +89,6 @@ CLASSES = [
         n=4, date="2026-09-15", part="CS on law", title="Internet (a)", nick="", tech="protocol stack, Internet stack (e.g., http)",
         desc="How data moves over the internet: protocols, and one web page served from a laptop and captured in Wireshark (the handshake, the request, the response). Then Section 230: Prodigy and Stratton Oakmont, the text of &sect;&nbsp;230(c), a class pizza poll, <i>Roommates.com</i>, and <i>Moody v. NetChoice</i>.",
         sections=[("The Internet", 4), ("Section 230", 40), ("Conclusion", 64)],
-        backup=None,
         readings=[
             R("Computer Networking: A Top-Down Approach", "James F. Kurose &amp; Keith W. Ross", "Pearson (8th ed. 2021)", "https://www.pearson.com/en-us/subject-catalog/p/computer-networking/P200000003334/9780135928615", p="1&ndash;64 (skim)"),
             R("The Future of the Internet&mdash;And How to Stop It", "Jonathan Zittrain", "Yale Univ. Press (2008)", "https://futureoftheinternet.org/download/", p="11&ndash;18, 36&ndash;61"),
@@ -109,7 +105,6 @@ CLASSES = [
         n=5, date="2026-09-22", part="CS on law", title="Internet (b)", nick="", tech="tracking, online behavioral analysis, statutory fillers measured",
         desc="Privacy law as a response to technology: the 1890 right to privacy and the Kodak camera; HIPAA; privacy self-management and the cost of reading privacy policies; online tracking and fingerprinting; and the GDPR, with a store demo that compares a notice-and-choice version with a GDPR version.",
         sections=[("We have a problem", 6), ("HIPAA", 16), ("Privacy Self-Management", 31), ("Online Tracking", 42), ("GDPR", 56), ("Systematization of Knowledge", 69), ("Is it working?", 77)],
-        backup=None,
         readings=[
             R("Online Tracking: A 1-Million-Site Measurement and Analysis", "Steven Englehardt &amp; Arvind Narayanan", "ACM CCS 2016, at 1388", "https://www.cs.princeton.edu/~arvindn/publications/OpenWPM_1_million_site_tracking_measurement.pdf", p="Introduction; background"),
             R("SoK: Technical Implementation and Human Impact of Internet Privacy Regulations", "Eleanor Birrell, Jay Rodolitz, Angel Ding, Jenna Lee, Emily McReynolds, Jevan Hutson &amp; Ada Lerner", "2024 IEEE Symposium on Security and Privacy 673", "https://digitalcommons.law.uw.edu/faculty-articles/1104/", p="Introduction; discussion"),
@@ -130,8 +125,7 @@ CLASSES = [
     dict(
         n=6, date="2026-09-29", part="CS on law", title="Machine Learning (a)", nick="the &ldquo;wow, this is going great&rdquo; class", tech="neural networks; data pipeline to machine learning",
         desc="What machine learning is: a short history of AI; the terms (model, weights, training, benchmarks, overfitting, fine-tuning); a group coding exercise that solves one problem three ways; a convolutional network that reads handwritten digits; and studies that predict Supreme Court decisions.",
-        sections=[("What is AI", 7), ("AI Practically", 34), ("Use case (SCOTUS)", 54), ("Backup slides", 68)],
-        backup=68,
+        sections=[("What is AI", 7), ("AI Practically", 34), ("Use case (SCOTUS)", 54)],
         readings=[
             R("Artificial Intelligence Is Like a Perpetual Stew", "Nathan Reitinger", "73 Am. U. L. Rev. 1535 (2024)", "https://aulawreview.org/wp-content/uploads/2024/09/Reitinger.to_.Printer.pdf", p="1550&ndash;61"),
             R("Playing with the Data: What Legal Scholars Should Learn About Machine Learning", "David Lehr &amp; Paul Ohm", "51 U.C. Davis L. Rev. 653 (2017)", "https://lawreview.law.ucdavis.edu/sites/g/files/dgvnsk15026/files/media/documents/51-2_Lehr_Ohm.pdf", p="669&ndash;702"),
@@ -149,7 +143,6 @@ CLASSES = [
         n=7, date="2026-10-06", part="CS on law", title="Machine Learning (b)", nick="the &ldquo;uh oh&rdquo; class", tech="Internal state machines",
         desc="Copyright basics (Article I, Section 8, Clause 8; 17 U.S.C. &sect;&sect; 102 and 106); where copyright problems arise in machine learning; whether models memorize, and how a diffusion-model paper measures copying; and using AI in legal writing.",
         sections=[("Re-cap", 4), ("Copyright", 17), ("ML Problems", 24), ("Writing", 42)],
-        backup=None,
         readings=[
             R("Understanding and Mitigating Copying in Diffusion Models", "Gowthami Somepalli, Vasu Singla, Micah Goldblum, Jonas Geiping &amp; Tom Goldstein", "36 NeurIPS 47783 (2023)", "https://arxiv.org/abs/2305.20086"),
             R("The Files Are in the Computer: On Copyright, Memorization, and Generative AI", "A. Feder Cooper &amp; James Grimmelmann", "100 Chi.-Kent L. Rev. 141 (2025)", "https://scholarship.kentlaw.iit.edu/cklawreview/vol100/iss1/9/", p="156&ndash;99"),
@@ -168,7 +161,6 @@ CLASSES = [
         n=8, date="2026-10-13", part="CS on law", title="Security (a)", nick="", tech="encryption",
         desc="Encryption, in a notebook; the going-dark debate, from the 1990s crypto wars and the Clipper chip to <i>Apple v. FBI</i> and <i>Keys Under Doormats</i>; and compelled decryption under the Fifth Amendment. This class met online.",
         sections=[("Encryption", 6), ("Going Dark", 10), ("Fifth Amendment", 73)],
-        backup=None,
         readings=[
             R("Compelled Decryption and the Fifth Amendment: Exploring the Technical Boundaries", "Aloni Cohen &amp; Sunoo Park", "32 Harv. J.L. &amp; Tech. 169 (2018)", "https://jolt.law.harvard.edu/assets/articlePDFs/v32/32HarvJLTech169.pdf"),
             R("Keys Under Doormats: Mandating Insecurity by Requiring Government Access to All Data and Communications", "Harold Abelson et al.", "1 J. Cybersecurity 69 (2015)", "https://doi.org/10.1093/cybsec/tyv009"),
@@ -188,7 +180,6 @@ CLASSES = [
         n=9, date="2026-11-05", part="CS on law", title="Security (b)", nick="", tech="Hacking",
         desc="What counts as hacking: a dial-in to a simulated 1986 computer, hacker culture (Phrack, PoC||GTFO), a step-through of a stack-smashing attack, and a class poll. Then the CFAA: trespass to chattels, &ldquo;Reflections on Trusting Trust,&rdquo; the Morris worm, <i>Van Buren</i>, robots.txt, and federal computer-fraud prosecutions by year. (A make-up class, moved from October 20.)",
         sections=[("Hacking (?)", 3), ("Van Buren", 23), ("Where do we go from here", 60)],
-        backup=None,
         readings=[
             R("Smashing the Stack for Fun and Profit", "Aleph One", "Phrack, vol. 7, no. 49, file 14 (1996)", "https://phrack.org/issues/49/smashing-the-stack-for-fun-and-profit"),
             R("The Internet Worm Program: An Analysis", "Eugene H. Spafford", "19 ACM SIGCOMM Comput. Commc'n Rev. 17 (1989)", "https://dl.acm.org/doi/10.1145/66093.66095", p="17&ndash;24, 43&ndash;45"),

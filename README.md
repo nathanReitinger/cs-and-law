@@ -7,7 +7,7 @@ Created and designed, top to bottom, and taught by [Nathan Reitinger](https://ww
 
 The site holds the course materials so another instructor can teach the course:
 
-- **Lecture pages.** The slides from all nine lectures (683 slides), shown one at a time with the links that were on each slide. Each demo, notebook, and site is attached to the slide where it was used, with a note on why it is shown and a preview. Each lecture's slides are also available as a PDF.
+- **Lecture pages.** The slides from all nine lectures (665 slides; the backup slides at the end of lectures 1 and 6 are left out), shown one at a time with the links that were on each slide. Each demo, notebook, and site is attached to the slide where it was used, with a note on why it is shown and a preview. Each lecture's slides are also available as a PDF.
 - **Demos.** Eight demos run in the browser with nothing to install.
 - **Notebooks.** The four class notebooks, readable on the site one cell at a time or all at once, with a download button and links to the originals in Google Colab.
 - **Syllabus**, with the reading list for every class.

@@ -96,9 +96,6 @@
   function renderPanel(n) {
     var s = D.slides[n - 1];
     var out = ['<div class="pn-head"><span class="pn-n">Slide ' + n + " <small>of " + N + '</small></span><span class="pn-sec">' + esc(sectionAt(n)) + "</span></div>"];
-    if (D.backup && n >= D.backup) {
-      out.push('<p class="pn-note">' + (D.n === 1 ? "Backup slide. The deck marks these slides as not used in class." : "Backup slide, at the end of the deck.") + "</p>");
-    }
     panel.innerHTML = out.join("");
     var ids = D.items[String(n)] || [];
     ids.forEach(function (id) {

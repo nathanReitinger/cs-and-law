@@ -492,7 +492,7 @@ def build_lecture(c):
             per_slide.setdefault(s, []).append(it["id"])
     pops = {it["id"]: preview_cfg(it, r) for it in items if preview_cfg(it, r)}
     data = dict(
-        n=n, count=N, dir=f"{r}slides/{num(n)}/", sections=[[nm, s] for nm, s in c["sections"]], backup=c["backup"],
+        n=n, count=N, dir=f"{r}slides/{num(n)}/", sections=[[nm, s] for nm, s in c["sections"]],
         links=[dict(u=L["u"], label=L["label"], h=host(L["u"]), st=L["st"], item=L["item"], t=L.get("t")) for L in links],
         slides=slides, items={str(k): v for k, v in per_slide.items()}, pops=pops,
         at={it["id"]: it["at"] for it in on_slides}, titles={it["id"]: strip_tags(it["plain"]) for it in items},

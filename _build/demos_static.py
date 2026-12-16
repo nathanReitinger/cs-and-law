@@ -5,63 +5,26 @@ Imported by demos.py. Each page dict: path, title, desc, body, js.
 """
 import html
 import json
+import re
 from pathlib import Path
-import datetime as _dt
 
-
-def _nice_date(iso):
-    d = _dt.date.fromisoformat(iso)
-    return f"{d.strftime('%a')}, {d.strftime('%b')} {d.day}, {d.year}"
 
 ROOT = Path(__file__).resolve().parent.parent
-ARR, EXT = "&rarr;", "&nearr;"
+ARR = '<span class="arr" aria-hidden="true">&rarr;</span>'
+EXT = '<span class="ext" aria-hidden="true">&nearr;</span>'
 
 
 def shell(C, D, demo_id, stage, tries, how, built, scripts, acts="", source=""):
+    import shell as SH
     d = D[demo_id]
-    c = next(x for x in C.CLASSES if x["n"] == d["n"])
-    nb = ""
+    extra = ""
     if d.get("notebook"):
-        nb = (f'<li><span>Notebook</span><span><a href="../../notebooks/{d["notebook"]}.html">Read it here</a> &middot; '
-              f'<a href="https://colab.research.google.com/github/{C.COURSE["repo_slug"]}/blob/{C.COURSE["branch"]}/notebooks/{d["notebook"]}.ipynb" '
-              f'target="_blank" rel="noopener">Open in Colab {EXT}</a></span></li>')
-    body = f"""<div class="dbar"><div class="wrap">
-  <div>
-    <div class="dbar__k"><a href="../">Demo Lab</a> &middot; <a href="../../classes/{c['n']:02d}.html">&sect;{c['n']:02d} {c['short']}</a> &middot; Runs in your browser</div>
-    <h1 class="dbar__t">{d['plain']}</h1>
-  </div>
-  <div class="dbar__acts">
-    <span class="status is-boot" id="py-status"><i></i><span>Starting</span></span>
-    {acts}
-    <a class="btn btn--sm btn--ghost" href="#about">About this demo &darr;</a>
-  </div>
-</div></div>
-{stage}
-<section class="wrap dinfo" id="about">
-  <div class="dinfo__main">
-    <h2>{d['title']}</h2>
-    <div class="prose"><p>{d['what']}</p></div>
-    <h3>Try this</h3>
-    <ol class="agenda">{''.join(f'<li><div>{t}</div></li>' for t in tries)}</ol>
-    <h3>In class</h3>
-    <div class="prose"><p>{d['use']}</p></div>
-    <h3>How it runs on this page</h3>
-    <div class="prose"><p>{how}</p></div>
-  </div>
-  <div class="dinfo__side">
-    <ul class="kv">
-      <li><span>Class</span><span><a href="../../classes/{c['n']:02d}.html">&sect;{c['n']:02d} {c['title']}{(': ' + c['em']) if c['em'] else ''}</a></span></li>
-      <li><span>Date</span><span>{_nice_date(c['date'])}</span></li>
-      <li><span>Built with</span><span>{built}</span></li>
-      {nb}
-      {f'<li><span>Source</span><span>{source}</span></li>' if source else ''}
-      <li><span>Author</span><span>Nathan Reitinger</span></li>
-    </ul>
-    <p style="margin-top:22px"><a class="btn btn--hl" href="../../classes/{c['n']:02d}.html">Go to the class <span class="arr">{ARR}</span></a></p>
-  </div>
-</section>"""
+        extra = (f'<li><span>Notebook</span><span><a href="../../notebooks/{d["notebook"]}.html">Read it here</a> &middot; '
+                 f'<a href="https://colab.research.google.com/github/{C.COURSE["repo_slug"]}/blob/{C.COURSE["branch"]}/notebooks/{d["notebook"]}.ipynb" '
+                 f'target="_blank" rel="noopener">Open in Colab {EXT}</a></span></li>')
+    body = SH.bar(C, d, "py-status", acts) + "\n" + stage + "\n" + SH.about(C, d, tries, how, built, source=source, extra_kv=extra)
     js = "".join(f'<script src="../../assets/js/{s}" defer></script>\n' for s in scripts)
-    return dict(path=f"demos/{demo_id}/index.html", title=d["plain"], desc=d["short"], body=body, js=js)
+    return dict(path=f"demos/{demo_id}/index.html", title=re.sub(r"<[^>]+>", "", d["plain"]), desc=re.sub(r"<[^>]+>", "", d["what"]), body=body, js=js)
 
 
 # ---------------------------------------------------------------------------
@@ -89,7 +52,7 @@ def peek(C, D):
     <div class="pk-in__row">
       <span class="pk-in__p" aria-hidden="true">&gt;&gt;&gt;</span>
       <input id="pk-src" value='print("hi")' spellcheck="false" autocapitalize="off" aria-describedby="pk-ex">
-      <button class="btn btn--hl" type="submit" id="pk-go" disabled>Take it apart <span class="arr">{ARR}</span></button>
+      <button class="btn btn--hl" type="submit" id="pk-go" disabled>Take it apart {ARR}</button>
     </div>
     <div class="pk-ex" id="pk-ex"><span class="caps muted">Or try</span>{ex}</div>
   </form>
@@ -97,11 +60,11 @@ def peek(C, D):
   <p class="pk-foot muted">Hover over an instruction to see which bytes and bits it is made of. Bytecode differs a little between Python versions; this page runs Python <span data-pyver>3.12</span>.</p>
 </div>"""
     tries = [
-        'Start with <code>print("hi")</code>, the first line most programmers write. Find the word <code>print</code> in each layer. (Hint: by the bytecode it has become a number pointing into a list of names.)',
-        "Hover over <code>CALL</code> in the assembly. Those few bytes are what actually makes the computer print.",
-        "Try <code>x = 2 + 3</code>. Look for <code>5</code> in the constants: Python did the arithmetic before the program ever ran.",
-        "Try <code>print(0.1 + 0.2)</code>. The answer is not 0.3. Why might a lawyer care how a computer stores numbers?",
-        "Type something broken, like <code>print(\"hi\"</code>. The program never reaches the bytecode stage: the compiler refuses it.",
+        'Start with <code>print("hi")</code>, the line from the slides. Each layer shows the same line: source code, bytecode, bits, disassembly, and the result.',
+        "Hover over an instruction in the disassembly to highlight the bytes and bits it is made of.",
+        "Try <code>x = 2 + 3</code>. The constant <code>5</code> is already in the bytecode, because Python does the arithmetic when it compiles the line.",
+        "Try <code>print(0.1 + 0.2)</code>. The result is 0.30000000000000004, because computers store most decimal fractions approximately.",
+        'Type a line with an error, such as <code>print("hi"</code>. Python stops at the compile step and shows the error.',
     ]
     how = ('<a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a> (CPython compiled to WebAssembly) runs in a background thread of this page. '
            'Your line is compiled with Python\'s own <code>compile()</code>, taken apart with the standard <code>dis</code> module, and then run. '
@@ -126,7 +89,7 @@ def ball(C, D):
       </div>
       <textarea id="ball-src" class="ball-src" spellcheck="false" autocapitalize="off" aria-label="Python source, editable"></textarea>
       <div class="ball-acts">
-        <button class="btn btn--hl" type="button" id="ball-run" disabled>Run <span class="arr">&rarr;</span></button>
+        <button class="btn btn--hl" type="button" id="ball-run" disabled>Run <span class="arr" aria-hidden="true">&rarr;</span></button>
         <button class="btn btn--ghost" type="button" id="ball-again" hidden>Play another round</button>
         <button class="btn btn--ghost" type="button" id="ball-undo">Undo my edits</button>
         <a class="btn btn--ghost" id="ball-dl" href="../../code/week2/v.py" download>Download</a>
@@ -140,11 +103,10 @@ def ball(C, D):
   </div>
 </div>"""
     tries = [
-        "Run <b>v.py</b>. Compare the output with the output the comment at the top says it should produce. Does the program work?",
-        "Now look at when each pass happens. The ball goes around the whole circle in one run of the loop. Mallory and Jake hold it for no time at all.",
-        "Switch to <b>v_correct.py</b> and run it. Every check passes. Then press <b>Play another round</b> a few times, and watch who has the ball each time anyone checks.",
-        "The comment lists the verifications: the loop finishes, the state is valid, new players and odd names do not crash it. Did those checks guarantee fairness?",
-        "Edit the code: add a fifth player, or give someone a very long or numeric name, then run again. What breaks, and what only looks fine?",
+        "Run <b>v.py</b> and compare its output with the outputs on slide 14.",
+        "Switch to <b>v_correct.py</b> and run it. It plays the same game and checks it as it goes; the comment at the top lists the checks.",
+        "Press <b>Play another round</b> to run the program again.",
+        "Edit either program, for example to add a fifth player, and run it again. <b>Undo my edits</b> restores the file from class.",
     ]
     how = ('Both programs are the files from class, unchanged, and both run here in <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a>, '
            'real Python in a background thread of this page. The players above are drawn from the program\'s own printed output, so if you edit the roster, the picture follows. '
@@ -173,17 +135,17 @@ WHERE cookie_survey.zip_code = '30305';"""
 
 REID_STEPS = [
     dict(t="The anonymous survey", sql="SELECT * FROM cookie_survey;",
-         x="A company publishes the results of its survey. No names, no Social Security numbers: just each person's favorite cookie, plus a ZIP code, gender, and birth date, kept &ldquo;for demographics.&rdquo; <code>SELECT *</code> means every column. Run it. Is this data anonymous?"),
+         x="A company publishes the results of a survey. There are no names or Social Security numbers: each row has a favorite cookie, a ZIP code, a gender, and a birth date. <code>SELECT *</code> returns every column."),
     dict(t="Narrow it down", sql="SELECT *\nFROM cookie_survey\nWHERE zip_code = '30305';",
-         x="<code>WHERE</code> keeps only the rows that match. One ZIP code, and thirty people become three. (Note the single <code>=</code>, and the quotes: a ZIP code is text, not a number.)"),
+         x="<code>WHERE</code> keeps only the rows that match. Thirty rows become three. (The ZIP code is in quotes because it is stored as text.)"),
     dict(t="Narrower", sql="SELECT *\nFROM cookie_survey\nWHERE zip_code = '30305'\nAND gender = 'F';",
-         x="Add a second condition with <code>AND</code>. Each fact you add shrinks the crowd. How many facts would it take to point at exactly one person?"),
+         x="A second condition, added with <code>AND</code>, must also be true. All three people in this ZIP code are F, so three rows remain; in a larger dataset each added column cuts the list further."),
     dict(t="A second dataset", sql="SELECT *\nFROM identified_registry\nWHERE zip_code = '30305';",
-         x="Now a different table: a registry with names, like a voter roll or a motor-vehicle file. It holds the same three facts. In this mock data it also holds Social Security numbers, all fake: every one starts with 900&ndash;999, numbers that are never issued."),
+         x="A different table: a registry with names, like a voter roll or a motor-vehicle file. It has the same three columns. In this mock data it also has Social Security numbers; all are fake and start with 900&ndash;999, a range that is never issued."),
     dict(t="The join", sql=JOIN_30305,
-         x="<code>JOIN</code> lines up rows from both tables wherever ZIP code, gender, and birth date all match. Run it: the &ldquo;anonymous&rdquo; answers now have names, and Social Security numbers, attached. This is the attack Latanya Sweeney used in 1997 to find the governor of Massachusetts in &ldquo;anonymized&rdquo; hospital records."),
+         x="<code>JOIN</code> lines up rows from the two tables wherever ZIP code, gender, and birth date all match. The survey answers now have names and Social Security numbers attached. Latanya Sweeney (1997, a reading for this class) used this method to find the governor of Massachusetts in &ldquo;anonymized&rdquo; hospital records."),
     dict(t="Everyone, and why", sql="SELECT zip_code, gender, date_of_birth, COUNT(*) AS people\nFROM cookie_survey\nGROUP BY zip_code, gender, date_of_birth\nORDER BY people DESC;",
-         x="Delete the <code>WHERE</code> line from the join and all thirty people are unmasked. This query shows why: grouped by the three facts, every group has exactly one person in it. In the language of <i>k</i>-anonymity, <i>k</i> = 1. Sweeney estimated that ZIP code, gender, and birth date single out about 87% of Americans."),
+         x="Remove the <code>WHERE</code> line from the join and all thirty people are matched. This query groups the survey by the three columns: every group has exactly one person, so <i>k</i> = 1 in the terms of <i>k</i>-anonymity. Sweeney estimated that ZIP code, gender, and birth date single out about 87% of Americans."),
 ]
 
 
@@ -203,9 +165,9 @@ def reid(C, D):
       <div class="reid-ed">
         <textarea id="reid-sql" spellcheck="false" autocapitalize="off" aria-label="SQL query, editable"></textarea>
         <div class="reid-acts">
-          <button class="btn btn--hl" type="button" id="reid-run" disabled>Run query <span class="arr">{ARR}</span></button>
+          <button class="btn btn--hl" type="button" id="reid-run" disabled>Run query {ARR}</button>
           <button class="btn btn--ghost" type="button" id="reid-undo">Reset this step</button>
-          <button class="btn btn--ghost" type="button" id="reid-next">Next step <span class="arr">{ARR}</span></button>
+          <button class="btn btn--ghost" type="button" id="reid-next">Next step {ARR}</button>
           <span class="caps muted">Ctrl+Enter runs</span>
         </div>
       </div>
@@ -217,10 +179,10 @@ def reid(C, D):
 </div>
 <script type="application/json" id="reid-config">{json.dumps({"seed": "seed.sql", "steps": [dict(t=s["t"], x=s["x"], sql=s["sql"]) for s in REID_STEPS]})}</script>"""
     tries = [
-        "Go through the steps in order and run each query before reading ahead. Predict how many rows will come back.",
-        "At the join, find the person whose favorite cookie is Shortbread in ZIP 30305. What else do you now know about her?",
-        "In step 6, change the grouping to just <code>zip_code, gender</code>. How big are the groups now? Is the data anonymous with two facts instead of three?",
-        "Write your own query. Which single column would you remove from the survey to protect people, and is that enough?",
+        "Go through the six steps in order. Each has a query to run and a short explanation.",
+        "Step 5, the join, attaches names and Social Security numbers to the survey answers.",
+        "Step 6 groups the survey by ZIP code, gender, and birth date. Every group has one person in it.",
+        "Edit any query or write your own. <b>Rebuild the database</b> starts over.",
     ]
     how = ('The database is SQLite, the same engine the notebook uses, running in <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a> in a background thread of this page. '
            'The tables are built from the notebook\'s own setup script (<a href="seed.sql">seed.sql</a>). Every name is invented, and every Social Security number is in a range that is never issued. '
@@ -304,10 +266,10 @@ def packets(C, D):
     stage = f"""<div class="wrap pkt">
   <div class="pkt-ctl">
     <button class="btn btn--sm btn--ghost" type="button" id="pkt-prev" aria-label="Previous packet">&larr; Back</button>
-    <button class="btn btn--sm btn--hl" type="button" id="pkt-next">Next packet <span class="arr">{ARR}</span></button>
+    <button class="btn btn--sm btn--hl" type="button" id="pkt-next">Next packet {ARR}</button>
     <button class="btn btn--sm btn--ghost" type="button" id="pkt-play">Play all</button>
     <button class="btn btn--sm btn--ghost" type="button" id="pkt-all">Show all</button>
-    <span class="pkt-ctl__hint muted" id="pkt-hint">Before each click: what should the next packet say?</span>
+    <span class="pkt-ctl__hint muted" id="pkt-hint">The packets from the capture made in class, in order.</span>
   </div>
   <div class="pkt-grid">
     <div class="pkt-seq" id="pkt-seq">
@@ -322,11 +284,11 @@ def packets(C, D):
 </div>
 <script type="application/json" id="pkt-config">{json.dumps(cfg).replace("</", "<\\/")}</script>"""
     tries = [
-        "Step through one packet at a time, and say aloud what each side will send next before you click.",
-        "Find the three-way handshake (SYN, SYN-ACK, ACK). How many packets go by before anyone mentions a web page?",
-        "Open packet 59, the request. What does the browser tell the server about itself? What would a website learn from that?",
-        "Open packet 63. Compare the bytes with the rendered page next to them. They are the same thing.",
-        "Count the envelopes: of the 531 bytes in the request packet, how many are the message, and how many are wrapping?",
+        "Click <b>Next packet</b> to go through the capture one packet at a time, or <b>Play all</b>.",
+        "Packets 55&ndash;57 are the three-way handshake (SYN, SYN-ACK, ACK).",
+        "Packet 59 is the browser&rsquo;s HTTP request; packets 61 and 63 are the server&rsquo;s response, in two pieces.",
+        "Packet 63 carries the HTML file; the page it draws is shown next to the bytes.",
+        "<b>The capture as Wireshark listed it</b>, below the diagram, shows the same packets as a table.",
     ]
     how = ('This is a replay, not a live capture. The packet list, sizes, timings, and sequence numbers are copied from the Wireshark capture made in class. '
            'The response is shown byte for byte: the HTML file is the one served in class (285 bytes), and Python&rsquo;s standard headers come to exactly the 186 bytes the capture records. '

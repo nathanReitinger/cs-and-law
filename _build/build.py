@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Build the CS&Law site: python3 _build/build.py
 
-Reads content.py (course, classes, demos, readings) and writes static HTML.
-No dependencies beyond the standard library; notebook previews use
-`jupyter nbconvert` when it is installed (they are skipped otherwise).
+Reads content.py (course, lectures, demos, readings) and slides.json (the
+links and text of every slide) and writes static HTML. Notebook pages need
+mistune and Pygments (see nbrender.py).
 """
 import datetime as dt
 import html
+import hashlib
 import json
 import re
-import subprocess
 import sys
+import urllib.parse
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -18,20 +19,32 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import content as C  # noqa: E402
 
-D = {d["id"]: d for d in C.DEMOS}
-LAYER_NAME = dict(C.LAYERS)
-KIND = {
-    "here": ("Runs here", "badge--here", "chip--here"),
-    "live": ("Live site", "badge--live", "chip--live"),
-    "nb": ("Notebook", "badge--nb", "chip--nb"),
-    "room": ("In the room", "badge--room", "chip--room"),
+SLIDES = json.loads((HERE / "slides.json").read_text())
+ITEM = C.ITEM
+CLASS = {c["n"]: c for c in C.CLASSES}
+EXT = '<span class="ext" aria-hidden="true">&nearr;</span>'
+ARR = '<span class="arr" aria-hidden="true">&rarr;</span>'
+KIND_TAG = {
+    "demo": "Demo &middot; runs in your browser",
+    "notebook": "Notebook",
+    "site": "Live site",
+    "activity": "In-class activity",
+    "video": "Video",
 }
-ARR = "&rarr;"
-EXT = "&nearr;"
+NB_ITEM = {it["notebook"]: it for it in C.ITEMS if it.get("notebook")}
+NB_NOTE = {
+    "01-peek-inside": "Transcribed from slides 60&ndash;62 of lecture 1. In class, the code ran in a new Colab notebook; no link to that notebook was shared.",
+    "02-data-basics": "A copy of the notebook linked from the slides, saved with this site.",
+    "03-databases": "A copy of the notebook linked from the slides, saved with this site.",
+    "08-encryption": "A copy of the notebook linked from the slides, saved with this site. Its two photos were converted from HEIC to JPEG so that browsers can show them.",
+}
 
 
+# ---------------------------------------------------------------------------
+# small helpers
+# ---------------------------------------------------------------------------
 def esc(s):
-    return html.escape(s, quote=True)
+    return html.escape(str(s), quote=True)
 
 
 def strip_tags(s):
@@ -52,38 +65,101 @@ def short_date(iso):
     return f"{d.strftime('%b')} {d.day}"
 
 
-def cls_title(c, sep=": "):
-    return c["title"] + (f"{sep}<em>{c['em']}</em>" if c["em"] else "")
-
-
 def num(n):
     return f"{n:02d}"
 
 
-def shot(demo_id):
+def nslides(n):
+    return len(SLIDES[str(n)])
+
+
+def mmss(sec):
+    h, rem = divmod(int(sec), 3600)
+    m, s = divmod(rem, 60)
+    return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+
+
+def host(u):
+    return re.sub(r"^https?://(www\.)?", "", u).split("/")[0]
+
+
+def bare(u, n=58):
+    s = re.sub(r"^https?://(www\.)?", "", u).rstrip("/")
+    return s if len(s) <= n else s[: n - 1] + "&hellip;"
+
+
+def jdump(obj):
+    return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+
+def shot(item_id):
     for ext in ("jpg", "png", "webp"):
-        p = ROOT / "assets" / "img" / "shots" / f"{demo_id}.{ext}"
-        if p.exists():
-            return f"assets/img/shots/{demo_id}.{ext}"
+        if (ROOT / "assets" / "img" / "shots" / f"{item_id}.{ext}").exists():
+            return f"assets/img/shots/{item_id}.{ext}"
     return ""
 
 
-def demo_link(d, r):
-    """(href, attrs) for a demo's main link."""
-    if d.get("href"):
-        return r + d["href"], ""
-    return d["ext"], ' target="_blank" rel="noopener"'
+def slide_src(n, s, thumb=False):
+    return f"slides/{num(n)}/{'t/' if thumb else ''}{s:03d}.webp"
 
 
-def class_of(d):
-    return next(c for c in C.CLASSES if c["n"] == d["n"])
+def pdf_path(n):
+    return f"slides/pdf/cs-law-lecture-{num(n)}.pdf"
+
+
+def pdf_mb(n):
+    p = ROOT / pdf_path(n)
+    return f"{p.stat().st_size / 1e6:.1f}&nbsp;MB" if p.exists() else ""
+
+
+def ranges(nums):
+    nums = sorted(set(nums))
+    out, i = [], 0
+    while i < len(nums):
+        j = i
+        while j + 1 < len(nums) and nums[j + 1] == nums[j] + 1:
+            j += 1
+        out.append(str(nums[i]) if i == j else (f"{nums[i]} and {nums[j]}" if j == i + 1 else f"{nums[i]}&ndash;{nums[j]}"))
+        i = j + 1
+    if len(out) == 1:
+        return out[0]
+    return ", ".join(out[:-1]) + " and " + out[-1]
+
+
+def slides_label(slides):
+    if not slides:
+        return ""
+    many = len(slides) > 1
+    return ("slides " if many else "slide ") + ranges(slides)
+
+
+def section_of(c, s):
+    if s == 1:
+        return "Title slide"
+    name = "Opening slides"
+    for nm, first in c["sections"]:
+        if s >= first:
+            name = nm
+    return name
+
+
+def colab_repo(nb):
+    return f"https://colab.research.google.com/github/{C.COURSE['repo_slug']}/blob/{C.COURSE['branch']}/notebooks/{nb}.ipynb"
+
+
+def lecture_title(c):
+    return c["title"] + (f' <span class="nick">({c["nick"]})</span>' if c["nick"] else "")
 
 
 # ---------------------------------------------------------------------------
-# chrome
+# page chrome
 # ---------------------------------------------------------------------------
-THEME_JS = "(function(){try{var t=localStorage.getItem('cslaw-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();"
-MOON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 0 0 13V1.5Z" fill="currentColor"/><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>'
+HEAD_JS = ("(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('cslaw-theme');}catch(e){}"
+           "if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)d.setAttribute('data-theme',t);"
+           "if(/[?&]embed=1/.test(location.search))d.classList.add('is-embed');d.classList.remove('no-js');d.classList.add('js');})();")
+SUN = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1"/></g></svg>'
+NAV = [("lectures", "index.html#lectures", "Lectures"), ("demos", "demos/", "Demos"), ("notebooks", "notebooks/", "Notebooks"),
+       ("syllabus", "syllabus.html", "Syllabus"), ("teach", "teach.html", "Teaching")]
 
 
 def head(title, desc, r, extra=""):
@@ -101,68 +177,59 @@ def head(title, desc, r, extra=""):
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://nathanreitinger.github.io/cs-and-law/assets/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f3efe6">
+<meta name="theme-color" content="#fffaf2">
 <link rel="icon" href="{r}assets/img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="{r}assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{r}assets/fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{r}assets/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{r}assets/css/site.css">
-<script>{THEME_JS}</script>
+<script>{HEAD_JS}</script>
 {extra}</head>
 """
 
 
 def header(r, current=""):
-    def a(key, href, n, label):
+    links = []
+    for key, href, label in NAV:
         cur = ' aria-current="page"' if key == current else ""
-        return f'<a href="{href}"{cur}><span class="n">{n}</span>{label}</a>'
+        links.append(f'<a href="{r}{href}"{cur}>{label}</a>')
     return f"""<a class="skip" href="#main">Skip to content</a>
-<header class="site-head"><div class="wrap">
-  <a class="logo" href="{r or './'}" aria-label="CS&amp;Law home"><span class="logo__mark">CS<i>&amp;</i>Law</span><span class="logo__meta">{C.COURSE['code']} / {C.COURSE['term']}</span></a>
-  <nav class="nav" aria-label="Site">
-    {a('course', (r or './') + '#course', '01', 'Course')}
-    {a('lab', r + 'demos/', '02', 'Demo Lab')}
-    {a('syllabus', r + 'syllabus.html', '03', 'Syllabus')}
-    {a('teach', r + 'teach.html', '04', 'Teach it')}
-  </nav>
+<header class="site-head"><div class="wrap site-head__in">
+  <a class="logo" href="{r or './'}" aria-label="CS&amp;Law, home"><span class="logo__mark">CS&amp;Law</span></a>
+  <nav class="nav" id="site-nav" aria-label="Site">{''.join(links)}</nav>
   <div class="head-tools">
-    <span class="clock" data-clock title="Local time where the seminar meets">Chicago <b>--:--:--</b></span>
-    <button class="theme-toggle" type="button" aria-label="Switch between light and dark">{MOON}</button>
-    <button class="menu-btn" type="button" aria-expanded="false">Menu</button>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch between light and dark">{SUN}</button>
+    <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span></span><span></span></button>
   </div>
 </div></header>
 """
 
 
+REPOS = [("Pizza poll", "https://github.com/nathanReitinger/roommates.com-demo"),
+         ("Panopti", "https://github.com/nathanReitinger/privacyWaves"),
+         ("Group Python lab", "https://github.com/nathanReitinger/ML-basics-groupCoding"),
+         ("simsim", "https://github.com/nathanReitinger/simsim"),
+         ("Gandalf", "https://github.com/nathanReitinger/gandalf"),
+         ("Dial-In 1986", "https://github.com/nathanReitinger/dialin-1986"),
+         ("Stack Smash Stepper", "https://github.com/nathanReitinger/smash")]
+
+
 def footer(r, extra_js=""):
-    repos = [("Pizza poll", "https://github.com/nathanReitinger/roommates.com-demo"),
-             ("Panopti", "https://github.com/nathanReitinger/privacyWaves"),
-             ("Group Python lab", "https://github.com/nathanReitinger/ML-basics-groupCoding"),
-             ("simsim", "https://github.com/nathanReitinger/simsim"),
-             ("Gandalf", "https://github.com/nathanReitinger/gandalf"),
-             ("Dial-In 1986", "https://github.com/nathanReitinger/dialin-1986"),
-             ("Stack Smash Stepper", "https://github.com/nathanReitinger/smash")]
-    li = "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{t} {EXT}</a></li>' for t, u in repos)
+    lect = "".join(f'<li><a href="{r}classes/{num(c["n"])}.html"><span class="n">{num(c["n"])}</span>{c["title"]}</a></li>' for c in C.CLASSES)
+    repos = "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{t} {EXT}</a></li>' for t, u in REPOS)
     return f"""<footer class="site-foot"><div class="wrap">
   <div class="foot-grid">
-    <div class="col-a">
-      <p class="foot-credit">Computer Science and the Law was designed, top to bottom, and is taught by <a href="{C.COURSE['profile']}" target="_blank" rel="noopener">Nathan Reitinger</a>.</p>
-      <p class="caps muted">{C.COURSE['school']} &middot; {C.COURSE['code']} &middot; first taught {C.COURSE['term']}</p>
+    <div class="foot-about">
+      <a class="logo" href="{r or './'}"><span class="logo__mark">CS&amp;Law</span></a>
+      <p><b>{C.COURSE['title']}</b> ({C.COURSE['code']}), {C.COURSE['school']}, {C.COURSE['term']}.</p>
+      <p>Course created, designed, and taught by <a href="{C.COURSE['profile']}" target="_blank" rel="noopener">Nathan Reitinger</a>.</p>
     </div>
-    <div class="col-b"><h4>This site</h4><ul>
-      <li><a href="{r or './'}#course">Course outline</a></li>
-      <li><a href="{r}demos/">The Demo Lab</a></li>
-      <li><a href="{r}syllabus.html">Syllabus</a></li>
-      <li><a href="{r}teach.html">Teach it</a></li>
-      <li><a href="{C.COURSE['repo']}" target="_blank" rel="noopener">Source on GitHub {EXT}</a></li>
-    </ul></div>
-    <div class="col-c"><h4>Demo repositories</h4><ul>{li}</ul></div>
+    <div><p class="label">Lectures</p><ul class="foot-list">{lect}</ul></div>
+    <div><p class="label">This site</p><ul class="foot-list">
+      <li><a href="{r}demos/">Demos</a></li><li><a href="{r}notebooks/">Notebooks</a></li>
+      <li><a href="{r}syllabus.html">Syllabus</a></li><li><a href="{r}teach.html">Teaching with these materials</a></li>
+      <li><a href="{C.COURSE['repo']}" target="_blank" rel="noopener">Source on GitHub {EXT}</a></li></ul>
+      <p class="label" style="margin-top:22px">Demo source code</p><ul class="foot-list">{repos}</ul></div>
   </div>
-  <div class="foot-mark" aria-hidden="true">CS<i>&amp;</i>Law</div>
-  <div class="foot-base">
-    <span>&copy; 2026 Nathan Reitinger</span>
-    <span>No cookies &middot; no trackers &middot; no analytics</span>
-    <span>Set in Instrument Serif, Newsreader &amp; JetBrains Mono</span>
-  </div>
+  <div class="foot-base"><span>&copy; 2026 Nathan Reitinger</span><span>No analytics or trackers</span><span>Set in JetBrains Mono</span></div>
 </div></footer>
 <script src="{r}assets/js/site.js" defer></script>
 {extra_js}</body>
@@ -170,514 +237,605 @@ def footer(r, extra_js=""):
 """
 
 
-def write(path, title, desc, body, current="", extra_head="", extra_js="", bare=False):
-    depth = path.count("/")
-    r = "../" * depth
-    out = head(title, desc, r, extra_head) + "<body>\n" + header(r, current) + f'<main id="main">\n{body}\n</main>\n'
-    out += footer(r, extra_js)
+def write(path, title, desc, body, current="", extra_head="", extra_js=""):
+    r = "../" * path.count("/")
+    out = head(title, desc, r, extra_head) + "<body>\n" + header(r, current) + f'<main id="main">\n{body}\n</main>\n' + footer(r, extra_js)
     p = ROOT / path
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(out)
+    p.write_text(versioned(out, p))
     return p
 
 
+_VER = {}
+
+
+def versioned(html_text, page):
+    """Add ?v=<content hash> to local .css/.js links so browsers fetch new versions after a change."""
+    def sub(m):
+        url = m.group(2)
+        f = (page.parent / url).resolve()
+        if not f.is_file():
+            return m.group(0)
+        if f not in _VER:
+            _VER[f] = hashlib.sha1(f.read_bytes()).hexdigest()[:8]
+        return f'{m.group(1)}="{url}?v={_VER[f]}"'
+    return re.sub(r'\b(href|src)="((?!https?:|//)[^"?#]+\.(?:css|js))"', sub, html_text)
+
+
 # ---------------------------------------------------------------------------
-# shared fragments
+# links on the slides
 # ---------------------------------------------------------------------------
-def chip(d, r):
-    label, _, cc = KIND[d["kind"]]
-    href, attrs = demo_link(d, r)
-    return f'<a class="chip {cc}" href="{href}"{attrs}><span class="k">{label}</span>{d["title"]}</a>'
+def resolve(u):
+    """Look up a URL from a slide. Returns None for text that only looks like a link."""
+    info = C.LINKS.get(u) or C.LINKS.get(u.rstrip("/"))
+    if info is not None:
+        if info.get("skip"):
+            return None
+        return dict(o=u, u=info.get("href", u), label=info.get("label"), item=info.get("item"), st=info.get("status", ""), fam="")
+    if u.startswith("https://www.law.cornell.edu/definitions/uscode.php"):
+        return dict(o=u, u=u, label=None, item=None, st="", fam="lii")
+    if u.startswith("https://youtu.be/XA2fRRO4qug"):
+        t = urllib.parse.parse_qs(urllib.parse.urlparse(u).query).get("t", ["0"])[0]
+        return dict(o=u, u=u, label=None, item="whittaker", st="", fam="yt", t=int(re.sub(r"\D", "", t) or 0))
+    return dict(o=u, u=u, label=None, item=None, st="", fam="")
 
 
-def badge(kind):
-    label, bc, _ = KIND[kind]
-    return f'<span class="badge {bc}">{label}</span>'
+def deck_links(n):
+    """Unique links in a deck (in order of first appearance) and per-slide hotspots."""
+    links, index, slides = [], {}, []
+    for s, sl in enumerate(SLIDES[str(n)], 1):
+        hs = []
+        for l in sl["l"]:
+            u0, x, y, w, h, lab = l[:6]
+            info = resolve(u0)
+            if info is None:
+                continue
+            key = info["u"]
+            if key not in index:
+                index[key] = len(links)
+                links.append(dict(info, slides=[], rects=[]))
+            li = index[key]
+            L = links[li]
+            if s not in L["slides"]:
+                L["slides"].append(s)
+            if s == L["slides"][0]:
+                L["rects"].append((y, x, lab.strip().strip(";,.").strip()))
+            hs.append([x, y, w, h, li])
+        slides.append({"h": hs, "a": sl["t"]})
+    for L in links:
+        words = []
+        for _, _, w in sorted(L["rects"]):
+            if w and not re.fullmatch(r"\d", w) and w not in words and not w.startswith("http"):
+                words.append(w)
+        text = esc(" ".join(words))
+        if L["fam"] == "lii":
+            L["label"] = f"Definition of &ldquo;{text}&rdquo; (Title 17, Cornell LII)" if text else "Definition (Title 17, Cornell LII)"
+        elif L["fam"] == "yt":
+            L["label"] = f"{text or 'Whittaker keynote'}"
+        elif not L["label"]:
+            L["label"] = text or esc(host(L["u"]))
+        del L["rects"]
+    return links, slides
 
 
-def glyph(layer):
-    keys = [k for k, _ in C.LAYERS]
-    return '<span class="glyph" aria-hidden="true">' + "".join(
-        f'<i class="{"on" if k == layer else ""}"></i>' for k in keys) + "</span>"
+def dead_note(L):
+    if L["st"] == "class":
+        return "worked only during class"
+    if L["st"] == "down":
+        return "now returns an error"
+    return ""
 
 
-def demo_card(d, r, heading="h3"):
-    href, attrs = demo_link(d, r)
-    s = shot(d["id"])
-    c = class_of(d)
+# ---------------------------------------------------------------------------
+# items (demos, notebooks, sites, activities, video)
+# ---------------------------------------------------------------------------
+def preview_cfg(it, r):
+    k = it["kind"]
+    if k == "demo":
+        return dict(t=strip_tags(it["plain"]), k="Demo", src=f"{r}{it['href']}?embed=1", open=f"{r}{it['href']}")
+    if k == "notebook":
+        nb = it["notebook"]
+        return dict(t=strip_tags(it["plain"]), k="Notebook", src=f"{r}notebooks/{nb}.html?embed=1", open=f"{r}notebooks/{nb}.html")
+    if k == "site":
+        return dict(t=strip_tags(it["plain"]), k="Live site", src=it["frame"], open=it["ext"])
+    if k == "video":
+        return dict(t=strip_tags(it["plain"]), k="Video", src=f"https://www.youtube-nocookie.com/embed/{it['yt']}?rel=0", open=f"https://www.youtube.com/watch?v={it['yt']}", video=it["yt"])
+    return None
+
+
+def item_urls(it):
+    """The raw links for this item that appear on the slides."""
+    seen, out = set(), []
+    for u, info in C.LINKS.items():
+        if info.get("item") != it["id"] or info.get("skip"):
+            continue
+        key = u.rstrip("/")
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append((info.get("href", u), info.get("status", "")))
+    return out
+
+
+def item_card(it, r, h="h3", on_page=False):
+    n = it["lecture"]
+    k = it["kind"]
     acts = []
-    main_label = {"here": "Launch the demo", "live": "Open the live site", "nb": "Read the notebook", "room": "How to run it"}[d["kind"]]
-    acts.append(f'<a class="btn btn--hl" href="{href}"{attrs}>{main_label} <span class="arr">{ARR}</span></a>')
-    if d.get("notebook"):
-        acts.append(f'<a class="btn" href="{colab_url(d["notebook"])}" target="_blank" rel="noopener">Open in Colab {EXT}</a>')
-        if d["kind"] == "here":
-            acts.append(f'<a class="btn btn--ghost" href="{r}notebooks/{d["notebook"]}.html">Notebook version</a>')
-    if d.get("repo"):
-        acts.append(f'<a class="btn btn--ghost" href="{d["repo"]}" target="_blank" rel="noopener">Source {EXT}</a>')
-    if s:
-        pic = f'<a class="dcard__shot" href="{href}"{attrs} style="background-image:url(\'{r}{s}\')" aria-label="Open {esc(strip_tags(d["title"]))}"></a>'
+    pv = preview_cfg(it, r)
+    if pv:
+        acts.append(f'<button class="btn btn--accent" type="button" data-pop="{esc(jdump(pv))}">Preview</button>')
+    if k == "demo":
+        acts.append(f'<a class="btn" href="{r}{it["href"]}">Open the demo {ARR}</a>')
+    if it.get("notebook"):
+        nb = it["notebook"]
+        acts.append(f'<a class="btn" href="{r}notebooks/{nb}.html">{"Read it here" if k == "notebook" else "Notebook version"} {ARR}</a>')
+        if it.get("colab"):
+            acts.append(f'<a class="btn" href="{esc(it["colab"])}" target="_blank" rel="noopener">Original in Colab {EXT}</a>')
+        else:
+            acts.append(f'<a class="btn" href="{colab_repo(nb)}" target="_blank" rel="noopener">Open in Colab {EXT}</a>')
+        acts.append(f'<a class="btn btn--ghost" href="{r}notebooks/{nb}.ipynb" download>Download .ipynb</a>')
+    if k == "site":
+        acts.append(f'<a class="btn" href="{esc(it["ext"])}" target="_blank" rel="noopener">Open the site {EXT}</a>')
+    if k == "video":
+        acts.append(f'<a class="btn" href="https://www.youtube.com/watch?v={it["yt"]}" target="_blank" rel="noopener">YouTube {EXT}</a>')
+    if it.get("repo"):
+        acts.append(f'<a class="btn btn--ghost" href="{it["repo"]}" target="_blank" rel="noopener">Source code {EXT}</a>')
+    if it["slides"]:
+        target = f"#s{it['at']}" if on_page else f"{r}classes/{num(n)}.html#s{it['at']}"
+        where = f'<a class="item__where" href="{target}" data-go="{it["at"]}">Lecture {n}, {slides_label(it["slides"])}</a>'
     else:
-        pic = f'<a class="dcard__shot dcard__shot--blank" href="{href}"{attrs}><span>{KIND[d["kind"]][0]}</span></a>'
-    return f"""<article class="dcard reveal" id="demo-{d['id']}">
-  <div>
-    <div class="dcard__top">{badge(d['kind'])}<span class="badge badge--class">&sect;{num(c['n'])} &middot; {c['short']}</span></div>
-    <{heading}>{d['title']}</{heading}>
-    <p>{d['what']}</p>
-    <p class="why"><b>In class.</b> {d['use']}</p>
-    {f'<p class="micro faint">{d["note"]}</p>' if d.get('note') else ''}
-    <div class="dcard__acts">{''.join(acts)}</div>
-  </div>
-  {pic}
+        where = f'<span class="item__where">Lecture {n} &middot; {it.get("folder", "course")} folder</span>'
+    urls = item_urls(it)
+    url_html = ""
+    if urls:
+        lis = []
+        for u, st in urls:
+            if st:
+                note = "worked only during class" if st == "class" else "now returns an error"
+                lis.append(f'<li><span class="dead">{bare(u)}</span> <span class="dead-note">{note}</span></li>')
+            else:
+                lis.append(f'<li><a href="{esc(u)}" target="_blank" rel="noopener">{bare(u)}</a></li>')
+        url_html = f'<div class="item__urls"><span class="k">On the slide</span><ul>{"".join(lis)}</ul></div>'
+    if k == "video":
+        url_html = f'<div class="item__urls"><span class="k">On the slides</span><ul><li>The timeline on slides 20&ndash;64 links to points in the talk.</li></ul></div>'
+    extra = ""
+    if it.get("origin"):
+        extra += f'<p class="item__note">{it["origin"]}</p>'
+    if it.get("how"):
+        extra += f'<p class="item__note"><span class="k">To run it</span>{it["how"]}</p>'
+    img = ""
+    return f"""<article class="item item--{k}" id="item-{it['id']}">
+  <div class="item__top"><span class="tag tag--{k}">{KIND_TAG[k]}</span>{where}</div>
+  <{h} class="item__t">{it['title']}</{h}>
+  <p class="item__what">{it['what']}</p>
+  <p class="item__why"><span class="k">Why it is shown</span>{it['why']}</p>
+  {extra}{url_html}
+  {f'<div class="item__acts">{"".join(acts)}</div>' if acts else ''}{img}
 </article>"""
 
 
-def colab_url(nb):
-    return f"https://colab.research.google.com/github/{C.COURSE['repo_slug']}/blob/{C.COURSE['branch']}/notebooks/{nb}.ipynb"
+def item_tile(it, r):
+    """Compact card with a picture, for the home page."""
+    n = it["lecture"]
+    s = shot(it["id"])
+    pic = f"{r}{s}" if s else (f"{r}{slide_src(n, it['at'], thumb=True)}" if it["slides"] else "")
+    if it["kind"] == "demo":
+        href, attrs = f"{r}{it['href']}", ""
+    elif it.get("notebook"):
+        href, attrs = f"{r}notebooks/{it['notebook']}.html", ""
+    elif it["kind"] == "site":
+        href, attrs = it["ext"], ' target="_blank" rel="noopener"'
+    else:
+        href, attrs = f"{r}classes/{num(n)}.html#s{it['at']}", ""
+    where = f"Lecture {n}, {slides_label(it['slides'])}" if it["slides"] else f"Lecture {n}, {it.get('folder', '')} folder"
+    pv = preview_cfg(it, r)
+    pbtn = f'<button class="tile__pv" type="button" data-pop="{esc(jdump(pv))}" aria-label="Preview {esc(strip_tags(it["plain"]))}">Preview</button>' if pv else ""
+    sents, first = re.split(r"(?<=\.)\s+(?=[A-Z<(])", strip_tags(it["what"])), ""
+    for sent in sents:
+        first = (first + " " + sent).strip()
+        if len(first) >= 90:
+            break
+    pic_html = (f'<img src="{pic}" alt="" loading="lazy">' if pic else f'<span class="tile__ph">{it["title"]}</span>')
+    return f"""<article class="tile tile--{it['kind']}">
+  <a class="tile__pic" href="{href}"{attrs} tabindex="-1" aria-hidden="true">{pic_html}</a>
+  <div class="tile__body">
+    <div class="item__top"><span class="tag tag--{it['kind']}">{KIND_TAG[it['kind']].split(' &middot;')[0]}</span>{pbtn}</div>
+    <h3 class="tile__t"><a href="{href}"{attrs}>{it['title']}</a></h3>
+    <p class="tile__d">{esc(first)}</p>
+    <a class="tile__where" href="{r}classes/{num(n)}.html{'#s' + str(it['at']) if it['slides'] else '#also'}">{where}</a>
+  </div>
+</article>"""
 
 
+# ---------------------------------------------------------------------------
+# readings
+# ---------------------------------------------------------------------------
 def reading(rd):
-    title = f'<i>{rd["t"]}</i>'
-    bits = []
-    if rd["a"]:
-        bits.append(rd["a"])
-    bits.append(rd["s"])
+    bits = [x for x in (rd["a"], rd["s"]) if x]
     meta = []
     if rd["p"]:
-        meta.append(f'<span class="pages">Read: {rd["p"]}</span>')
+        meta.append(f'<span class="pages">Pages {rd["p"]}</span>')
     if rd["u"]:
-        host = re.sub(r"^https?://(www\.)?", "", rd["u"]).split("/")[0]
-        meta.append(f'<a href="{esc(html.unescape(rd["u"]))}" target="_blank" rel="noopener">{host} {EXT}</a>')
+        meta.append(f'<a href="{esc(html.unescape(rd["u"]))}" target="_blank" rel="noopener">{host(html.unescape(rd["u"]))} {EXT}</a>')
     if rd.get("note"):
         meta.append(f'<span>{rd["note"]}</span>')
-    return f"""<li class="reading"><span class="cite">{title}<br><span class="muted">{' &middot; '.join(bits)}</span></span>{'<span class="meta">' + ''.join(meta) + '</span>' if meta else ''}</li>"""
+    meta_html = f'<span class="meta">{"".join(meta)}</span>' if meta else ""
+    by = " &middot; ".join(bits)
+    return f'<li class="reading"><span class="cite"><i>{rd["t"]}</i><span class="by">{by}</span></span>{meta_html}</li>'
 
 
-def rgroup(label, items, count=True):
+def rgroup(label, items):
     if not items:
         return ""
-    n = f"<span>{len(items)}</span>" if count else ""
-    return f'<div class="rgroup"><div class="rgroup__t"><span>{label}</span>{n}</div><ul class="readings">{"".join(reading(x) for x in items)}</ul></div>'
+    return f'<div class="rgroup"><p class="label">{label} <span class="count">{len(items)}</span></p><ul class="readings">{"".join(reading(x) for x in items)}</ul></div>'
+
+
+def readings_html(c):
+    return (rgroup("Assigned readings", c["readings"]) + rgroup("Material", c["material"]) + rgroup("Media", c["media"])
+            + rgroup("Optional", c["optional"]) + rgroup("Also discussed in class", c["discussed"]))
+
+
+# ---------------------------------------------------------------------------
+# lecture pages: the slides, slide by slide
+# ---------------------------------------------------------------------------
+def build_lecture(c):
+    n = c["n"]
+    r = "../"
+    N = nslides(n)
+    links, slides = deck_links(n)
+    items = [it for it in C.ITEMS if it["lecture"] == n]
+    on_slides = [it for it in items if it["slides"]]
+    also = [it for it in items if not it["slides"]]
+    per_slide = {}
+    for it in on_slides:
+        for s in it["slides"]:
+            per_slide.setdefault(s, []).append(it["id"])
+    pops = {it["id"]: preview_cfg(it, r) for it in items if preview_cfg(it, r)}
+    data = dict(
+        n=n, count=N, dir=f"{r}slides/{num(n)}/", sections=[[nm, s] for nm, s in c["sections"]], backup=c["backup"],
+        links=[dict(u=L["u"], label=L["label"], h=host(L["u"]), st=L["st"], item=L["item"], t=L.get("t")) for L in links],
+        slides=slides, items={str(k): v for k, v in per_slide.items()}, pops=pops,
+        at={it["id"]: it["at"] for it in on_slides}, titles={it["id"]: strip_tags(it["plain"]) for it in items},
+    )
+
+    # thumbnails, with section labels
+    firsts = {s: nm for nm, s in c["sections"]}
+    strip = []
+    for s in range(1, N + 1):
+        if s in firsts:
+            strip.append(f'<li class="vw-strip__sec" aria-hidden="true">{firsts[s]}</li>')
+        marks = ""
+        if s in per_slide:
+            marks += '<i class="mk mk--item"></i>'
+        if slides[s - 1]["h"]:
+            marks += '<i class="mk mk--link"></i>'
+        what = " (demo)" if s in per_slide else (" (links)" if slides[s - 1]["h"] else "")
+        strip.append(f'<li><a class="th" href="{r}{slide_src(n, s)}" data-n="{s}" aria-label="Slide {s}{what}">'
+                     f'<img src="{r}{slide_src(n, s, True)}" alt="" loading="lazy" width="384" height="216"><span class="th__n">{s}</span>'
+                     + (f'<span class="th__mk">{marks}</span>' if marks else "") + '</a></li>')
+    chips = "".join(f'<button type="button" class="chip" data-go="{s}"><span>{s}</span>{nm}</button>' for nm, s in c["sections"])
+
+    # every link on the slides, once
+    rows = []
+    for L in sorted(links, key=lambda L: (L["slides"][0], L.get("t") or 0)):
+        sl = slides_label(L["slides"]).capitalize()
+        go = f'<a class="lk__s" href="#s{L["slides"][0]}" data-go="{L["slides"][0]}">{sl}</a>'
+        when = f'<span class="lk__t">{mmss(L["t"])}</span> ' if L.get("t") is not None and L["fam"] == "yt" else ""
+        if L["st"]:
+            item = ITEM.get(L["item"]) if L["item"] else None
+            repl = f' <a class="lk__repl" href="#item-{item["id"]}">Use the copy on this site {ARR}</a>' if item else ""
+            rows.append(f'<li class="lk lk--dead">{go}<span class="lk__l">{L["label"]}<span class="lk__u">{bare(L["o"], 70)} &middot; {dead_note(L)}</span></span>{repl}</li>')
+        else:
+            rows.append(f'<li class="lk">{go}<span class="lk__l">{when}<a href="{esc(L["u"])}" target="_blank" rel="noopener">{L["label"]} {EXT}</a><span class="lk__u">{bare(L["u"], 70)}</span></span></li>')
+    links_html = f"""<section class="sec" id="links"><div class="wrap">
+  <div class="sec__head"><p class="label">On the slides</p><h2>Links</h2><p class="sec__lede">Every link on the slides of lecture {n}, in slide order. Links that worked only during class point to the copy on this site.</p></div>
+  <ul class="lks">{''.join(rows)}</ul>
+</div></section>""" if rows else ""
+
+    cards = "".join(item_card(it, r, on_page=True) for it in on_slides)
+    items_html = f"""<section class="sec sec--items" id="demos"><div class="wrap">
+  <div class="sec__head"><p class="label">Used in this lecture</p><h2>Demos, notebooks, and sites</h2></div>
+  <div class="items">{cards}</div>
+</div></section>""" if on_slides else ""
+    also_html = ""
+    if also:
+        also_html = f"""<section class="sec" id="also"><div class="wrap">
+  <div class="sec__head"><p class="label">Also used in this class</p><h2>From the course folder</h2><p class="sec__lede">Not linked from the slides. These are in the course's {also[0].get('folder', '')} folder.</p></div>
+  <div class="items">{''.join(item_card(it, r) for it in also)}</div>
+</div></section>"""
+    templates = "".join(f'<template id="tpl-{it["id"]}">{item_card(it, r, h="h4", on_page=True)}</template>' for it in on_slides)
+
+    prev_c, next_c = CLASS.get(n - 1), CLASS.get(n + 1)
+    pn = []
+    pn.append(f'<a class="pn pn--prev" href="{num(n - 1)}.html"><span class="label">&larr; Lecture {n - 1}</span><b>{prev_c["title"]}</b></a>' if prev_c else '<span></span>')
+    pn.append(f'<a class="pn pn--next" href="{num(n + 1)}.html"><span class="label">Lecture {n + 1} &rarr;</span><b>{next_c["title"]}</b></a>' if next_c else
+              f'<a class="pn pn--next" href="../syllabus.html#schedule"><span class="label">Next &rarr;</span><b>Student presentations</b></a>')
+    first = slides[0]["a"] or f"Title slide of lecture {n}"
+    body = f"""<section class="lec-head"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html#lectures">Lectures</a><span>/</span><span>Lecture {n}</span></nav>
+  <p class="label">Lecture {num(n)} &middot; {long_date(c['date'])} &middot; {c['part']}</p>
+  <h1>{c['title']}</h1>
+  {f'<p class="lec-nick">{c["nick"]}</p>' if c['nick'] else ''}
+  <p class="lec-tech"><span>Tech</span>{c['tech']}</p>
+  <p class="lede">{c['desc']}</p>
+  <div class="acts">
+    <a class="btn btn--accent" href="#viewer">Slides ({N}) {ARR}</a>
+    <a class="btn" href="{r}{pdf_path(n)}" download>Download the slides (PDF, {pdf_mb(n)})</a>
+    {'<a class="btn btn--ghost" href="#demos">Demos and notebooks</a>' if on_slides else ''}
+    <a class="btn btn--ghost" href="#readings">Readings</a>
+  </div>
+</div></section>
+<section class="viewer" id="viewer" aria-label="Slides of lecture {n}"><div class="wrap">
+  <div class="vw">
+    <div class="vw-top"><div class="vw-chips" role="group" aria-label="Sections">{chips}</div></div>
+    <div class="vw-body">
+      <div class="vw-side vw-side--strip"><ol class="vw-strip" id="vw-strip">{''.join(strip)}</ol></div>
+      <div class="vw-main">
+        <div class="vw-stage" id="vw-stage">
+          <figure class="vw-slide"><img id="vw-img" src="{r}{slide_src(n, 1)}" alt="{esc(first)}" width="1920" height="1080"><div class="vw-hot" id="vw-hot"></div></figure>
+          <button class="vw-nav vw-nav--prev" type="button" data-step="-1" aria-label="Previous slide">&lsaquo;</button>
+          <button class="vw-nav vw-nav--next" type="button" data-step="1" aria-label="Next slide">&rsaquo;</button>
+        </div>
+        <div class="vw-ctrl">
+          <button class="btn btn--sm" type="button" data-step="-1">&larr; Prev</button>
+          <label class="vw-count">Slide <input id="vw-n" type="number" min="1" max="{N}" value="1" inputmode="numeric" aria-label="Slide number"> of {N}</label>
+          <button class="btn btn--sm btn--accent" type="button" data-step="1">Next &rarr;</button>
+          <span class="vw-sec" id="vw-sec"></span>
+          <span class="vw-keys">&larr; &rarr; keys</span>
+          <button class="btn btn--sm btn--ghost" type="button" id="vw-full">Full screen</button>
+        </div>
+      </div>
+      <aside class="vw-side vw-side--panel" aria-label="About this slide"><div class="vw-panel" id="vw-panel" aria-live="polite"><noscript><p class="pn-empty">Turn on JavaScript to step through the slides here. Each thumbnail opens the full slide, and every link from the slides is listed below.</p></noscript></div></aside>
+    </div>
+  </div>
+</div></section>
+{items_html}
+{also_html}
+{links_html}
+<section class="sec" id="readings"><div class="wrap">
+  <div class="sec__head"><p class="label">From the syllabus</p><h2>Readings</h2></div>
+  {readings_html(c) or '<p class="muted">No readings were assigned for this class.</p>'}
+</div></section>
+<nav class="wrap lec-pn" aria-label="Lectures">{''.join(pn)}</nav>
+{templates}
+<script type="application/json" id="lecture-data">{jdump(data)}</script>"""
+    write(f"classes/{num(n)}.html", f"Lecture {n}: {strip_tags(c['title'])}",
+          f"Slides, links, demos, and readings for lecture {n} of Computer Science and the Law: {strip_tags(c['title'])}. {strip_tags(c['desc'])}",
+          body, current="lectures", extra_js=f'<script src="{r}assets/js/lecture.js" defer></script>\n')
 
 
 # ---------------------------------------------------------------------------
 # home
 # ---------------------------------------------------------------------------
-def hero_html():
-    word = "CS&Law"
-    codes = [ord(ch) for ch in word]
-    bytes_html = "".join(
-        f'<div class="byte{" amp" if ch == "&" else ""}"><span class="ch">{esc(ch)}</span><span class="hx">{b:02X}</span></div>'
-        for ch, b in zip(word, codes))
-    bits = [f"{b:08b}" for b in codes]
-    def bitrow(seg, offset):
-        return '<div class="row">' + "".join(
-            f'<span class="{"amp" if offset + i == 2 else ""}">{x}</span>' for i, x in enumerate(seg)) + "</div>"
-    bits_html = bitrow(bits[:3], 0) + bitrow(bits[3:], 3)
-    sw = []
-    for bi, b in enumerate(bits):
-        for x in b:
-            sw.append(f'<span data-bit="{x}" class="{"amp" if bi == 2 else ""}"></span>')
-    caps = {
-        5: "What a person sees: six characters on a screen. Every class in this course starts here, with what you see, and then goes down a layer.",
-        4: "What the browser reads: markup. Even here the ampersand needs special handling, written as <code>&amp;amp;</code>. The law's favorite symbol is a special character in code.",
-        3: "How it is stored: one number per character (UTF-8, in hexadecimal). The ampersand is byte <code>0x26</code>, which is 38.",
-        2: "What the machine sees: each byte is eight bits, so six characters take forty-eight of them.",
-        1: "What is physically there: forty-eight tiny switches, each on or off. Privacy, speech, copyright, and crime all run on this.",
-    }
-    rail = [(5, "People", "what you see"), (4, "Code", "what the browser reads"), (3, "Bytes", "how it is stored"),
-            (2, "Bits", "what the machine sees"), (1, "Switches", "what is physically there")]
-    rail_html = "".join(
-        f'<div class="rail__item{" is-on" if lv == 5 else ""}" data-layer="{lv}"><span class="n">0{lv}</span><span class="t">{t}</span><span class="d">{d}</span></div>'
-        for lv, t, d in rail)
-    return f"""<section class="hero">
-  <div class="wrap">
-    <div class="hero__top"><span>{C.COURSE['school']}</span><span>{C.COURSE['code']} &middot; {C.COURSE['term']}</span><span class="hide-sm">Designed &amp; taught by {C.COURSE['instructor']}</span></div>
-    <div class="hero__stage" data-morph>
-      <div class="hero__left">
-        <div class="morph">
-          <div class="morph__layer is-on" data-layer="5" data-caption="{esc(caps[5])}">
-            <h1 class="wordmark"><span class="sr-only">CS&amp;Law: Computer Science and the Law</span><span class="wordmark-wrap" aria-hidden="true">CS<i>&amp;</i>Law</span></h1>
-          </div>
-          <div class="morph__layer" data-layer="4" data-caption="{esc(caps[4])}" aria-hidden="true">
-            <div class="code-layer"><span class="tag">&lt;h1&gt;</span>CS<span class="ent">&amp;amp;</span>Law<span class="tag">&lt;/h1&gt;</span></div>
-          </div>
-          <div class="morph__layer" data-layer="3" data-caption="{esc(caps[3])}" aria-hidden="true"><div class="bytes-layer">{bytes_html}</div></div>
-          <div class="morph__layer" data-layer="2" data-caption="{esc(caps[2])}" aria-hidden="true"><div class="bits-layer">{bits_html}</div></div>
-          <div class="morph__layer" data-layer="1" data-caption="{esc(caps[1])}" aria-hidden="true"><div class="switch-layer">{''.join(sw)}</div></div>
-        </div>
-        <p class="morph__caption" aria-live="polite">{caps[5]}</p>
-      </div>
-      <aside class="rail" aria-label="Pop the hood">
-        <div class="rail__hint"><i class="blink"></i>Pop the hood &middot; drag, click, or use &uarr; &darr;</div>
-        <div class="rail__track" role="slider" tabindex="0" aria-label="Layer of the computing stack" aria-orientation="vertical" aria-valuemin="1" aria-valuemax="5" aria-valuenow="5" aria-valuetext="People">
-          <span class="rail__knob" aria-hidden="true"></span>
-          {rail_html}
-        </div>
-      </aside>
-    </div>
-    <div class="hero__below">
-      <div class="hero__lede">
-        <p class="big">A law-school seminar that pops the hood on the technologies the law keeps colliding with.</p>
-        <p>Thirteen sessions. Nine of them take one technology apart (data, databases, the internet, online tracking, machine learning, encryption, hacking) and pair it with the legal questions it raises. Every one of those classes is built around a demo that students run themselves. All of the demos are here, and all of them work, most of them right in your browser.</p>
-        <div class="hero__ctas">
-          <a class="btn btn--hl" href="demos/">Enter the Demo Lab <span class="arr">{ARR}</span></a>
-          <a class="btn" href="#course">Read the outline <span class="arr">&darr;</span></a>
-          <a class="btn btn--ghost" href="teach.html">Teach it yourself</a>
-        </div>
-      </div>
-      <div class="byline">
-        <span class="caps muted">Course designed &amp; taught by</span>
-        <div class="who">{C.COURSE['instructor']}</div>
-        <p>{C.COURSE['school']}. {C.COURSE['code']}, first taught in {C.COURSE['term']}. No computer science background expected.</p>
-        <a class="arrow-link" href="{C.COURSE['profile']}" target="_blank" rel="noopener">Faculty profile <span class="arr">{EXT}</span></a>
-      </div>
-    </div>
+def lecture_row(c, r=""):
+    n = c["n"]
+    items = [it for it in C.ITEMS if it["lecture"] == n]
+    chips = "".join(
+        f'<a class="ichip ichip--{it["kind"]}" href="{r}classes/{num(n)}.html{"#s" + str(it["at"]) if it["slides"] else "#also"}">{it["plain"]}</a>'
+        for it in items)
+    return f"""<li class="lrow">
+  <a class="lrow__thumb" href="{r}classes/{num(n)}.html" tabindex="-1" aria-hidden="true"><img src="{r}{slide_src(n, 1, True)}" alt="" loading="lazy" width="384" height="216"></a>
+  <div class="lrow__body">
+    <p class="lrow__meta"><span class="lrow__n">{num(n)}</span><span>{short_date(c['date'])}</span><span>{c['part']}</span><span>{nslides(n)} slides</span></p>
+    <h3 class="lrow__t"><a href="{r}classes/{num(n)}.html">{lecture_title(c)}</a></h3>
+    <p class="lrow__tech"><span>Tech</span>{c['tech']}</p>
+    <p class="lrow__d">{c['desc']}</p>
+    {f'<p class="lrow__items">{chips}</p>' if chips else ''}
   </div>
-</section>"""
-
-
-def stats_html():
-    n_here = sum(1 for d in C.DEMOS if d["kind"] == "here")
-    nbs = len(list((ROOT / "notebooks").glob("*.ipynb")))
-    items = [("13", "sessions"), ("9", "technical classes"), (str(len(C.DEMOS)), "demos"), (str(n_here), "run in your browser"), (str(nbs), "notebooks")]
-    return '<div class="wrap"><div class="stats">' + "".join(
-        f'<div class="stat reveal"><b>{a}</b><span>{b}</span></div>' for a, b in items) + "</div></div>"
-
-
-def ticker_html():
-    words = ["Bits", "Decision trees", "COMPAS", "SQL", "Joins", "Re-identification", "Differential privacy", "TCP",
-             "HTTP", "Wireshark", "&sect;&thinsp;230", "Cookies", "Fingerprinting", "GDPR", "Neural networks",
-             "Memorization", "Diffusion", "SSCD", "Prompt injection", "AES", "RSA", "Diffie&ndash;Hellman",
-             "Fifth Amendment", "Buffer overflows", "The CFAA", "<i>Van Buren</i>"]
-    seq = "".join(f"<span>{w}</span><span><b>&amp;</b></span>" for w in words)
-    return f'<div class="ticker" aria-hidden="true"><div class="ticker__inner">{seq}{seq}</div></div>'
-
-
-def outline_html(r=""):
-    layer_classes = {k: [] for k, _ in C.LAYERS}
-    for c in C.CLASSES:
-        layer_classes[c["layer"]].append(f"&sect;{num(c['n'])}")
-    layer_classes["people"].append("&sect;10&ndash;13")
-    li = "".join(
-        f'<li data-key="{k}"><span class="lname">{name}</span><span class="lclasses">{" ".join(layer_classes[k])}</span></li>'
-        for k, name in C.LAYERS)
-    rows = []
-    for c in C.CLASSES:
-        chips = "".join(chip(D[i], r) for i in c["demos"])
-        rows.append(f"""<article class="crow reveal" data-key="{c['layer']}" data-num="&sect;{num(c['n'])}" data-layername="{esc(strip_tags(LAYER_NAME[c['layer']]))}" data-short="{esc(strip_tags(c['short']))}" data-tech="{esc(strip_tags(c['tech']))}">
-  <div class="crow__num">{num(c['n'])}<small>{short_date(c['date'])}</small></div>
-  <div>
-    <a class="crow__title" href="{r}classes/{num(c['n'])}.html">{cls_title(c)}</a>
-    <p class="crow__tech">{c['tech']}</p>
-    <p class="crow__desc">{c['desc']}</p>
-    <div class="crow__demos">{chips}</div>
-  </div>
-  <div class="crow__side">{glyph(c['layer'])}<a class="crow__open" href="{r}classes/{num(c['n'])}.html">Open class {ARR}</a></div>
-</article>""")
-    p = C.PRESENTATIONS
-    dates = ", ".join(short_date(x) for x in p["dates"])
-    rows.append(f"""<article class="crow crow--quiet reveal" data-key="people" data-num="&sect;10&ndash;13" data-layername="People &amp; institutions" data-short="Research presentations" data-tech="Fifteen minutes each, then questions">
-  <div class="crow__num">10<small>&ndash;13</small></div>
-  <div>
-    <a class="crow__title" href="{r}syllabus.html#paper">{p['title']}</a>
-    <p class="crow__tech">{dates}</p>
-    <p class="crow__desc">{p['desc']}</p>
-  </div>
-  <div class="crow__side">{glyph('people')}<a class="crow__open" href="{r}syllabus.html#paper">The paper {ARR}</a></div>
-</article>""")
-    return f"""<section class="sec" id="course">
-  <div class="wrap">
-    <div class="sec__label"><span class="idx">01</span><span class="grow">The course</span><span>Thirteen sessions &middot; Aug&ndash;Nov 2026</span></div>
-    <div class="split" style="margin-bottom:clamp(40px,5vw,80px)">
-      <h2 class="sec__title reveal" style="grid-column:1/span 7">Thirteen Tuesdays, <em>one stack.</em></h2>
-      <p class="sec__intro reveal" style="grid-column:8/span 5;align-self:end">The semester walks down the computing stack, from the data people produce to the memory a program runs in, and stops at each layer where the law has trouble keeping up.</p>
-    </div>
-    <div class="outline">
-      <aside class="stackmap" aria-label="Where each class sits in the stack">
-        <div class="stackmap__title"><span>The stack</span><span>top &darr; bottom</span></div>
-        <ol>{li}</ol>
-        <div class="stackmap__now"><div class="k">&sect;01 &middot; People &amp; institutions</div><div class="v">Law on law</div><div class="tech">The computing stack &middot; algorithms</div></div>
-      </aside>
-      <div class="rows">{''.join(rows)}</div>
-    </div>
-  </div>
-</section>"""
-
-
-def lab_index_html(r=""):
-    counts = {k: sum(1 for d in C.DEMOS if d["kind"] == k) for k in KIND}
-    btns = [f'<button type="button" data-filter="all" aria-pressed="true">All<span class="count">{len(C.DEMOS)}</span></button>']
-    btns += [f'<button type="button" data-filter="{k}" aria-pressed="false">{KIND[k][0]}<span class="count">{counts[k]}</span></button>' for k in KIND]
-    rows = []
-    for i, d in enumerate(C.DEMOS, 1):
-        href, attrs = demo_link(d, r)
-        c = class_of(d)
-        s = shot(d["id"])
-        ds = f' data-shot="{r}{s}"' if s else ""
-        rows.append(f"""<a class="lrow" href="{href}"{attrs} data-kind="{d['kind']}"{ds}>
-  <span class="lrow__n">{num(i)}</span>
-  <span class="lrow__t">{d['title']}</span>
-  <span class="lrow__d">{d['short']}</span>
-  <span class="lrow__c">&sect;{num(c['n'])} &middot; {c['short']}</span>
-  <span class="lrow__go">{badge(d['kind'])}<span aria-hidden="true">{EXT if attrs else ARR}</span></span>
-</a>""")
-    return f"""<div class="lab-filters" role="group" aria-label="Filter demos">{''.join(btns)}</div>
-<div class="lab">{''.join(rows)}</div>
-<div class="peek" aria-hidden="true"></div>"""
-
-
-def weeks_html():
-    start = dt.date(2026, 8, 25)
-    marks = {
-        "2026-08-25": ("d", "01"), "2026-09-01": ("d", "02"), "2026-09-08": ("d", "03"), "2026-09-15": ("d", "04"),
-        "2026-09-22": ("d", "05"), "2026-09-29": ("d", "06"), "2026-10-06": ("d", "07"), "2026-10-13": ("d", "08"),
-        "2026-10-20": ("x", "&rarr;"), "2026-10-27": ("p", "10"), "2026-11-03": ("d", "09"), "2026-11-10": ("p", "11"),
-        "2026-11-17": ("p", "12"), "2026-11-24": ("p", "13"), "2026-12-01": ("", ""), "2026-12-08": ("", ""),
-    }
-    cells = []
-    for i in range(16):
-        day = start + dt.timedelta(weeks=i)
-        k, label = marks.get(day.isoformat(), ("", ""))
-        title = f"{day.strftime('%b')} {day.day}"
-        cells.append(f'<span class="{k}" title="{title}">{label}</span>')
-    return '<div class="weeks">' + "".join(cells) + "</div>"
-
-
-def timeline_html():
-    start, end = dt.date(2026, 8, 20), dt.date(2026, 12, 10)
-    span = (end - start).days
-    evs = []
-    for i, (iso, label, sub) in enumerate(C.DEADLINES):
-        x = (d8(iso) - start).days / span * 100
-        cls = "hlv" if "due" in label.lower() or "approved" in label.lower() else ""
-        low = " low" if i % 2 else ""
-        pos = f"right:{100 - x:.2f}%" if x > 80 else f"left:{x:.2f}%"   # late labels hang left of their tick
-        endc = " end" if x > 80 else ""
-        evs.append(f'<div class="timeline__tick" style="left:{x:.2f}%"></div><div class="timeline__ev {cls}{low}{endc}" style="{pos}"><b>{label}</b>{short_date(iso)}{" &middot; " + sub if sub else ""}</div>')
-    months = "".join(  # each month label sits at the first of its month (August at the left edge)
-        f'<span style="left:{(max(start, dt.date(2026, m, 1)) - start).days / span * 100:.2f}%">{name}</span>'
-        for m, name in [(8, "Aug"), (9, "Sep"), (10, "Oct"), (11, "Nov"), (12, "Dec")])
-    return f'<div class="timeline"><div class="timeline__bar">{"".join(evs)}</div><div class="timeline__months">{months}</div></div>'
-
-
-def grading_html():
-    rows = "".join(
-        f'<div class="grade__row"><span class="lab">{n}</span><span class="grade__bar{" paper" if n == "Paper" else ""}"><i style="--w:{v}%"></i></span><span class="pct">{v}%</span></div>'
-        for n, v in C.GRADING)
-    return f'<div class="grade">{rows}</div>'
+</li>"""
 
 
 def build_home():
-    body = hero_html() + stats_html() + '<div style="height:clamp(40px,5vw,70px)"></div>' + ticker_html() + outline_html()
-    body += f"""<section class="sec" id="lab" style="padding-top:0">
-  <div class="wrap">
-    <div class="sec__label"><span class="idx">02</span><span class="grow">The Demo Lab</span><span>{len(C.DEMOS)} demos</span></div>
-    <div class="split" style="margin-bottom:clamp(30px,4vw,60px)">
-      <h2 class="sec__title reveal" style="grid-column:1/span 7">Every demo <em>works.</em> Click one.</h2>
-      <p class="sec__intro reveal" style="grid-column:8/span 5;align-self:end">The four classroom apps (a poll, a store, a coding lab, and a hacking survey) are already running. Click one and the real Python app starts inside your browser: no server, nothing to install.</p>
-    </div>
-    {lab_index_html()}
-    <p style="margin-top:28px"><a class="arrow-link" href="demos/">Open the full Demo Lab, with screenshots and instructions <span class="arr">{ARR}</span></a></p>
+    r = ""
+    total = sum(nslides(c["n"]) for c in C.CLASSES)
+    kinds = {k: sum(1 for it in C.ITEMS if it["kind"] == k) for k in KIND_TAG}
+    tiles = "".join(f'<a class="hero-slide" href="classes/{num(c["n"])}.html" style="--i:{i}"><img src="{slide_src(c["n"], 1, True)}" alt="Lecture {c["n"]}: {esc(strip_tags(c["title"]))}" width="384" height="216"><span>{num(c["n"])}</span></a>'
+                    for i, c in enumerate(C.CLASSES))
+    rows = "".join(lecture_row(c, r) for c in C.CLASSES)
+    pres = C.PRESENTATIONS
+    pres_dates = ", ".join(short_date(d) for d in pres["dates"])
+    order = sorted(C.ITEMS, key=lambda it: (it["lecture"], it["at"] or 999))
+    tiles_items = "".join(item_tile(it, r) for it in order if it["kind"] != "activity")
+    objectives = "".join(f"<li><b>{t}</b><span>{d}</span></li>" for t, d in C.OBJECTIVES)
+    body = f"""<section class="hero"><div class="wrap hero__in">
+  <div class="hero__text">
+    <p class="pill-label">{C.COURSE['code']} &middot; {C.COURSE['school']} &middot; {C.COURSE['term']}</p>
+    <h1>Computer Science <span class="accent">and the Law</span></h1>
+    <p class="hero__p">A seminar for law students. From the course description: it &ldquo;introduces foundational concepts underlying modern computing systems and pairs them with the legal questions they raise.&rdquo;</p>
+    <p class="hero__p">This site has the slides from the nine lectures, with every link that was on them, and working copies of the demos and notebooks used in class. The demos run in your browser, so there is nothing to install.</p>
+    <p class="hero__by">Created, designed, and taught by <a href="{C.COURSE['profile']}" target="_blank" rel="noopener">Nathan Reitinger</a>.</p>
+    <div class="acts"><a class="btn btn--accent btn--lg" href="classes/01.html">Lecture 1 {ARR}</a><a class="btn btn--lg" href="demos/">Demos and notebooks</a><a class="btn btn--lg btn--ghost" href="syllabus.html">Syllabus</a></div>
   </div>
-</section>
-<section class="sec sec--ink" id="teach">
-  <div class="wrap">
-    <div class="sec__label"><span class="idx">03</span><span class="grow">Teach it</span><span>Fork it, adapt it, run it</span></div>
-    <div class="split" style="margin-bottom:clamp(30px,4vw,60px)">
-      <h2 class="sec__title reveal" style="grid-column:1/span 8">Make it <em>yours.</em></h2>
-      <p class="sec__intro reveal" style="grid-column:9/span 4;align-self:end">Everything a new instructor needs is public: the outline, the readings, and the code for every demo.</p>
-    </div>
-    <div class="modes">
-      <div class="mode reveal"><span class="n">01 &middot; In the browser</span><h3>Open a tab.</h3><p>Every demo marked <span class="badge badge--here">Runs here</span> works on this site, on any laptop, with nothing to install. Use them to prepare, or put them on the projector.</p></div>
-      <div class="mode reveal"><span class="n">02 &middot; With the room</span><h3>Project it.</h3><p>Each classroom app opens with several students side by side, so the room watches a vote land, a tracker learn, or a roster fill in, from both ends at once. Students can open the same link on their own laptops and phones; each gets a private copy to explore.</p></div>
-      <div class="mode reveal"><span class="n">03 &middot; In a notebook</span><h3>Code without installing.</h3><p>The notebooks open in Google Colab with one click, so students run real Python from the first week. They can also be read right here.</p></div>
-    </div>
-    <p style="margin-top:34px"><a class="btn btn--hl" href="teach.html">The instructor's guide <span class="arr">{ARR}</span></a></p>
-  </div>
-</section>
-<section class="sec" id="structure">
-  <div class="wrap">
-    <div class="sec__label"><span class="idx">04</span><span class="grow">How the course works</span><span>Discussion, then research</span></div>
-    <div class="split" style="margin-bottom:clamp(30px,4vw,56px)">
-      <h2 class="sec__title reveal" style="grid-column:1/span 7">Nine layers, <em>one paper.</em></h2>
-      <p class="sec__intro reveal" style="grid-column:8/span 5;align-self:end">Discussion classes first, each built on readings and a demo. Then the students take over with research of their own.</p>
-    </div>
-    <div class="split">
-      <div style="grid-column:1/span 7">
-        <p class="caps muted" style="margin-bottom:6px">The semester, week by week</p>
-        {weeks_html()}
-        <p class="micro faint" style="margin-top:10px">Black: discussion classes. Yellow: presentations. Class 9 met as a make-up session on Thursday, Nov 5; there was no class on Nov 3 (day of civic service).</p>
-        {timeline_html()}
-      </div>
-      <div style="grid-column:9/span 4">
-        <p class="caps muted" style="margin-bottom:14px">Grading</p>
-        {grading_html()}
-        <p style="margin-top:22px;font-size:var(--fs-small)" class="muted">A research paper of at least 7,000 words, written in stages: a topic proposal, a full draft with detailed feedback, and a final paper.</p>
-        <a class="arrow-link" href="syllabus.html">The full syllabus <span class="arr">{ARR}</span></a>
-      </div>
-    </div>
-  </div>
-</section>"""
-    write("index.html", "CS&amp;Law: Computer Science and the Law", "A law-school seminar that pops the hood on the technologies the law keeps colliding with, designed and taught by Nathan Reitinger. Outline, readings, and every demo, working.", body, current="")
-
-
-# ---------------------------------------------------------------------------
-# class pages
-# ---------------------------------------------------------------------------
-SPOONS = """<section id="spoons">
-  <div class="h-label"><span class="idx">&rarr;</span>Activity: Spoons, as an algorithm</div>
-  <div class="prose"><p>Deal four cards to each player and put one spoon fewer than the number of players in the middle of the table. Play a few fast rounds. Then ask the room to write the rules down precisely enough that a computer could follow them. Something like:</p></div>
-<pre class="code"><span class="c"># n players, n - 1 spoons in the middle</span>
-SPOONS(players):
-    deal 4 cards to every player
-    while more than one player remains:
-        PLAY-ROUND(players)
-        the player left without a spoon is out
-
-PLAY-ROUND(players):
-    repeat until every spoon is taken:
-        the dealer draws a card, keeps one, passes one left
-        every other player takes the card passed to them, keeps one, passes one left
-        if your hand is four of a kind: take a spoon
-        if you see anyone take a spoon: take one too, fast</pre>
-  <div class="prose"><p>The last line is where it gets interesting. Everyone is acting at once, the spoons are a shared resource, and two hands can reach for the last spoon at the same moment. That is a <b>race condition</b>, the same class of bug behind double-spent bank balances and oversold concert tickets. The rules of a children's game turn out to need the same care as a database.</p></div>
-</section>"""
-
-INSPECT = """<section id="inspect">
-  <div class="h-label"><span class="idx">&rarr;</span>Activity: edit the page you are reading</div>
-  <div class="prose"><ol>
-    <li>Open any news site in Chrome, Firefox, Safari, or Edge.</li>
-    <li>Right-click a headline and choose <b>Inspect</b> (in Safari, first enable the Develop menu in Settings &rarr; Advanced).</li>
-    <li>In the panel that opens, double-click the headline's text and type something new. Press Enter.</li>
-    <li>The front page now says what you wrote, on your screen. Reload, and it is gone.</li>
-  </ol>
-  <p>The lesson: a web page is a document your computer received and is rendering for you. You can change your copy; you cannot change theirs. Ask what that means for screenshots offered as evidence, for &ldquo;what the website said,&rdquo; and for paywalls that are only a layer drawn on top of the article.</p></div>
-</section>"""
-
-
-def build_classes():
-    for i, c in enumerate(C.CLASSES):
-        r = "../"
-        demos = "".join(demo_card(D[x], r) for x in c["demos"])
-        agenda = "".join(f"<li><div>{a}</div></li>" for a in c["agenda"])
-        prompts = "".join(f"<li>{q}</li>" for q in c["prompts"])
-        extra = (SPOONS + INSPECT) if c["n"] == 1 else ""
-        aside = (rgroup("Assigned reading", c["readings"]) + rgroup("Material", c["material"]) +
-                 rgroup("Media (optional)", c["media"]) + rgroup("Optional", c["optional"]) +
-                 rgroup("Discussed in class", c.get("discussed", [])))
-        if not c["readings"]:
-            aside = '<p class="note" style="margin-bottom:22px"><span class="k">No reading assigned</span>The first class has no assigned reading. The material below frames the discussion.</p>' + aside
-        prev_c = C.CLASSES[i - 1] if i > 0 else None
-        next_c = C.CLASSES[i + 1] if i + 1 < len(C.CLASSES) else None
-        pager = '<nav class="pager wrap" aria-label="Classes">'
-        pager += (f'<a href="{num(prev_c["n"])}.html"><span class="k">&larr; &sect;{num(prev_c["n"])}</span><br><span class="t">{prev_c["short"]}</span></a>' if prev_c
-                  else f'<a href="../#course"><span class="k">&larr; Overview</span><br><span class="t">All classes</span></a>')
-        pager += (f'<a href="{num(next_c["n"])}.html"><span class="k">&sect;{num(next_c["n"])} &rarr;</span><br><span class="t">{next_c["short"]}</span></a>' if next_c
-                  else '<a href="../syllabus.html#paper"><span class="k">&sect;10&ndash;13 &rarr;</span><br><span class="t">Research presentations</span></a>')
-        pager += "</nav>"
-        body = f"""<header class="phead phead--class"><div class="wrap" style="position:relative">
-  <span class="bignum" aria-hidden="true">{num(c['n'])}</span>
-  <div class="phead__kicker"><a href="../#course">&larr; All classes</a><span>&sect;{num(c['n'])}</span><span>{long_date(c['date'])}</span></div>
-  <h1>{cls_title(c, ':<br>')}</h1>
-  <p class="phead__lede">{c['desc']}</p>
-  <div class="tech-line"><span class="badge badge--class">{LAYER_NAME[c['layer']]}</span><span>{c['tech']}</span></div>
-</div></header>
-<div class="wrap cbody">
-  <div class="cbody__main">
-    <section><div class="h-label"><span class="idx">01</span>The demo{'s' if len(c['demos']) > 1 else ''}</div>{demos}</section>
-    <section><div class="h-label"><span class="idx">02</span>In the room</div><ol class="agenda">{agenda}</ol></section>
-    <section><div class="h-label"><span class="idx">03</span>For discussion</div><ol class="prompts">{prompts}</ol></section>
-    {extra}
-  </div>
-  <aside class="aside" aria-label="Readings">{aside}</aside>
+  <div class="hero__slides" aria-label="The nine lectures">{tiles}</div>
 </div>
-{pager}"""
-        title = f"&sect;{num(c['n'])} {strip_tags(c['title'])}" + (f": {strip_tags(c['em'])}" if c["em"] else "")
-        write(f"classes/{num(c['n'])}.html", esc(title).replace("&amp;sect;", "&sect;"), c["desc"], body, current="course")
+<div class="wrap"><ul class="stats">
+  <li><b>9</b><span>lectures</span></li><li><b>{total}</b><span>slides</span></li><li><b>{kinds['demo']}</b><span>demos that run in your browser</span></li>
+  <li><b>{len(NB_ITEM)}</b><span>notebooks</span></li><li><b>{kinds['site']}</b><span>live sites</span></li></ul></div>
+</section>
+<section class="sec" id="lectures"><div class="wrap">
+  <div class="sec__head"><p class="label">Lectures</p><h2>Slides, links, and demos for each class</h2><p class="sec__lede">Each lecture page steps through the slides one at a time. The demos, notebooks, and links appear next to the slide where they were used.</p></div>
+  <ol class="lrows">{rows}
+    <li class="lrow lrow--pres"><div class="lrow__thumb lrow__thumb--blank" aria-hidden="true"><span>10&ndash;13</span></div><div class="lrow__body">
+      <p class="lrow__meta"><span class="lrow__n">10&ndash;13</span><span>{pres_dates}</span><span>Paper &amp; presentation</span></p>
+      <h3 class="lrow__t">{pres['title']}</h3><p class="lrow__d">{pres['desc']}</p></div></li>
+  </ol>
+</div></section>
+<section class="sec sec--tint" id="demos"><div class="wrap">
+  <div class="sec__head"><p class="label">Demos, notebooks, and sites</p><h2>Everything used in class</h2><p class="sec__lede">Open any of them directly, or preview it here. Each one links to the slide where it was used.</p></div>
+  <div class="tiles">{tiles_items}</div>
+  <p class="more"><a class="btn" href="demos/">All demos, with why each is shown {ARR}</a></p>
+</div></section>
+<section class="sec" id="about"><div class="wrap about">
+  <div class="sec__head"><p class="label">About the course</p><h2>Course description</h2></div>
+  <div class="about__grid">
+    <div class="prose"><p>{C.ABSTRACT}</p><p>{C.ABSTRACT_2}</p></div>
+    <div class="card about__card">
+      <p class="label">Learning objectives</p>
+      <p class="muted small">By the end of the seminar, students should be able to:</p>
+      <ol class="objs">{objectives}</ol>
+    </div>
+  </div>
+  <ul class="facts">
+    <li><span>Course</span>{C.COURSE['title']} ({C.COURSE['code']})</li>
+    <li><span>School</span>{C.COURSE['school']}</li>
+    <li><span>Term</span>{C.COURSE['term']}, {C.COURSE['meets']}</li>
+    <li><span>Format</span>Seminar: nine lectures, then four sessions of student presentations</li>
+    <li><span>Grading</span>{' &middot; '.join(f'{k} {v}%' for k, v in C.GRADING)}</li>
+    <li><span>Instructor</span><a href="{C.COURSE['profile']}" target="_blank" rel="noopener">Nathan Reitinger {EXT}</a></li>
+  </ul>
+</div></section>"""
+    write("index.html", "CS&amp;Law: Computer Science and the Law",
+          "Slides, demos, notebooks, and readings from Computer Science and the Law, a seminar at Northwestern Pritzker School of Law created and taught by Nathan Reitinger.",
+          body, current="lectures")
 
 
 # ---------------------------------------------------------------------------
-# demo lab
+# demos index
 # ---------------------------------------------------------------------------
-def build_lab():
+def build_demos_index():
     r = "../"
-    counts = {k: sum(1 for d in C.DEMOS if d["kind"] == k) for k in KIND}
     groups = []
     for c in C.CLASSES:
-        cards = "".join(demo_card(D[x], r, heading="h3") for x in c["demos"])
-        groups.append(f"""<section class="sec sec--tight" id="c{num(c['n'])}" style="padding-bottom:0">
-  <div class="sec__label"><span class="idx">&sect;{num(c['n'])}</span><span class="grow"><a href="../classes/{num(c['n'])}.html" style="text-decoration:none">{cls_title(c)}</a></span><span>{short_date(c['date'])}</span></div>
-  {cards}
+        its = [it for it in C.ITEMS if it["lecture"] == c["n"]]
+        if not its:
+            continue
+        its.sort(key=lambda it: it["at"] or 999)
+        groups.append(f"""<section class="dgroup" id="lecture-{c['n']}">
+  <div class="dgroup__head"><p class="label">Lecture {num(c['n'])} &middot; {short_date(c['date'])}</p><h2><a href="../classes/{num(c['n'])}.html">{c['title']}</a></h2></div>
+  <div class="items">{''.join(item_card(it, r) for it in its)}</div>
 </section>""")
-    body = f"""<header class="phead"><div class="wrap">
-  <div class="phead__kicker"><span>02</span><span>The Demo Lab</span><span>{len(C.DEMOS)} demos from nine classes</span></div>
-  <h1>The Demo <em>Lab.</em></h1>
-  <p class="phead__lede">{counts['here']} run right here in your browser, {counts['live']} are live sites, {counts['nb']} are notebooks you can open in Colab, and {counts['room']} need nothing but a room.</p>
-</div></header>
-<div class="wrap">
-  <section class="sec sec--tight" style="padding-bottom:10px">
-    {lab_index_html(r)}
-  </section>
-  <section class="sec sec--tight" style="padding-bottom:0">
-    <div class="note note--hl"><span class="k">How the classroom apps run here</span>The pizza poll, Panopti, the group lab, and the hacking poll are the same Flask apps used in class. On this site they run inside your browser: <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a> provides Python, and a small service worker hands each page request to the app instead of to a server. There is nothing to install or start. Each visitor gets a private copy that resets on reload, and nothing you type leaves your computer. For ideas on using each one with a room, see <a href="../teach.html#apps">Teach it</a>.</div>
-  </section>
-  {''.join(groups)}
-  <div style="height:clamp(60px,8vw,120px)"></div>
-</div>"""
-    write("demos/index.html", "The Demo Lab", "Every demo from CS&amp;Law, working: in-browser versions of the classroom apps, live sites, notebooks, and unplugged activities.", body, current="lab")
+    kinds = {k: sum(1 for it in C.ITEMS if it["kind"] == k) for k in KIND_TAG}
+    body = f"""<section class="phead"><div class="wrap">
+  <p class="label">Demos, notebooks, and sites</p>
+  <h1>Everything used in class</h1>
+  <p class="lede">Listed by lecture, each with the slide where it was used and why it is shown there. {kinds['demo']} demos run in your browser, {len(NB_ITEM)} notebooks can be read here or opened in Google Colab, and {kinds['site']} live sites open directly.</p>
+  <div class="note"><span class="k">About the in-browser demos</span>The pizza poll, Panopti, the group Python lab, and the class poll are the Flask apps used in class. Here they run inside your browser: <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a> provides Python, and a service worker passes each page request to the app. There is nothing to install or start. Each visitor gets a separate copy that resets on reload, and nothing typed into it leaves the browser.</div>
+</div></section>
+<div class="wrap dgroups">{''.join(groups)}</div>"""
+    write("demos/index.html", "Demos, notebooks, and sites",
+          "Every demo, notebook, and site used in Computer Science and the Law, with the slide where each was used and why.", body, current="demos")
+
+
+# ---------------------------------------------------------------------------
+# notebooks
+# ---------------------------------------------------------------------------
+def build_notebooks():
+    import nbrender
+    r = "../"
+    cards = []
+    for nb, it in sorted(NB_ITEM.items()):
+        src = ROOT / "notebooks" / f"{nb}.ipynb"
+        cells, toc, count = nbrender.render(src)
+        n = it["lecture"]
+        title = "Peek inside print(&ldquo;hi&rdquo;)" if nb == "01-peek-inside" else it["title"]
+        acts = []
+        if it.get("colab"):
+            acts.append(f'<a class="btn btn--accent" href="{esc(it["colab"])}" target="_blank" rel="noopener">Open the original in Colab {EXT}</a>')
+            acts.append(f'<a class="btn" href="{colab_repo(nb)}" target="_blank" rel="noopener">Open this copy in Colab {EXT}</a>')
+        else:
+            acts.append(f'<a class="btn btn--accent" href="{colab_repo(nb)}" target="_blank" rel="noopener">Open in Colab {EXT}</a>')
+        acts.append(f'<a class="btn" href="{nb}.ipynb" download>Download .ipynb</a>')
+        if it["kind"] == "demo":
+            acts.append(f'<a class="btn btn--ghost" href="{r}{it["href"]}">In-browser version {ARR}</a>')
+        acts.append(f'<a class="btn btn--ghost" href="{r}classes/{num(n)}.html#s{it["at"]}">In the slides {ARR}</a>')
+        toc_html = "".join(f'<li class="l{lv}"><a href="#cell-{i}" data-cell="{i}">{esc(t)}</a></li>' for i, lv, t in toc)
+        body = f"""<section class="phead phead--nb"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="./">Notebooks</a><span>/</span><span>{title}</span></nav>
+  <p class="label">Notebook &middot; Lecture {num(n)}, {slides_label(it['slides'])} &middot; {count} cells</p>
+  <h1>{title}</h1>
+  <p class="lede">{it['what']}</p>
+  <p class="nb-why"><span class="k">Why it is shown</span>{it['why']}</p>
+  <div class="acts">{''.join(acts)}</div>
+  <p class="micro muted">{NB_NOTE.get(nb, '')}</p>
+</div></section>
+<section class="nbv" id="nbv" data-count="{count}"><div class="wrap">
+  <div class="nbv-bar">
+    <div class="seg" role="group" aria-label="View"><button type="button" data-mode="step" aria-pressed="true">Step through</button><button type="button" data-mode="all" aria-pressed="false">All cells</button></div>
+    <div class="nbv-step">
+      <button class="btn btn--sm" type="button" data-nb="prev">&larr; Previous</button>
+      <span class="nbv-count" id="nbv-count">{count} cells</span>
+      <button class="btn btn--sm btn--accent" type="button" data-nb="next">Next cell &rarr;</button>
+    </div>
+    <span class="nbv-keys">&larr; &rarr; keys</span>
+    <a class="btn btn--sm btn--ghost nbv-dl" href="{nb}.ipynb" download>Download .ipynb</a>
+    <div class="nbv-prog" aria-hidden="true"><i id="nbv-prog"></i></div>
+  </div>
+  <div class="nbv-grid">
+    {f'<nav class="nbv-toc" aria-label="Notebook outline"><p class="label">Outline</p><ol>{toc_html}</ol></nav>' if toc_html else '<div></div>'}
+    <div class="nbv-cells" id="nbv-cells">{cells}</div>
+  </div>
+</div></section>"""
+        write(f"notebooks/{nb}.html", f"{strip_tags(title)} (notebook)", f"{strip_tags(it['what'])}", body, current="notebooks",
+              extra_js=f'<script src="{r}assets/js/nbview.js" defer></script>\n')
+        open_btn = (f'<a class="btn" href="{esc(it["colab"])}" target="_blank" rel="noopener">Original in Colab {EXT}</a>' if it.get("colab")
+                    else f'<a class="btn" href="{colab_repo(nb)}" target="_blank" rel="noopener">Open in Colab {EXT}</a>')
+        cards.append(f"""<article class="item item--notebook">
+  <div class="item__top"><span class="tag tag--notebook">Notebook &middot; {count} cells</span><a class="item__where" href="{r}classes/{num(n)}.html#s{it['at']}">Lecture {n}, {slides_label(it['slides'])}</a></div>
+  <h2 class="item__t"><a href="{nb}.html">{title}</a></h2>
+  <p class="item__what">{it['what']}</p>
+  <p class="item__note">{NB_NOTE.get(nb, '')}</p>
+  <div class="item__acts"><a class="btn btn--accent" href="{nb}.html">Read it here {ARR}</a>{open_btn}<a class="btn btn--ghost" href="{nb}.ipynb" download>Download .ipynb</a></div>
+</article>""")
+    body = f"""<section class="phead"><div class="wrap">
+  <p class="label">Notebooks</p>
+  <h1>The notebooks from class</h1>
+  <p class="lede">Each notebook can be read here one cell at a time, downloaded, or opened in Google Colab to run. The &ldquo;original&rdquo; links are the ones on the slides.</p>
+</div></section>
+<div class="wrap"><div class="items items--one">{''.join(cards)}</div></div>"""
+    write("notebooks/index.html", "Notebooks", "The Jupyter notebooks used in Computer Science and the Law: read them here, download them, or open them in Colab.", body, current="notebooks")
 
 
 # ---------------------------------------------------------------------------
 # syllabus
 # ---------------------------------------------------------------------------
 def build_syllabus():
-    r = ""
-    toc = [("about", "About"), ("objectives", "Objectives"), ("rules", "Ground rules"), ("paper", "The paper"),
+    toc = [("about", "Course description"), ("objectives", "Learning objectives"), ("rules", "Ground rules"), ("paper", "The paper"),
            ("grading", "Grading"), ("schedule", "Schedule"), ("readings", "Readings"), ("policies", "Policies")]
     toc_html = "".join(f'<li><a href="#{k}"><span class="n">{i:02d}</span>{v}</a></li>' for i, (k, v) in enumerate(toc, 1))
-    objectives = "".join(f"<li><b>{t}</b><p>{d}</p></li>" for t, d in C.OBJECTIVES)
-    rules = "".join(f"<li><div>{x}</div></li>" for x in C.GROUND_RULES)
-    ptypes = "".join(f'<div class="ptype"><b>{t}</b><p>{d}</p></div>' for t, d in C.PAPER_TYPES)
+    objectives = "".join(f"<li><b>{t}</b><span>{d}</span></li>" for t, d in C.OBJECTIVES)
+    rules = "".join(f"<li>{x}</li>" for x in C.GROUND_RULES)
+    ptypes = "".join(f'<li><b>{t}</b><span>{d}</span></li>' for t, d in C.PAPER_TYPES)
+    dl = "".join(f'<li><span class="d">{short_date(d)}</span><b>{t}</b>{f"<span>{x}</span>" if x else ""}</li>' for d, t, x in C.DEADLINES)
     sched = []
     for c in C.CLASSES:
-        sched.append(f'<tr><td class="n">{num(c["n"])}</td><td class="d">{short_date(c["date"])}</td><td class="t"><a href="classes/{num(c["n"])}.html">{cls_title(c)}</a><span class="tech">{c["tech"]}</span></td></tr>')
+        sched.append(f'<tr><td class="n">{num(c["n"])}</td><td class="d">{short_date(c["date"])}</td><td class="t"><a href="classes/{num(c["n"])}.html">{c["title"]}</a>'
+                     f'<span class="part">{c["part"]}{(" &middot; " + c["nick"]) if c["nick"] else ""}</span><span class="tech">Tech: {c["tech"]}</span></td></tr>')
         if c["n"] == 8:
-            sched.append('<tr class="pres"><td class="n"></td><td class="d">Oct 20</td><td class="t">No class; class 9 moved to Thursday, Nov 5</td></tr>')
-            sched.append(f'<tr class="pres"><td class="n">10</td><td class="d">Oct 27</td><td class="t">Research presentations (a)</td></tr>')
-            sched.append('<tr class="pres"><td class="n"></td><td class="d">Nov 3</td><td class="t">No class (day of civic service)</td></tr>')
-    sched.append('<tr class="pres"><td class="n">11</td><td class="d">Nov 10</td><td class="t">Research presentations (b) &middot; first draft due</td></tr>')
-    sched.append('<tr class="pres"><td class="n">12</td><td class="d">Nov 17</td><td class="t">Research presentations (c)</td></tr>')
-    sched.append('<tr class="pres"><td class="n">13</td><td class="d">Nov 24</td><td class="t">Research presentations (d)</td></tr>')
-    sched.append('<tr class="pres"><td class="n"></td><td class="d">Dec 4</td><td class="t">Final paper due (end of the reading period)</td></tr>')
-    reads = []
-    for c in C.CLASSES:
-        groups = (rgroup("Assigned", c["readings"]) + rgroup("Material", c["material"]) + rgroup("Media", c["media"]) + rgroup("Optional", c["optional"]))
-        reads.append(f'<div style="margin-bottom:46px"><h3 class="display" style="font-size:clamp(28px,2.6vw,42px);margin-bottom:12px"><a href="classes/{num(c["n"])}.html" style="text-decoration:none">&sect;{num(c["n"])} {cls_title(c)}</a></h3>{groups}</div>')
-    body = f"""<header class="phead"><div class="wrap">
-  <div class="phead__kicker"><span>03</span><span>Syllabus</span><span>{C.COURSE['code']} &middot; {C.COURSE['term']} &middot; {C.COURSE['meets']}</span></div>
-  <h1>The <em>syllabus.</em></h1>
-  <p class="phead__lede">Computer Science and the Law: a two-hour seminar for law students. No prior background in computer science expected.</p>
-</div></header>
+            sched.append('<tr class="aside"><td class="n"></td><td class="d">Oct 20</td><td class="t">No class. Class 9 moved to a make-up session on Thursday, November 5.</td></tr>')
+            sched.append('<tr class="pres"><td class="n">10</td><td class="d">Oct 27</td><td class="t">Student presentations (a)</td></tr>')
+            sched.append('<tr class="aside"><td class="n"></td><td class="d">Nov 3</td><td class="t">No class: day of civic service</td></tr>')
+    sched.append('<tr class="pres"><td class="n">11</td><td class="d">Nov 10</td><td class="t">Student presentations (b) &middot; first draft due</td></tr>')
+    sched.append('<tr class="pres"><td class="n">12</td><td class="d">Nov 17</td><td class="t">Student presentations (c)</td></tr>')
+    sched.append('<tr class="pres"><td class="n">13</td><td class="d">Nov 24</td><td class="t">Student presentations (d)</td></tr>')
+    sched.append('<tr class="aside"><td class="n"></td><td class="d">Dec 4</td><td class="t">Final paper due (end of the Law School reading period)</td></tr>')
+    reads = "".join(f'<div class="sylread"><h3><a href="classes/{num(c["n"])}.html">{num(c["n"])} &middot; {c["title"]}</a> <span class="muted">{short_date(c["date"])}</span></h3>{readings_html(c) or "<p class=muted>No readings.</p>"}</div>'
+                    for c in C.CLASSES)
+    grading = "".join(f'<li style="--w:{v}%"><b>{v}%</b><span>{k}</span></li>' for k, v in C.GRADING)
+    body = f"""<section class="phead"><div class="wrap">
+  <p class="label">Syllabus &middot; {C.COURSE['code']} &middot; {C.COURSE['term']}</p>
+  <h1>Syllabus</h1>
+  <p class="lede">{C.COURSE['title']}, {C.COURSE['school']}. {C.COURSE['meets']} Created and taught by Nathan Reitinger.</p>
+</div></section>
 <div class="wrap syl">
-  <ol class="toc">{toc_html}</ol>
-  <div>
-    <section id="about"><h2>About the course</h2><div class="prose"><p style="font-size:var(--fs-lede);line-height:1.3">{C.ABSTRACT}</p><p>{C.ABSTRACT_2}</p></div></section>
-    <section id="objectives"><h2>By the end, students can&hellip;</h2><ol class="objectives">{objectives}</ol></section>
-    <section id="rules"><h2>Ground rules</h2><ol class="rules">{rules}</ol></section>
+  <nav class="syl__toc" aria-label="Sections"><ol>{toc_html}</ol></nav>
+  <div class="syl__body">
+    <section id="about"><h2>Course description</h2><div class="prose"><p>{C.ABSTRACT}</p><p>{C.ABSTRACT_2}</p></div></section>
+    <section id="objectives"><h2>Learning objectives</h2><p class="muted">By the end of the seminar, students should be able to:</p><ol class="objs">{objectives}</ol></section>
+    <section id="rules"><h2>Ground rules</h2><ul class="rules">{rules}</ul></section>
     <section id="paper"><h2>The paper</h2>
-      <div class="prose"><p>The seminar culminates in a research paper of at least 7,000 words that satisfies the writing requirement. It is built in stages, and the last four sessions turn the room into a workshop: each student presents a paper in progress for fifteen minutes, then takes questions.</p></div>
-      {timeline_html()}
-      <p class="caps muted" style="margin:40px 0 12px">Five kinds of paper, discussed in class</p>
-      <div class="ptypes">{ptypes}</div>
+      <div class="prose"><p>Each student writes a paper of at least 7,000 words that satisfies the research writing requirement: a topic proposal, a full first draft, written feedback from the professor, and a final draft that responds to it. Students present their papers in classes 10 through 13.</p></div>
+      <ul class="deadlines">{dl}</ul>
+      <h3>Paper types</h3><p class="muted">From lecture 3, slide 62 (&ldquo;Empirical Law Papers&rdquo;).</p>
+      <ul class="ptypes">{ptypes}</ul>
     </section>
-    <section id="grading"><h2>Grading</h2>{grading_html()}<p class="muted" style="margin-top:18px;font-size:var(--fs-small)">Participation covers the readings, engagement, and attendance. The presentation is the fifteen-minute talk on the paper in progress.</p></section>
-    <section id="schedule"><h2>Schedule</h2><table class="sched"><thead><tr><th>#</th><th>Date</th><th>Topic</th></tr></thead><tbody>{''.join(sched)}</tbody></table></section>
-    <section id="readings"><h2>Readings, class by class</h2>{''.join(reads)}</section>
+    <section id="grading"><h2>Grading</h2><ul class="grading">{grading}</ul></section>
+    <section id="schedule"><h2>Schedule</h2><table class="sched"><thead><tr><th>#</th><th>Date</th><th>Class</th></tr></thead><tbody>{''.join(sched)}</tbody></table></section>
+    <section id="readings"><h2>Readings, class by class</h2>{reads}</section>
     <section id="policies"><h2>Policies</h2><div class="prose">
       <p><b>Use of AI.</b> AI tools are permitted.</p>
-      <p><b>Accessibility.</b> Students who anticipate or experience disability-related barriers work with the university's accommodation office (at Northwestern, AccessibleNU), ideally within the first two weeks of the term.</p>
-      <p><b>Academic integrity.</b> Students follow the university's academic integrity policies; written work may be checked for plagiarism.</p>
-      <p><b>Changes.</b> The syllabus may change with sufficient notice.</p>
+      <p><b>Accessibility.</b> Students who anticipate or experience disability-related barriers work with AccessibleNU, Northwestern's accommodation office.</p>
+      <p><b>Academic integrity.</b> Students follow Northwestern's academic integrity policies. Papers submitted for credit may be checked for plagiarism.</p>
+      <p><b>Changes.</b> The syllabus may change with sufficient notice to students.</p>
     </div></section>
   </div>
 </div>"""
@@ -685,169 +843,110 @@ def build_syllabus():
 
 
 # ---------------------------------------------------------------------------
-# teach
+# teaching notes
 # ---------------------------------------------------------------------------
-CLASSROOM = [
-    dict(id="pizza", title="Pizza poll (Section 230)",
-         show="Start in the <b>Fixed list</b> version with the three phones on the projector. Vote and watch every phone update, then step through <b>Open list</b>, <b>Filtered</b>, and <b>Weighted</b>. At each step, ask whether the site is still a neutral tool.",
-         tips="Bring in more phones with <b>+ Add a student</b>. Anyone can close or reset the poll, which is a discussion point of its own."),
-    dict(id="panopti", title="Panopti (tracking &amp; the GDPR)",
-         show="Shop for a minute with the narration panel open, then switch from <b>v1</b> (notice and choice) to <b>v2</b> (a GDPR-style regime) and exercise the rights. The access report downloads as a real PDF.",
-         tips="Before opening the panel, ask the class to predict what the store has worked out about you."),
-    dict(id="ml-lab", title="Group Python lab (neural networks)",
-         show="Join as a team on the left and run assignment 0. The instructor's roster on the right updates as you go. Then work up through the table, the single neuron, and the training loop.",
-         tips="The instructor pane is already signed in. Add a second team to show how the roster follows a whole room."),
-    dict(id="is-this-hacking", title="Is this hacking? (class poll)",
-         show="Answer the scenarios on the student's phone and watch the instructor's dashboard count them. Then open <b>Results</b> and argue about where the room splits: scraping, unauthorized access, intent.",
-         tips="The instructor pane is already signed in, and its <b>Builder</b> rewrites or reorders the scenarios for your own class."),
-]
+SITE_REPO = "https://github.com/nathanReitinger/cs-and-law"
+
+
+def teach_source(it):
+    """Where the code or file behind an item can be downloaded or read."""
+    if it.get("repo"):
+        return f'<a href="{it["repo"]}" target="_blank" rel="noopener">{it["repo"].split("github.com/")[-1]} {EXT}</a>'
+    if it.get("notebook"):
+        return f'<a href="notebooks/{it["notebook"]}.ipynb" download>{it["notebook"]}.ipynb</a>'
+    files = {
+        "pass-the-ball": '<a href="code/week2/v.py" download>v.py</a>, <a href="code/week2/v_correct.py" download>v_correct.py</a>',
+        "reidentify": '<a href="demos/reidentify/seed.sql" download>seed.sql</a> (from the DBMS notebook)',
+        "hello-localhost": '<a href="code/week4/index.html" download>index.html</a> (the page served in class)',
+    }
+    if it["id"] in files:
+        return files[it["id"]]
+    if it["kind"] == "demo" and (ROOT / "demos" / it["id"] / "app").is_dir():
+        return f'<a href="{SITE_REPO}/tree/main/demos/{it["id"]}/app" target="_blank" rel="noopener">The app&rsquo;s code {EXT}</a>'
+    return '<span class="muted">&mdash;</span>'
 
 
 def build_teach():
-    runs = []
-    for x in CLASSROOM:
-        d = D[x["id"]]
-        src = f'<a class="btn btn--ghost" href="{d["repo"]}" target="_blank" rel="noopener">Source {EXT}</a>' if d.get("repo") else ""
-        sh = shot(x["id"])
-        pic = f'<a class="dcard__shot" href="demos/{x["id"]}/" style="background-image:url(\'{sh}\')" aria-label="Launch {esc(strip_tags(x["title"]))}"></a>' if sh else ""
-        runs.append(f"""<div class="dcard reveal" id="run-{x['id']}" style="grid-template-columns:minmax(0,1fr) minmax(200px,32%)">
-  <div><h3>{x['title']}</h3><p>{x['show']}</p><p class="muted">{x['tips']}</p><div class="dcard__acts"><a class="btn btn--hl" href="demos/{x['id']}/">Launch <span class="arr">{ARR}</span></a>{src}</div></div>
-  {pic}
-</div>""")
-    live_rows = []
-    for i, d in enumerate([y for y in C.DEMOS if y["kind"] == "live"], 1):
-        href, attrs = demo_link(d, "")
-        c = class_of(d)
-        sh = shot(d["id"])
-        ds = f' data-shot="{sh}"' if sh else ""
-        live_rows.append(f"""<a class="lrow" href="{href}"{attrs} data-kind="live"{ds}>
-  <span class="lrow__n">{num(i)}</span>
-  <span class="lrow__t">{d['title']}</span>
-  <span class="lrow__d">{d['short']}</span>
-  <span class="lrow__c">&sect;{num(c['n'])} &middot; {c['short']}</span>
-  <span class="lrow__go">{badge('live')}<span aria-hidden="true">{EXT}</span></span>
-</a>""")
-    body = f"""<header class="phead"><div class="wrap">
-  <div class="phead__kicker"><span>04</span><span>Teach it</span><span>An instructor's guide</span></div>
-  <h1>Teach it <em>yourself.</em></h1>
-  <p class="phead__lede">This course was built to be borrowed. Here is how to use the materials, run the demos with a room full of students, and adapt the assignments.</p>
-</div></header>
-<div class="wrap">
-  <section class="sec sec--tight">
-    <div class="sec__label"><span class="idx">01</span><span class="grow">Start here</span></div>
-    <div class="split">
-      <div class="prose" style="grid-column:1/span 7">
-        <p style="font-size:var(--fs-lede);line-height:1.3">Each technical class pairs a layer of the computing stack with a body of law and a demo that students run themselves. Take the whole sequence, or lift single classes into a course you already teach.</p>
-        <p>The pattern that works: assign the readings, collect a question from every student the night before, open class with the demo (students on their own devices whenever possible), and spend the second hour on the law with the demo still on the screen. The demo gives everyone the same concrete thing to argue about.</p>
-        <p>No class assumes a programming background. The second and third classes teach just enough Python and SQL for everything that follows, and every later demo can be run without reading the code.</p>
-      </div>
-      <div style="grid-column:9/span 4">
-        <ul class="kv">
-          <li><span>Format</span><span>Two-hour seminar, thirteen sessions</span></li>
-          <li><span>Students</span><span>Law students; no CS background</span></li>
-          <li><span>Assessment</span><span>Paper 70% &middot; presentation 15% &middot; participation 15%</span></li>
-          <li><span>Tools</span><span>A browser, and Colab for the notebooks. Nothing to install.</span></li>
-          <li><span>AI use</span><span>Permitted</span></li>
-        </ul>
-      </div>
+    rows = []
+    for it in sorted(C.ITEMS, key=lambda it: (it["lecture"], it["at"] or 999)):
+        k = it["kind"]
+        if k == "demo":
+            runs = f'<a href="demos/{it["id"]}/">Runs on this site</a>'
+        elif k == "notebook":
+            runs = f'<a href="notebooks/{it["notebook"]}.html">Read here</a>; run in Colab'
+        elif k == "site":
+            runs = f'<a href="{esc(it["ext"])}" target="_blank" rel="noopener">Hosted site {EXT}</a>'
+        elif k == "video":
+            runs = f'<a href="https://www.youtube.com/watch?v={it["yt"]}" target="_blank" rel="noopener">YouTube {EXT}</a>'
+        else:
+            runs = it.get("how", "In the room")
+        src = teach_source(it)
+        where = f'<a href="classes/{num(it["lecture"])}.html#s{it["at"]}">{it["lecture"]} &middot; {slides_label(it["slides"])}</a>' if it["slides"] else f'{it["lecture"]} &middot; {it.get("folder", "")} folder'
+        rows.append(f'<tr><td class="t"><b>{it["plain"]}</b><span class="tag tag--{k}">{KIND_TAG[k].split(" &middot;")[0]}</span></td><td>{where}</td><td>{runs}</td><td>{src}</td></tr>')
+    body = f"""<section class="phead"><div class="wrap">
+  <p class="label">Teaching</p>
+  <h1>Teaching with these materials</h1>
+  <p class="lede">What is on this site, and what each demo needs in a classroom.</p>
+</div></section>
+<div class="wrap teach">
+  <section class="sec sec--flat"><h2>What is here</h2>
+    <ul class="ticks">
+      <li>The slides from lectures 1&ndash;9, on each lecture page and as PDF downloads. The links on the slides work.</li>
+      <li>Each demo, notebook, and site used in class, attached to the slide where it was used, with a note on why it is shown.</li>
+      <li>The syllabus, including the reading list for every class.</li>
+    </ul>
+  </section>
+  <section class="sec sec--flat"><h2>Running the demos with a class</h2>
+    <div class="prose">
+      <p><b>Demos that run in your browser</b> need no setup. Each visitor gets a separate copy, so votes and entries are not shared between devices. The classroom apps open with several simulated students side by side, so one screen can show what each person sees.</p>
+      <p><b>A shared copy for a room.</b> In class, students reached the pizza poll, Panopti, and the group Python lab through temporary ngrok addresses, and the class poll at is-this-hacking.vercel.app. Those addresses no longer work. To give a room one shared copy, run the app from its source code on a computer or server that students can reach.</p>
+      <p><b>Notebooks</b> open in Google Colab, which needs a Google account. The &ldquo;original&rdquo; links are the ones on the slides; each notebook page also has a copy saved with this site.</p>
+      <p><b>Live sites</b> (Dial-In 1986, Stack Smash Stepper, simsim, and Gandalf) are hosted and open directly.</p>
     </div>
   </section>
-  <section class="sec sec--tight">
-    <div class="sec__label"><span class="idx">02</span><span class="grow">Three ways to run a demo</span></div>
-    <div class="modes">
-      <div class="mode"><span class="n">01 &middot; On the projector</span><h3>Nothing to install.</h3><p>Every demo marked <span class="badge badge--here">Runs here</span> starts the real code in the browser of whoever opens it. The classroom apps open with several students side by side, so one screen shows both ends of the system.</p></div>
-      <div class="mode"><span class="n">02 &middot; On their devices</span><h3>Everyone at once.</h3><p>Send students the link. Each one gets a private copy on their own laptop or phone, so the whole room can vote, shop, or code at the same time, then compare what they saw. (Private means private: two students do not see each other's votes.)</p></div>
-      <div class="mode"><span class="n">03 &middot; In Colab</span><h3>Real Python, week one.</h3><p>Each notebook has an &ldquo;Open in Colab&rdquo; button. Colab runs it on Google's machines; students need only a Google account.</p></div>
-    </div>
+  <section class="sec sec--flat"><h2>Every demo, notebook, and site</h2>
+    <div class="table-wrap"><table class="ttable"><thead><tr><th>Item</th><th>Lecture &middot; slides</th><th>How it runs</th><th>Source</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
   </section>
-  <section class="sec sec--tight">
-    <div class="sec__label" id="apps"><span class="idx">03</span><span class="grow">The classroom apps, in class</span><span>Already running</span></div>
-    {''.join(runs)}
-  </section>
-  <section class="sec sec--tight">
-    <div class="sec__label"><span class="idx">04</span><span class="grow">The live sites</span></div>
-    <div class="prose"><p>These are already online: open the link and teach. Nothing to set up. The Roommates.com pages are the Internet Archive's own captures.</p></div>
-    <div class="lab" style="margin-top:18px">{''.join(live_rows)}</div>
-    <div class="peek" aria-hidden="true"></div>
-  </section>
-  <section class="sec sec--tight" style="padding-bottom:clamp(60px,8vw,120px)">
-    <div class="sec__label"><span class="idx">05</span><span class="grow">The paper and the presentations</span></div>
-    <div class="prose"><p>The research paper carries most of the grade, and it is built in public: a short topic proposal in the fourth week, a fifteen-minute presentation of the work in progress, a full draft with detailed written feedback, and a final paper. Encourage papers that use the technical half of the course, such as measuring something, auditing a system, or building a tool, as well as doctrinal ones.</p></div>
-    <div class="ptypes" style="margin-top:20px">{''.join(f'<div class="ptype"><b>{t}</b><p>{d}</p></div>' for t, d in C.PAPER_TYPES)}</div>
-    <p style="margin-top:34px" class="muted">Teaching with these materials? Nathan would like to hear about it: <a href="{C.COURSE['profile']}" target="_blank" rel="noopener">faculty profile {EXT}</a>.</p>
+  <section class="sec sec--flat"><h2>Contact</h2>
+    <div class="prose"><p>The course was created and designed by Nathan Reitinger. <a href="{C.COURSE['profile']}" target="_blank" rel="noopener">Faculty profile {EXT}</a></p></div>
   </section>
 </div>"""
-    write("teach.html", "Teach it", "An instructor's guide to Computer Science and the Law: how to run every demo with a class, and how to adapt the course.", body, current="teach")
+    write("teach.html", "Teaching with these materials", "How to use the slides, demos, and notebooks from Computer Science and the Law in a class.", body, current="teach")
 
 
 # ---------------------------------------------------------------------------
-# notebooks
-# ---------------------------------------------------------------------------
-NB_META = {
-    "01-peek-inside": ("Peek inside print(\"hi\")", 1, "peek-inside"),
-    "02-data-basics": ("Data basics", 2, "data-basics"),
-    "03-databases": ("Databases &amp; re-identification", 3, "dbms"),
-    "08-encryption": ("Encryption, hands-on", 8, "encryption"),
-}
-
-
-def build_notebooks():
-    for name, (title, n, did) in NB_META.items():
-        src = ROOT / "notebooks" / f"{name}.ipynb"
-        if not src.exists():
-            continue
-        try:
-            out = subprocess.run(["jupyter", "nbconvert", "--to", "html", "--template", "basic", "--stdout", str(src)],
-                                 capture_output=True, text=True, check=True).stdout
-        except Exception as e:  # nbconvert missing: link to GitHub's renderer instead
-            print("  nbconvert unavailable for", name, e)
-            out = f'<p><a href="{C.COURSE["repo"]}/blob/main/notebooks/{name}.ipynb">View this notebook on GitHub</a>.</p>'
-        out = re.sub(r"(?s)^.*?<body[^>]*>|</body>.*$", "", out)
-        d = D[did]
-        c = next(x for x in C.CLASSES if x["n"] == n)
-        drive = f'<a class="btn btn--ghost" href="{d["drive"]}" target="_blank" rel="noopener">Original Colab {EXT}</a>' if d.get("drive") else ""
-        body = f"""<div class="dbar"><div class="wrap">
-  <div><div class="dbar__k"><a href="../demos/">Demo Lab</a> &middot; <a href="../classes/{num(n)}.html">&sect;{num(n)} {c['short']}</a> &middot; Notebook</div><div class="dbar__t">{title}</div></div>
-  <div class="dbar__acts"><a class="btn btn--hl" href="{colab_url(name)}" target="_blank" rel="noopener">Open in Colab {EXT}</a><a class="btn" href="{name}.ipynb" download>Download .ipynb</a>{drive}</div>
-</div></div>
-<div class="wrap nb-wrap"><div class="nbview">{out}</div></div>"""
-        write(f"notebooks/{name}.html", f"{strip_tags(title)} (notebook)", f"{strip_tags(d['short'])} A notebook from CS&amp;Law, readable here or runnable in Colab.", body,
-              current="lab", extra_head='<link rel="stylesheet" href="../assets/css/nb.css">\n')
-
-
-# ---------------------------------------------------------------------------
-# demo shells
+# demo shells and 404
 # ---------------------------------------------------------------------------
 def build_demo_pages():
-    import demos as DM  # demo-shell definitions live in demos.py
-    for page in DM.pages(C, D):
-        write(page["path"], page["title"], page["desc"], page["body"], current="lab",
+    import demos as DM
+    for page in DM.pages(C, ITEM):
+        write(page["path"], page["title"], page["desc"], page["body"], current="demos",
               extra_head=page.get("head", ""), extra_js=page.get("js", ""))
 
 
 def build_404():
-    body = """<header class="phead" style="border-bottom:0;padding-bottom:clamp(60px,8vw,120px)"><div class="wrap">
-  <div class="phead__kicker"><span>404</span><span>Not found</span></div>
-  <h1>Nothing at <em>this address.</em></h1>
-  <p class="phead__lede">The server looked and came back empty-handed: HTTP status 404. Try the <a href="/cs-and-law/">course outline</a> or the <a href="/cs-and-law/demos/">Demo Lab</a>.</p>
-</div></header>"""
+    body = """<section class="phead phead--404"><div class="wrap">
+  <p class="label">404</p>
+  <h1>Page not found</h1>
+  <p class="lede">There is no page at this address. The <a href="/cs-and-law/">home page</a> lists every lecture, and the <a href="/cs-and-law/demos/">demos page</a> lists every demo and notebook.</p>
+</div></section>"""
     write("404.html", "Not found", "Page not found.", body)
-    # 404.html can be served from any depth, so make its asset links absolute.
     p = ROOT / "404.html"
-    s = p.read_text().replace('href="assets/', 'href="/cs-and-law/assets/').replace('src="assets/', 'src="/cs-and-law/assets/')
-    s = re.sub(r'href="(demos/|syllabus\.html|teach\.html|\./)', lambda m: 'href="/cs-and-law/' + ("" if m.group(1) == "./" else m.group(1)), s)
+    s = p.read_text()
+    s = s.replace('href="assets/', 'href="/cs-and-law/assets/').replace('src="assets/', 'src="/cs-and-law/assets/')
+    s = re.sub(r'href="(index\.html|demos/|notebooks/|syllabus\.html|teach\.html|classes/|\./)', lambda m: 'href="/cs-and-law/' + ("" if m.group(1) == "./" else m.group(1)), s)
     p.write_text(s)
 
 
 def main():
     build_home()
-    build_classes()
-    build_lab()
+    for c in C.CLASSES:
+        build_lecture(c)
+    build_demos_index()
+    build_notebooks()
     build_syllabus()
     build_teach()
-    build_notebooks()
-    if (HERE / "demos.py").exists():
-        build_demo_pages()
+    build_demo_pages()
     build_404()
     print("built", len(list(ROOT.rglob("*.html"))), "html files")
 

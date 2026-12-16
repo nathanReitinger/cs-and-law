@@ -194,5 +194,7 @@
     bootEl.hidden = true;
     var panes = cfg.panes.map(addPane);
     return panes.reduce(function (chain, p) { return chain.then(function () { return show(p); }); }, Promise.resolve());
-  }).catch(function (err) { fail(String(err && err.message || err)); });
+  }).catch(function (err) {
+    fail("This browser would not start the demo's in-page server (a service worker). Some private windows and built-in app browsers block them; a regular window in Chrome, Edge, Firefox, or Safari works. Details: " + String(err && err.message || err));
+  });
 })();

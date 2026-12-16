@@ -1,7 +1,10 @@
-"""Course content for the CS&Law site.
+"""Course content for the CS&Law site (v2: built around the lecture slides).
 
 Edit this file and run `python3 _build/build.py` to regenerate every page.
 Strings are trusted HTML (write &amp; for a literal ampersand).
+
+Sources: titles, "Tech" lines, and readings come from the syllabus; section
+names come from each deck's own agenda slide; links come from the slides.
 """
 
 COURSE = {
@@ -18,162 +21,23 @@ COURSE = {
     "branch": "main",
 }
 
-# Where each class sits in the computing stack (top to bottom).
-LAYERS = [
-    ("people", "People &amp; institutions"),
-    ("apps", "Applications &amp; the web"),
-    ("models", "Models"),
-    ("data", "Data &amp; databases"),
-    ("network", "Networks"),
-    ("crypto", "Cryptography"),
-    ("memory", "Memory &amp; machine code"),
-]
 
-# ---------------------------------------------------------------------------
-# Demos. kind: here (runs on this site), live (the author's live site),
-# nb (Jupyter notebook: view here or open in Colab), room (unplugged activity).
-# ---------------------------------------------------------------------------
-DEMOS = [
-    dict(id="peek-inside", n=1, kind="here", title="Peek inside <code>print(\"hi\")</code>",
-         plain="Peek inside print(\"hi\")",
-         short="One line of Python, taken apart: source, bytecode, bits, assembly, execution.",
-         what="Type any line of Python and watch it become bytecode, then raw bits, then the instructions the interpreter actually runs. Python runs in your browser (Pyodide), so nothing is installed and nothing is sent anywhere.",
-         use="The closing move of the first class: after descending the stack in the abstract, students watch one line of code fall through it. In class it ran in Google Colab; the notebook version is linked below.",
-         href="demos/peek-inside/", notebook="01-peek-inside",
-         note="Rebuilt for this site from the code shown in class."),
-    dict(id="spoons", n=1, kind="room", title="Spoons, as an algorithm",
-         plain="Spoons, as an algorithm",
-         short="A card game, written as pseudocode, with a race condition hiding in it.",
-         what="Students play a few rounds of Spoons, then write the rules down as an algorithm: deal, pass, check for four of a kind, grab. Writing it down forces precision, and the scramble for the spoons turns out to be a concurrency bug.",
-         use="An unplugged opener for the first class. You need a deck of cards and one spoon fewer than players.",
-         href="classes/01.html#spoons"),
-    dict(id="inspect", n=1, kind="room", title="Edit the page you are reading",
-         plain="Edit the page you are reading",
-         short="Open the browser's inspector and rewrite a news headline, live.",
-         what="Right-click any page, choose Inspect, and change the text of a headline. The change is real on your screen and nowhere else. It is a fast way to show that a web page is a document your computer renders, not a picture someone sent you.",
-         use="A two-minute demonstration in the first class, revisited in the internet classes.",
-         href="classes/01.html#inspect"),
-    dict(id="data-basics", n=2, kind="nb", title="Data basics",
-         plain="Data basics notebook",
-         short="Python's building blocks, a hand-made risk score, and the Pass the Ball program.",
-         what="A Colab notebook for students who have never programmed: expressions, types, variables, booleans, and conditionals, used to build a COMPAS-style risk score by hand and then to simulate the Pass the Ball game.",
-         use="Worked through together in the second class; students run every cell themselves.",
-         href="notebooks/02-data-basics.html", notebook="02-data-basics",
-         drive="https://colab.research.google.com/drive/18Y2O1fqZEeNZWStJpNscy-ez6nZQ81KQ"),
-    dict(id="pass-the-ball", n=2, kind="here", title="Pass the Ball",
-         plain="Pass the Ball",
-         short="A tiny program with a bug that becomes a fairness question.",
-         what="Two versions of the same short program: one with a subtle wraparound bug, one instrumented to explain exactly where the ball goes and why. Run both in your browser and decide whether the fixed version is fair.",
-         use="Played first as a physical game in the room, then run as code. The bug is the point.",
-         href="demos/pass-the-ball/"),
-    dict(id="dbms", n=3, kind="nb", title="Databases &amp; re-identification",
-         plain="Databases and re-identification notebook",
-         short="SQL from zero, then Sweeney's linkage attack on an \"anonymous\" survey.",
-         what="A Colab notebook that teaches SELECT, WHERE, and JOIN on mock data, then re-identifies survey respondents by joining on ZIP code, gender, and birth date. It also includes a wine-label dataset for a trademark research question and fuzzy string matching.",
-         use="The backbone of the third class. Students write each query themselves before running it.",
-         href="notebooks/03-databases.html", notebook="03-databases",
-         drive="https://colab.research.google.com/drive/1pU8LvI8VoyaepEmPottVHWQZr53QzOrJ"),
-    dict(id="reidentify", n=3, kind="here", title="Re-identify the survey",
-         plain="Re-identify the survey",
-         short="Write SQL in the browser until an anonymous survey has names.",
-         what="A guided SQL lab with the class's mock tables: an \"anonymous\" cookie survey and a public, identified registry. Six short steps take you from your first SELECT to the JOIN that puts names back on the answers, and then show why it works. The database runs in your browser.",
-         use="The live version of the linkage attack from the third class, made so anyone can try it in five minutes.",
-         href="demos/reidentify/"),
-    dict(id="hello-localhost", n=4, kind="here", title="Hello, localhost",
-         plain="Hello, localhost (Wireshark replay)",
-         short="A nine-line web page served from a laptop, and every packet it took.",
-         what="The fourth class served a nine-line HTML file with <code>python3 -m http.server</code> and captured the exchange in Wireshark. This replay steps through all fourteen packets: the handshake, the request, the response, and the goodbye, with the bytes of each.",
-         use="Run live on the projector. Students predict what the next packet will be before it appears.",
-         href="demos/hello-localhost/"),
-    dict(id="pizza", n=4, kind="here", title="Pizza poll: Section 230, four ways",
-         plain="Pizza poll: Section 230, four ways",
-         short="One poll, four designs, each mapped onto platform-liability doctrine.",
-         what="Students vote for pizza on their phones in four versions of the same poll: a fixed list, an open list, a list that randomly rejects entries, and a ranking that secretly weights one topping. Each version tracks a line of Section 230 cases, from Roommates.com to algorithmic ranking.",
-         use="In class, the whole room voted at once from their phones, then argued about which versions Section 230 protects. Here, the real app runs inside your browser and three simulated phones share one poll.",
-         href="demos/pizza/", repo="https://github.com/nathanReitinger/roommates.com-demo"),
-    dict(id="wayback-roommates", n=4, kind="live", title="Roommates.com, 2007",
-         plain="Roommates.com in 2007 (Wayback Machine)",
-         short="The questionnaire at the heart of the Ninth Circuit's case, as it looked.",
-         what="The Internet Archive's captures of roommates.com from 2007, the period the en banc Ninth Circuit described. Reading the actual drop-down menus makes \"material contribution\" concrete.",
-         use="Opened in class before the pizza poll.",
-         ext="https://web.archive.org/web/2007/http://www.roommates.com/"),
-    dict(id="panopti", n=5, kind="here", title="Panopti",
-         plain="Panopti: a store that shows you what it knows",
-         short="A fake store that shows you, live, everything it learns about you.",
-         what="Shop in a convincing online store while a side panel narrates every inference it draws, every partner it shares with, and every ad it chooses. Then switch from notice-and-choice (V1) to a GDPR-style regime (V2) and exercise your rights: access (with a generated PDF), rectification, erasure, portability, objection.",
-         use="In class, students shopped on their own phones, then voted: V1 or V2, which gives you more privacy? Here, the same Flask app runs inside your browser.",
-         href="demos/panopti/", repo="https://github.com/nathanReitinger/privacyWaves"),
-    dict(id="ml-lab", n=6, kind="here", title="Group Python lab",
-         plain="Group Python lab: a first neural network",
-         short="Teams write a table, a neuron, and a trained network in a shared editor.",
-         what="Each team picks a name and gets a shared code editor (with live co-editing) and a run button. Four graded steps go from printing a line to training a small neural network, with friendly automatic checks under each one. The instructor watches every group's code from a roster.",
-         use="The main event of the sixth class: teams code side by side while the instructor watches the roster fill in. Here, one team and the instructor's view run side by side in your browser.",
-         href="demos/ml-lab/", repo="https://github.com/nathanReitinger/ML-basics-groupCoding"),
-    dict(id="simsim", n=7, kind="live", title="simsim",
-         plain="simsim: 101 image-similarity tests",
-         short="Drop two images; 101 similarity tests, from file hashes to Meta's SSCD, vote on whether one copies the other.",
-         what="A scanner that runs 101 tests side by side, from byte-level hashes and perceptual hashes to keypoints and neural copy detection, entirely in the browser. Its thesis is the lesson: computer similarity and legal similarity are different questions.",
-         use="Groups generate look-alike images (\"your image vs. ChatGPT\") and score them, then argue about what the scores do and do not prove.",
-         ext="https://nathanreitinger.github.io/simsim/", repo="https://github.com/nathanReitinger/simsim"),
-    dict(id="gandalf", n=7, kind="live", title="Gandalf",
-         plain="Gandalf: prompt injection, level by level",
-         short="Talk a guarded AI into revealing its password, while it adds defenses.",
-         what="A rebuild of Lakera's 2023 prompt-injection game for class: a real model knows a secret, and each level adds a defense. The page shows which defense stopped you, so the arms race is visible.",
-         use="Played in teams; the instructor's dashboard tracks who got how far.",
-         ext="https://gandalf.nathan-reitinger.workers.dev", repo="https://github.com/nathanReitinger/gandalf"),
-    dict(id="encryption", n=8, kind="nb", title="Encryption, hands-on",
-         plain="Encryption notebook",
-         short="Caesar to AES: brute-force a PIN, salt a hash, encrypt with AES and RSA.",
-         what="A Colab notebook that cracks every four-digit PIN, shows why salted, slow hashes (scrypt) matter, encrypts and decrypts with AES-GCM and RSA-OAEP, and explains Diffie&ndash;Hellman key exchange with paint.",
-         use="Run during the (virtual) eighth class before the compelled-decryption discussion.",
-         href="notebooks/08-encryption.html", notebook="08-encryption",
-         drive="https://colab.research.google.com/drive/1tniWGcrrxqIcBOLw0FdOmnI3Jw_VCZDL"),
-    dict(id="dialin-1986", n=9, kind="live", title="Dial-In 1986",
-         plain="Dial-In 1986",
-         short="Dial into a fictional 1986 computer, guess the password, look around. Was that a crime?",
-         what="A period-accurate terminal simulation for teaching the Computer Fraud and Abuse Act. Students connect to a machine they have no account on, reason out a weak password from the login banner, list the files, and read them. They break nothing and take nothing.",
-         use="Paired with a clip from <i>WarGames</i> (1983). Then: was that hacking? Instructor notes (with the answer) are in the repository.",
-         ext="https://nathanreitinger.github.io/dialin-1986/", repo="https://github.com/nathanReitinger/dialin-1986"),
-    dict(id="smash", n=9, kind="live", title="Stack Smash Stepper",
-         plain="Stack Smash Stepper",
-         short="Step through a buffer overflow, byte by byte, until it hijacks the program.",
-         what="An interactive walk through the classic attack from Aleph One's \"Smashing the Stack for Fun and Profit\": first an overflow that flips a variable, then one that overwrites the return address and takes control of the program.",
-         use="Projected and stepped through together, after the reading.",
-         ext="https://nathanreitinger.github.io/smash/", repo="https://github.com/nathanReitinger/smash"),
-    dict(id="is-this-hacking", n=9, kind="here", title="Is this hacking?",
-         plain="Is this hacking? (class poll)",
-         short="An anonymous phone poll: one scenario per screen, yes or no.",
-         what="Students answer a warm-up and then a shuffled series of scenarios, from scraping to password sharing, each asking only: is it hacking? The instructor dashboard shows the room leaning one way or the other, grouped by theme.",
-         use="Run on students' phones during the ninth class; the results drive the CFAA discussion. Here, the real app runs inside your browser with a student's phone and the instructor dashboard side by side.",
-         href="demos/is-this-hacking/"),
-]
-
-# ---------------------------------------------------------------------------
-# Readings. Each: t=title, a=authors, s=source/cite, p=pages assigned, u=url.
-# ---------------------------------------------------------------------------
 def R(t, a, s, u="", p="", note=""):
+    """A reading: title, authors, source/cite, url, pages assigned."""
     return dict(t=t, a=a, s=s, u=u, p=p, note=note)
 
 
+# ---------------------------------------------------------------------------
+# Lectures. part/title/nick/tech follow the syllabus headings; desc is a
+# short summary of the slides; sections are (name from the deck's agenda
+# slide, first slide). backup = first slide of the deck's backup slides.
+# ---------------------------------------------------------------------------
 CLASSES = [
     dict(
-        n=1, date="2026-08-25", title="Law on law", em="",
-        short="Law on law",
-        layer="people",
-        tech="The computing stack &middot; algorithms &middot; source code to bits",
-        desc="The first class asks two questions at once: what does good legal scholarship about technology look like, and what is actually inside the machine? Students sort legal scholarship into its archetypes, then walk down the computing stack from the person at the keyboard to the bits, and finish by playing a card game that turns out to be an algorithm.",
-        agenda=[
-            "<b>Law on law.</b> The archetypes of legal scholarship, the new legal empiricism, and the old question of whether there is a &ldquo;law of the horse.&rdquo;",
-            "<b>The stack, top to bottom.</b> People, applications, operating systems, hardware, each with a real example: a password on a sticky note caught in a news photo, a headline rewritten in the browser's inspector, a language model called with one line of <code>curl</code>.",
-            "<b>Spoons.</b> Play the card game, then write it as an algorithm and find the race condition.",
-            "<b>Peek inside <code>print(\"hi\")</code>.</b> Source code to bytecode to bits to assembly to execution.",
-            "<b>Straw poll.</b> Which computer science terms does the room already know? The answers shape the rest of the semester.",
-        ],
-        demos=["peek-inside", "spoons", "inspect"],
-        prompts=[
-            "Where in the stack does a legal rule actually bite: on the person, the program, or the machine?",
-            "Write the rules of a game you know as an algorithm. What did you have to decide that the rulebook never said?",
-        ],
+        n=1, date="2026-08-25", part="Law on law", title="Law on law", nick="", tech="Introduction",
+        desc="Course overview; how legal scholarship and computer science scholarship differ; and the computing stack in thirty minutes, from hardware and bits through operating systems, programming languages, networks, APIs, and applications to the people who use them. The stack section ends with the card game Spoons written as an algorithm.",
+        sections=[("Housekeeping", 2), ("Why take this course", 13), ("Setting the stage", 22), ("The stack", 40), ("Spoons", 80), ("Backup slides (not used in class)", 83)],
+        backup=83,
         readings=[],
         material=[
             R("Archetypal Legal Scholarship: A Field Guide, 2d Edition", "Martha Minow &amp; Susannah Barton Tobin", "71 J. Legal Educ. 494 (2022)", "https://jle.aals.org/home/vol71/iss3/7/"),
@@ -187,27 +51,12 @@ CLASSES = [
             R("Scaling Laws: The Ivory Tower and AI", "Kevin Frazier, Gus Hurwitz &amp; Neil Chilson", "Lawfare podcast (Sept. 30, 2025)", "https://www.lawfaremedia.org/article/scaling-laws--the-ivory-tower-and-ai-(live-from-ihs's-technology--liberalism--and-abundance-conference)"),
         ],
         optional=[],
-        spoons=True,
     ),
     dict(
-        n=2, date="2026-09-01", title="Data &amp; privacy, part one", em="the bit",
-        short="Data &amp; privacy I",
-        layer="data",
-        tech="The bit &middot; data types &middot; data structures &middot; decision trees",
-        desc="What is data, physically and logically? Students learn the building blocks of programming by writing a COMPAS-style risk score by hand, then run a deceptively simple program whose bug becomes a fairness question. The readings ask whether cyberlaw is its own field and how data-driven decisions discriminate without anyone intending it.",
-        agenda=[
-            "<b>Is there a law of cyberspace?</b> Easterbrook's horse against Lessig's code.",
-            "<b>Building blocks.</b> Values, types, variables, booleans, and conditionals, in a shared notebook.",
-            "<b>A risk score by hand.</b> Then the COMPAS debate in a confusion matrix: false positives, false negatives, and who bears each.",
-            "<b>Decision trees.</b> &ldquo;Should I go for a run?&rdquo; on a napkin, then a tree trained on the iris flowers with scikit-learn.",
-            "<b>Pass the Ball.</b> A physical game, then the same game as code. Find the bug; decide whether the fix is fair.",
-            "<b><i>Riley v. California</i>.</b> Is a phone a container, or something else?",
-        ],
-        demos=["data-basics", "pass-the-ball"],
-        prompts=[
-            "Barocas and Selbst show discrimination without intent. At which step of a data pipeline would you intervene, and with what law?",
-            "Kroll and coauthors argue accountability can be built in. What would an accountable risk score have to log, and for whom?",
-        ],
+        n=2, date="2026-09-01", part="CS on law", title="Data/privacy (a)", nick="", tech="the bit; data structures",
+        desc="Easterbrook's &ldquo;law of the horse&rdquo;; data basics in a Python notebook; COMPAS as a decision tree and a confusion matrix; disparate impact; accountable algorithms; and <i>Riley v. California</i>.",
+        sections=[("Law of the Horse", 4), ("Data Basics", 11), ("COMPAS", 15), ("Disparate Impact", 37), ("Accountable Algorithms", 45), ("Riley v. CA", 56)],
+        backup=None,
         readings=[
             R("Cyberspace and the Law of the Horse", "Frank H. Easterbrook", "1996 U. Chi. Legal F. 207", "https://chicagounbound.uchicago.edu/uclf/vol1996/iss1/7/"),
             R("Introduction to Computation and Programming Using Python: With Application to Computational Modeling and Understanding Data", "John V. Guttag", "MIT Press (3d ed. 2021)", "https://mitpress.mit.edu/9780262542364/introduction-to-computation-and-programming-using-python/", p="9&ndash;47 (skim)"),
@@ -223,23 +72,10 @@ CLASSES = [
         ],
     ),
     dict(
-        n=3, date="2026-09-08", title="Data &amp; privacy, part two", em="databases",
-        short="Data &amp; privacy II",
-        layer="data",
-        tech="Database systems &middot; SQL &middot; joins &middot; k-anonymity &middot; differential privacy",
-        desc="How do databases work, and why does &ldquo;anonymized&rdquo; data so often fail to stay anonymous? Students write SQL against a mock survey, then put names back on it by joining a public registry on ZIP code, gender, and birth date: Latanya Sweeney's famous attack in a few lines. Then the defenses: k-anonymity, secure computation, synthetic data, and differential privacy.",
-        agenda=[
-            "<b>Relational databases.</b> Tables, keys, and SQL: <code>SELECT</code>, <code>WHERE</code>, <code>AND</code>, and the <code>JOIN</code>.",
-            "<b>Re-identification, live.</b> An anonymous survey joined to an identified registry on {ZIP, gender, birth date}.",
-            "<b>What counts as identifying.</b> PII in the statutes (Schwartz &amp; Solove) against PII in practice (Ohm).",
-            "<b>Defenses.</b> k-anonymity; an average salary computed without anyone revealing theirs; synthetic data; differential privacy by randomized response.",
-            "<b>A paper idea.</b> Count the tells of AI-written text, like the em dash, in pro se court filings.",
-        ],
-        demos=["dbms", "reidentify"],
-        prompts=[
-            "If a dataset can be re-identified by joining it with another, is it personal data? Who is responsible: the publisher or the person who joins?",
-            "Cohen and Nissim give &ldquo;singling out&rdquo; a mathematical definition. Should courts adopt formal definitions of legal terms?",
-        ],
+        n=3, date="2026-09-08", part="CS on law", title="Data/privacy (b)", nick="", tech="DBMS",
+        desc="Databases and SQL in a notebook; why storing and sharing data creates privacy problems; legal responses (torts, HIPAA, the VPPA, GDPR access requests, PII 2.0) and technical ones (k-anonymity, synthetic data, secure multi-party computation, differential privacy); and ideas for paper projects.",
+        sections=[("DBMS", 3), ("Data Problems", 9), ("Law/Tech Solutions", 23), ("Project Proposal Ideas", 61)],
+        backup=None,
         readings=[
             R("Weaving Technology and Policy Together to Maintain Confidentiality", "Latanya Sweeney", "25 J.L. Med. &amp; Ethics 98 (1997)", "https://doi.org/10.1111/j.1748-720X.1997.tb01885.x", p="98&ndash;102"),
             R("Privacy and Synthetic Datasets", "Steven M. Bellovin, Preetam K. Dutta &amp; Nathan Reitinger", "22 Stan. Tech. L. Rev. 1 (2019)", "https://law.stanford.edu/publications/privacy-and-synthetic-datasets/", p="9&ndash;21"),
@@ -253,23 +89,10 @@ CLASSES = [
         ],
     ),
     dict(
-        n=4, date="2026-09-15", title="The internet, part one", em="protocols",
-        short="The internet I",
-        layer="network",
-        tech="TCP/IP &middot; HTTP &middot; the protocol stack &middot; Section 230",
-        desc="What actually happens when you load a web page? Students serve a nine-line HTML file from a laptop and watch the whole conversation in Wireshark before turning to platform liability. A live pizza poll, run four ways, maps onto Section 230 doctrine: neutral tools, open forums, filtering, and algorithmic ranking.",
-        agenda=[
-            "<b>The protocol stack.</b> Application, transport, network, link, and why the internet's openness was a design choice (Zittrain's generativity).",
-            "<b>Hello, localhost.</b> Serve <code>index.html</code> with <code>python3 -m http.server</code>, load it, and capture the exchange in Wireshark.",
-            "<b>Roommates.com in 2007.</b> The questionnaire itself, through the Wayback Machine.",
-            "<b>The pizza poll.</b> Vote four ways (fixed list, open list, filtered list, weighted ranking) and decide when the &ldquo;platform&rdquo; becomes a speaker.",
-            "<b><i>Moody v. NetChoice</i>.</b> Is content moderation the platform's own expression?",
-        ],
-        demos=["hello-localhost", "pizza", "wayback-roommates"],
-        prompts=[
-            "Under <i>Roommates.com</i>, a site that materially contributes to illegality loses its immunity. Which of the four poll designs materially contributes?",
-            "If ranking is expression (<i>Moody</i>), is a weighting formula an editorial judgment? Does it matter whether users can see it?",
-        ],
+        n=4, date="2026-09-15", part="CS on law", title="Internet (a)", nick="", tech="protocol stack, Internet stack (e.g., http)",
+        desc="How data moves over the internet: protocols, and one web page served from a laptop and captured in Wireshark (the handshake, the request, the response). Then Section 230: Prodigy and Stratton Oakmont, the text of &sect;&nbsp;230(c), a class pizza poll, <i>Roommates.com</i>, and <i>Moody v. NetChoice</i>.",
+        sections=[("The Internet", 4), ("Section 230", 40), ("Conclusion", 64)],
+        backup=None,
         readings=[
             R("Computer Networking: A Top-Down Approach", "James F. Kurose &amp; Keith W. Ross", "Pearson (8th ed. 2021)", "https://www.pearson.com/en-us/subject-catalog/p/computer-networking/P200000003334/9780135928615", p="1&ndash;64 (skim)"),
             R("The Future of the Internet&mdash;And How to Stop It", "Jonathan Zittrain", "Yale Univ. Press (2008)", "https://futureoftheinternet.org/download/", p="11&ndash;18, 36&ndash;61"),
@@ -283,23 +106,10 @@ CLASSES = [
         ],
     ),
     dict(
-        n=5, date="2026-09-22", title="The internet, part two", em="tracking",
-        short="The internet II",
-        layer="apps",
-        tech="Cookies &middot; fingerprinting &middot; third-party trackers &middot; data subject rights",
-        desc="Students shop in a fake store, Panopti, that shows them in real time everything it is learning about them and whom it is selling it to. Then they switch from a notice-and-choice regime to a GDPR-style one, exercise their rights, and vote on which version actually has more privacy.",
-        agenda=[
-            "<b>How tracking works.</b> Cookies, pixels, fingerprinting, and the third-party ecosystem, measured across a million sites.",
-            "<b>Panopti, version one.</b> Notice and choice: click &ldquo;accept,&rdquo; shop, and watch the profile assemble itself.",
-            "<b>Panopti, version two.</b> A managerial, GDPR-style regime: access requests, rectification, erasure, portability, objection.",
-            "<b>The vote.</b> V1 or V2: which has more privacy?",
-            "<b>The cost of consent.</b> How long it would take to read every privacy policy you agree to, and what breach reports reveal.",
-        ],
-        demos=["panopti"],
-        prompts=[
-            "Solove calls privacy self-management a consent dilemma. Did version two solve it or only add paperwork?",
-            "Waldman argues privacy law has gone managerial. Where in Panopti did compliance stand in for protection?",
-        ],
+        n=5, date="2026-09-22", part="CS on law", title="Internet (b)", nick="", tech="tracking, online behavioral analysis, statutory fillers measured",
+        desc="Privacy law as a response to technology: the 1890 right to privacy and the Kodak camera; HIPAA; privacy self-management and the cost of reading privacy policies; online tracking and fingerprinting; and the GDPR, with a store demo that compares a notice-and-choice version with a GDPR version.",
+        sections=[("We have a problem", 6), ("HIPAA", 16), ("Privacy Self-Management", 31), ("Online Tracking", 42), ("GDPR", 56), ("Systematization of Knowledge", 69), ("Is it working?", 77)],
+        backup=None,
         readings=[
             R("Online Tracking: A 1-Million-Site Measurement and Analysis", "Steven Englehardt &amp; Arvind Narayanan", "ACM CCS 2016, at 1388", "https://www.cs.princeton.edu/~arvindn/publications/OpenWPM_1_million_site_tracking_measurement.pdf", p="Introduction; background"),
             R("SoK: Technical Implementation and Human Impact of Internet Privacy Regulations", "Eleanor Birrell, Jay Rodolitz, Angel Ding, Jenna Lee, Emily McReynolds, Jevan Hutson &amp; Ada Lerner", "2024 IEEE Symposium on Security and Privacy 673", "https://digitalcommons.law.uw.edu/faculty-articles/1104/", p="Introduction; discussion"),
@@ -318,23 +128,10 @@ CLASSES = [
         ],
     ),
     dict(
-        n=6, date="2026-09-29", title="Machine learning, part one", em="wow, this is going great",
-        short="Machine learning I",
-        layer="models",
-        tech="Neural networks &middot; training &middot; the data pipeline",
-        desc="Teams write their first neural network together, in the browser, in a shared editor: first a table, then a single neuron, then a trained model. The readings ask what machine learning can tell us about courts: whether Supreme Court outcomes are predictable, and what lawyers should know about &ldquo;playing with the data.&rdquo;",
-        agenda=[
-            "<b>Problem solving as logic.</b> The AND function as a truth table, then as a neuron.",
-            "<b>The group lab.</b> Each team gets a shared editor and works up from a table to a neuron to a training loop.",
-            "<b>Inside a vision model.</b> How a convolutional network reads a handwritten digit: convolution, flattening, dense layers, softmax.",
-            "<b>Predicting the Court.</b> Katz and coauthors, Stiglitz, and newer studies with large language models, side by side.",
-            "<b>The pipeline.</b> Lehr and Ohm's stages, and the legal choices hiding inside the technical ones.",
-        ],
-        demos=["ml-lab"],
-        prompts=[
-            "Katz and coauthors predict roughly seventy percent of outcomes correctly. Is that impressive? Compared with what baseline?",
-            "Lehr and Ohm separate &ldquo;playing with the data&rdquo; from the running model. Which stage deserves the most legal scrutiny?",
-        ],
+        n=6, date="2026-09-29", part="CS on law", title="Machine Learning (a)", nick="the &ldquo;wow, this is going great&rdquo; class", tech="neural networks; data pipeline to machine learning",
+        desc="What machine learning is: a short history of AI; the terms (model, weights, training, benchmarks, overfitting, fine-tuning); a group coding exercise that solves one problem three ways; a convolutional network that reads handwritten digits; and studies that predict Supreme Court decisions.",
+        sections=[("What is AI", 7), ("AI Practically", 34), ("Use case (SCOTUS)", 54), ("Backup slides", 68)],
+        backup=68,
         readings=[
             R("Artificial Intelligence Is Like a Perpetual Stew", "Nathan Reitinger", "73 Am. U. L. Rev. 1535 (2024)", "https://aulawreview.org/wp-content/uploads/2024/09/Reitinger.to_.Printer.pdf", p="1550&ndash;61"),
             R("Playing with the Data: What Legal Scholars Should Learn About Machine Learning", "David Lehr &amp; Paul Ohm", "51 U.C. Davis L. Rev. 653 (2017)", "https://lawreview.law.ucdavis.edu/sites/g/files/dgvnsk15026/files/media/documents/51-2_Lehr_Ohm.pdf", p="669&ndash;702"),
@@ -349,23 +146,10 @@ CLASSES = [
         ],
     ),
     dict(
-        n=7, date="2026-10-06", title="Machine learning, part two", em="uh oh",
-        short="Machine learning II",
-        layer="models",
-        tech="Memorization &middot; diffusion models &middot; similarity &middot; prompt injection",
-        desc="Do generative models copy? Students try to get an image model to reproduce a picture and run the result through 101 similarity tests, learning that computer similarity and legal similarity are different questions. Then they try to talk a guarded AI into giving up its password.",
-        agenda=[
-            "<b>What a model keeps.</b> A one-layer network trained on one kind of example and asked for another.",
-            "<b>Your image vs. ChatGPT's.</b> Groups make look-alikes and score them in simsim.",
-            "<b>Replication in diffusion models.</b> What Somepalli and coauthors found, and what the SSCD copy detector measures (and does not).",
-            "<b>Doctrine meets the metrics.</b> Substantial similarity, <i>Rogers v. Koons</i>, <i>Warhol</i>.",
-            "<b>Gandalf.</b> Prompt injection against a model guarding a secret, level by level.",
-        ],
-        demos=["simsim", "gandalf"],
-        prompts=[
-            "Cooper and Grimmelmann argue that a model that can reproduce its training data contains it. Do you agree? What follows if so?",
-            "simsim flags a pair as a likely copy. What would a court still need to know before calling it infringement?",
-        ],
+        n=7, date="2026-10-06", part="CS on law", title="Machine Learning (b)", nick="the &ldquo;uh oh&rdquo; class", tech="Internal state machines",
+        desc="Copyright basics (Article I, Section 8, Clause 8; 17 U.S.C. &sect;&sect; 102 and 106); where copyright problems arise in machine learning; whether models memorize, and how a diffusion-model paper measures copying; and using AI in legal writing.",
+        sections=[("Re-cap", 4), ("Copyright", 17), ("ML Problems", 24), ("Writing", 42)],
+        backup=None,
         readings=[
             R("Understanding and Mitigating Copying in Diffusion Models", "Gowthami Somepalli, Vasu Singla, Micah Goldblum, Jonas Geiping &amp; Tom Goldstein", "36 NeurIPS 47783 (2023)", "https://arxiv.org/abs/2305.20086"),
             R("The Files Are in the Computer: On Copyright, Memorization, and Generative AI", "A. Feder Cooper &amp; James Grimmelmann", "100 Chi.-Kent L. Rev. 141 (2025)", "https://scholarship.kentlaw.iit.edu/cklawreview/vol100/iss1/9/", p="156&ndash;99"),
@@ -381,23 +165,10 @@ CLASSES = [
         ],
     ),
     dict(
-        n=8, date="2026-10-13", title="Security, part one", em="encryption",
-        short="Security I",
-        layer="crypto",
-        tech="Ciphers &middot; hashing &middot; AES &middot; RSA &middot; Diffie&ndash;Hellman",
-        desc="How does encryption work, and can the government make you unlock your phone? Students brute-force a four-digit PIN, see why salted hashes slow an attacker down, encrypt with AES and RSA, and mix paint to understand key exchange. Then the crypto wars, key escrow, and whether the Fifth Amendment protects a password. (This class met online.)",
-        agenda=[
-            "<b>From Caesar to AES.</b> What a cipher is and what a key does.",
-            "<b>Brute force.</b> All ten thousand PINs in a blink, then slowed to a crawl with salted scrypt hashes.",
-            "<b>The toolkit.</b> Confidentiality, integrity, availability; symmetric and asymmetric encryption; Diffie&ndash;Hellman as paint mixing.",
-            "<b>The crypto wars.</b> Key escrow then and now: <i>Keys Under Doormats</i>.",
-            "<b>Compelled decryption.</b> Scheffler and Varia's games: when is entering a password testimony?",
-        ],
-        demos=["encryption"],
-        prompts=[
-            "Is unlocking with a password testimonial while unlocking with a face is not? What does the technology suggest the line should be?",
-            "Abelson and coauthors argue exceptional access is insecure by design. What evidence would change your mind?",
-        ],
+        n=8, date="2026-10-13", part="CS on law", title="Security (a)", nick="", tech="encryption",
+        desc="Encryption, in a notebook; the going-dark debate, from the 1990s crypto wars and the Clipper chip to <i>Apple v. FBI</i> and <i>Keys Under Doormats</i>; and compelled decryption under the Fifth Amendment. This class met online.",
+        sections=[("Encryption", 6), ("Going Dark", 10), ("Fifth Amendment", 73)],
+        backup=None,
         readings=[
             R("Compelled Decryption and the Fifth Amendment: Exploring the Technical Boundaries", "Aloni Cohen &amp; Sunoo Park", "32 Harv. J.L. &amp; Tech. 169 (2018)", "https://jolt.law.harvard.edu/assets/articlePDFs/v32/32HarvJLTech169.pdf"),
             R("Keys Under Doormats: Mandating Insecurity by Requiring Government Access to All Data and Communications", "Harold Abelson et al.", "1 J. Cybersecurity 69 (2015)", "https://doi.org/10.1093/cybsec/tyv009"),
@@ -414,23 +185,10 @@ CLASSES = [
         ],
     ),
     dict(
-        n=9, date="2026-11-05", title="Security, part two", em="hacking",
-        short="Security II",
-        layer="memory",
-        tech="Memory &middot; the call stack &middot; buffer overflows &middot; the CFAA",
-        desc="What is hacking, legally and technically? Students dial into a fictional 1986 computer and guess their way in, step through a buffer overflow byte by byte, and vote on a series of scenarios: is this hacking? The readings run from the Morris worm and &ldquo;Smashing the Stack&rdquo; to the Supreme Court's narrowing of the Computer Fraud and Abuse Act. (A make-up session, moved from October 20.)",
-        agenda=[
-            "<b>Dial-In 1986.</b> Connect to a machine you have no account on, reason out its password, look around. What crime, if any, did you commit?",
-            "<b>Smashing the stack.</b> An overflow that flips a variable, then one that hijacks the return address.",
-            "<b>Is this hacking?</b> An anonymous class poll on scenarios from scraping to password sharing.",
-            "<b>The CFAA over time.</b> Prosecutions by year, the Morris worm, and <i>Van Buren</i>'s gates.",
-            "<b>robots.txt.</b> An honor system for crawlers, and AI companies' bots, as an access control?",
-        ],
-        demos=["dialin-1986", "smash", "is-this-hacking"],
-        prompts=[
-            "After <i>Van Buren</i>, is ignoring a site's robots.txt access &ldquo;without authorization&rdquo;?",
-            "Thompson shows you cannot fully trust code you did not write yourself. What does that mean for evidence and for liability?",
-        ],
+        n=9, date="2026-11-05", part="CS on law", title="Security (b)", nick="", tech="Hacking",
+        desc="What counts as hacking: a dial-in to a simulated 1986 computer, hacker culture (Phrack, PoC||GTFO), a step-through of a stack-smashing attack, and a class poll. Then the CFAA: trespass to chattels, &ldquo;Reflections on Trusting Trust,&rdquo; the Morris worm, <i>Van Buren</i>, robots.txt, and federal computer-fraud prosecutions by year. (A make-up class, moved from October 20.)",
+        sections=[("Hacking (?)", 3), ("Van Buren", 23), ("Where do we go from here", 60)],
+        backup=None,
         readings=[
             R("Smashing the Stack for Fun and Profit", "Aleph One", "Phrack, vol. 7, no. 49, file 14 (1996)", "https://phrack.org/issues/49/smashing-the-stack-for-fun-and-profit"),
             R("The Internet Worm Program: An Analysis", "Eugene H. Spafford", "19 ACM SIGCOMM Comput. Commc'n Rev. 17 (1989)", "https://dl.acm.org/doi/10.1145/66093.66095", p="17&ndash;24, 43&ndash;45"),
@@ -445,17 +203,192 @@ CLASSES = [
     ),
 ]
 
+# Cases and papers on the slides that are not on the reading list.
+DISCUSSED = {
+    5: [R("The Cost of Reading Privacy Policies", "Aleecia M. McDonald &amp; Lorrie Faith Cranor", "4 I/S: J.L. &amp; Pol'y for Info. Soc'y 543 (2008)", "https://kb.osu.edu/handle/1811/72839")],
+    9: [R("Van Buren v. United States", "", "593 U.S. 374 (2021)", "https://www.supremecourt.gov/opinions/20pdf/593us2r42_n7ip.pdf")],
+}
+for _c in CLASSES:
+    _c["discussed"] = DISCUSSED.get(_c["n"], [])
+
+# ---------------------------------------------------------------------------
+# Demos, notebooks, activities, and media used in class.
+#   kind: demo (runs on this site), notebook, site (a live site), activity
+#         (in the room), video.
+#   slides: where it appears in the lecture's deck; at: the slide it is
+#   introduced on. slides=[] means it is not on the slides (from the
+#   course's week folder; see `folder`).
+#   what: what it is. why: why it is in the lecture, from the slides.
+# ---------------------------------------------------------------------------
+ITEMS = [
+    dict(id="peek-inside", kind="demo", lecture=1, slides=list(range(57, 63)), at=60,
+         title="Peek inside <code>print(\"hi\")</code>", plain='Peek inside print("hi")',
+         what="Python code that takes one line, <code>print(\"hi\")</code>, apart: the source code, the bytecode it compiles to (as bytes and as bits), the disassembled instructions, and the result of running it.",
+         why="The stack slides run from hardware up to software. This code shows those layers for one real line of Python. Slide 62 notes that the &ldquo;assembly&rdquo; is Python bytecode, not real machine assembly.",
+         origin="The code is on slides 60&ndash;62 and ran in Colab in class. On this site it is a notebook (transcribed from the slides) and an in-browser version, built for this site, that takes apart any line you type.",
+         href="demos/peek-inside/", notebook="01-peek-inside", shot="peek-inside"),
+    dict(id="inspect", kind="activity", lecture=1, slides=[75], at=75,
+         title="Edit a web page in the browser", plain="Edit a web page in the browser",
+         what="A <i>New York Times</i> page whose text was changed in the browser's developer tools.",
+         why="Slide 75 follows the applications layer of the stack. Editing the page shows that a web page is code your browser renders, and that you can change your own copy of it.",
+         how="In any browser, right-click a page, choose Inspect, and edit the text in the panel that opens. Reloading the page undoes the edit."),
+    dict(id="spoons", kind="activity", lecture=1, slides=[80, 81, 82], at=80,
+         title="Spoons, as an algorithm", plain="Spoons, as an algorithm",
+         what="The card game Spoons written as two algorithms: <i>Spoons</i> (the full game) and <i>PlayRound</i> (one player's actions during a round).",
+         why="Slides 80&ndash;82 (&ldquo;spoons: CS explained&rdquo;) end the stack section by writing a familiar game as exact steps, which is what an algorithm is.",
+         how="A deck of cards, and one spoon fewer than the number of players."),
+    dict(id="data-basics", kind="notebook", lecture=2, slides=[13], at=13,
+         title="Data Basics", plain="Data Basics (notebook)",
+         what="A Colab notebook: Python expressions and types, variables, booleans, and conditional statements, ending with a COMPAS example.",
+         why="Linked on slide 13 with a short link and a QR code, in the Data Basics part of the agenda (&ldquo;What do programmers do?&rdquo;). The COMPAS section that follows uses the same building blocks.",
+         notebook="02-data-basics", colab="https://colab.research.google.com/drive/18Y2O1fqZEeNZWStJpNscy-ez6nZQ81KQ?usp=sharing",
+         short="https://tinyurl.com/3r7bumn9", shot="data-basics"),
+    dict(id="pass-the-ball", kind="demo", lecture=2, slides=[14], at=14,
+         title="Pass-the-Ball", plain="Pass-the-Ball",
+         what="The program for slide 14: four people take turns holding a ball, and the program prints who has it each round. Two versions from the course files: <code>v.py</code>, and <code>v_correct.py</code>, the same algorithm wrapped in checks.",
+         why="Slide 14 asks for a program that produces the outputs shown and says the game is fair. Running the program tests that claim before the COMPAS section.",
+         href="demos/pass-the-ball/", shot="pass-the-ball"),
+    dict(id="dbms", kind="notebook", lecture=3, slides=[7, 22], at=7,
+         title="DBMS", plain="DBMS (notebook)",
+         what="A Colab notebook: how to communicate with a database; SELECT and filtering statements; a wine-label dataset (getting data with SQL, analyzing it in Python); and a &ldquo;cookie survey&rdquo; that is re-identified by joining it to an identified table.",
+         why="Linked on slide 7 with a short link and a QR code, at the start of the DBMS section. Slide 22 (&ldquo;Inner Join: ipynb &rarr; how easy is it?&rdquo;) returns to it for the join.",
+         notebook="03-databases", colab="https://colab.research.google.com/drive/1pU8LvI8VoyaepEmPottVHWQZr53QzOrJ?usp=sharing",
+         short="https://tinyurl.com/4tu2azfr", shot="dbms"),
+    dict(id="reidentify", kind="demo", lecture=3, slides=[22], at=22,
+         title="Re-identify the survey", plain="Re-identify the survey",
+         what="The notebook's join, as a short SQL exercise in the browser: an &ldquo;anonymous&rdquo; survey and an identified registry, joined on ZIP code, gender, and date of birth. Built for this site from the notebook's tables.",
+         why="Slide 22 asks how easy the join is. This version runs the same queries without opening Colab.",
+         href="demos/reidentify/", shot="reidentify"),
+    dict(id="hello-localhost", kind="demo", lecture=4, slides=list(range(13, 35)), at=16,
+         title="Hello, localhost", plain="Hello, localhost (Wireshark replay)",
+         what="A replay of the Wireshark capture from class (in the course's week 4 folder): a nine-line web page served from a laptop with <code>python3 -m http.server</code> and loaded in a browser.",
+         why="Slides 13&ndash;34 follow one page load: the server on the laptop, the TCP three-way handshake, the HTTP GET request, and the response. The replay shows the same packets one at a time.",
+         href="demos/hello-localhost/", shot="hello-localhost"),
+    dict(id="pizza", kind="demo", lecture=4, slides=[55], at=55,
+         title="Pizza poll", plain="Pizza poll (Section 230)",
+         what="The poll used in class (a Flask app, in the course's week 4 folder). Students rank pizzas on their phones. It has four versions: (1) a fixed list of four pizzas; (2) an open list, where voters type in options that then stay for everyone; (3) the open list, where each new option has a one-in-three chance of being rejected at random; and (4) the fixed list, ranked by a formula that gives Hawaiian ten times the weight of the others.",
+         why="Linked on slide 55 with a short link and a QR code, after the text of &sect;&nbsp;230(c) and before <i>Roommates.com</i>. The app's README says each of the four versions is built around a holding in Section 230 case law on when a platform is responsible for content a user supplied, with <i>Roommates.com</i> as the reference case. Slide 60 gives that holding for drop-down selectors and for filtering. Slide 65, the conclusion: &ldquo;Small technical changes have large impacts on legal outcomes.&rdquo;",
+         classlink="https://tinyurl.com/3tdjsh8v",
+         href="demos/pizza/", repo="https://github.com/nathanReitinger/roommates.com-demo", shot="pizza"),
+    dict(id="wayback-roommates", kind="site", lecture=4, slides=[57, 58, 59], at=57,
+         title="Roommates.com in the Wayback Machine", plain="Roommates.com (Wayback Machine)",
+         what="The Internet Archive's captures of roommates.com.",
+         why="Slide 57 shows the Wayback Machine's calendar for roommates.com, and slides 58&ndash;59 show the archived site, including the profile form with drop-down menus. Slide 60 states the holding: the required drop-down selector lost &sect;&nbsp;230 immunity.",
+         ext="https://web.archive.org/web/2007*/roommates.com", frame="https://web.archive.org/web/2007/http://www.roommates.com/", shot="wayback-roommates"),
+    dict(id="panopti", kind="demo", lecture=5, slides=list(range(63, 69)), at=63,
+         title="Panopti", plain="Panopti (GDPR demo)",
+         what="A mock online store (a Flask app, in the course's week 5 folder) with a data panel that shows what the store records and infers about you while you shop. Its README describes it as a two-version demonstration of online profiling, built to show the two waves of privacy law as framed by Ari Waldman (a reading for this class). Version 1 uses notice and choice; version 2 adds GDPR-style rights: access (with a PDF report), rectification, erasure, portability, and objection.",
+         why="Linked on slide 63 (&ldquo;GDPR: demo&rdquo;) with a short link and a QR code. Slides 64&ndash;67 ask which version has more privacy and what role law should play; slide 68 summarizes.",
+         classlink="https://tinyurl.com/msfaupcr",
+         href="demos/panopti/", repo="https://github.com/nathanReitinger/privacyWaves", shot="panopti"),
+    dict(id="ml-lab", kind="demo", lecture=6, slides=list(range(38, 44)), at=38,
+         title="Group Python lab", plain="Group Python lab",
+         what="A classroom coding app (a Flask app, in the course's week 6 folder). Each group opens a link, names itself, and gets a Python editor with a Run button; the instructor gets a roster of every group and can open and run any group's code on the projector. The assignments go from a hardcoded truth table (1), to a neuron with weights set by hand (2), to a neuron that learns its weights (3).",
+         why="Slides 38, 40, and 42 send the room to the lab for problems 1, 2, and 3. Slides 39, 41, and 43 mark what each approach achieves: neither scale nor knowledge, then scale, then both.",
+         classlink="https://tinyurl.com/msfaupcr",
+         href="demos/ml-lab/", repo="https://github.com/nathanReitinger/ML-basics-groupCoding", shot="ml-lab"),
+    dict(id="simsim", kind="site", lecture=7, slides=[], at=None, folder="week 7",
+         title="simsim", plain="simsim (image similarity)",
+         what="A tool that compares two images with many similarity tests, from file hashes and perceptual hashes to the SSCD copy detector, in the browser.",
+         why="Not linked from the slides; it is in the course's week 7 folder. Slide 38's group exercise asks how to tell whether an image copies yours without a person looking at it, and slides 40&ndash;41 quote the SSCD-based measure of copying from Somepalli et al.",
+         ext="https://nathanreitinger.github.io/simsim/", repo="https://github.com/nathanReitinger/simsim", frame="https://nathanreitinger.github.io/simsim/", shot="simsim"),
+    dict(id="gandalf", kind="site", lecture=7, slides=[], at=None, folder="week 7",
+         title="Gandalf", plain="Gandalf (prompt injection)",
+         what="A rebuild of Lakera's 2023 prompt-injection game. A model knows a password, and each level adds a defense against revealing it.",
+         why="Not linked from the slides; it is in the course's week 7 folder. Its README describes it as a replacement for a class exercise in which a model knows a secret and guardrails try to hide it.",
+         ext="https://gandalf.nathan-reitinger.workers.dev", repo="https://github.com/nathanReitinger/gandalf", frame="https://gandalf.nathan-reitinger.workers.dev"),
+    dict(id="encryption", kind="notebook", lecture=8, slides=[9], at=9,
+         title="Encryption", plain="Encryption (notebook)",
+         what="A Colab notebook: physical locks and cipher text; why a four-digit PIN can be secure; threat models and principles of security; symmetric and asymmetric encryption; and how two people share a key over a public channel.",
+         why="Linked on slide 9 with a short link, in the Encryption part of the agenda, before the going-dark debate and the Fifth Amendment.",
+         notebook="08-encryption", colab="https://colab.research.google.com/drive/1tniWGcrrxqIcBOLw0FdOmnI3Jw_VCZDL#scrollTo=RX8pwJxtY1rr",
+         short="https://tinyurl.com/mryv8rye", shot="encryption"),
+    dict(id="whittaker", kind="video", lecture=8, slides=list(range(20, 65)), at=20,
+         title="AI, Encryption, and the Sins of the 90s", plain="Meredith Whittaker, NDSS 2024 keynote",
+         what="Meredith Whittaker's keynote at the NDSS Symposium 2024 (YouTube, NDSS Symposium channel).",
+         why="The timeline on slides 20&ndash;64 (the crypto wars, the ad-funded internet, secret surveillance exposed, the AI boom) links each entry to the point in the talk where it comes up. The syllabus lists the talk under Media for this class.",
+         yt="XA2fRRO4qug"),
+    dict(id="dialin-1986", kind="site", lecture=9, slides=[4], at=4,
+         title="Dial-In 1986", plain="Dial-In 1986",
+         what="A simulated 1986 computer that you dial into from a terminal.",
+         why="Linked on slide 4 (&ldquo;Computing, in the mid-80s&rdquo;) with a short link, at the start of the Hacking (?) section. Slide 5 asks: what is a &ldquo;hack&rdquo;?",
+         ext="https://nathanreitinger.github.io/dialin-1986/", repo="https://github.com/nathanReitinger/dialin-1986",
+         frame="https://nathanreitinger.github.io/dialin-1986/", short="https://tinyurl.com/3acjccvc", shot="dialin-1986"),
+    dict(id="smash", kind="site", lecture=9, slides=[17, 18, 19, 20, 21], at=18,
+         title="Stack Smash Stepper", plain="Stack Smash Stepper",
+         what="A step-by-step buffer overflow: an overflow that changes a variable, then one that overwrites the return address.",
+         why="Linked on slide 18, after an excerpt of Aleph One's &ldquo;Smashing the Stack for Fun and Profit&rdquo; (slide 17). Slides 19&ndash;21 ask: was that hacking? Did the &ldquo;user&rdquo; lack permission? Would it violate the CFAA?",
+         ext="https://nathanreitinger.github.io/smash/", repo="https://github.com/nathanReitinger/smash",
+         frame="https://nathanreitinger.github.io/smash/", short="https://tinyurl.com/3dtmz8bm", shot="smash"),
+    dict(id="is-this-hacking", kind="demo", lecture=9, slides=[22, 59], at=22,
+         title="Is it a hack? (class poll)", plain="Is it a hack? (class poll)",
+         what="The class poll (a Flask app, in the course's week 9 folder): an anonymous yes-or-no poll made for phones. After a warm-up question, each student sees one scenario per screen, each asking whether it is hacking. The instructor's dashboard counts the answers and groups the results by theme.",
+         why="Slide 22 (&ldquo;Poll: Is it a hack?&rdquo;) linked the poll, and slide 59 (&ldquo;Poll: Results&rdquo;) linked the results page. The address on the slides, is-this-hacking.vercel.app, now returns an error, so this site links to the copy that runs in your browser.",
+         classlink="https://is-this-hacking.vercel.app/",
+         href="demos/is-this-hacking/", shot="is-this-hacking"),
+]
+ITEM = {d["id"]: d for d in ITEMS}
+
+# ---------------------------------------------------------------------------
+# Links on the slides. Labels are written from the slide or the target page.
+#   status "class": a link that worked only during class (a temporary server).
+#   item: the demo or notebook that link leads to on this site.
+#   href: where the link should actually go, when the slide's text is cut off
+#   or the slide's link carries an account-specific parameter.
+#   skip: shown on the slide as code or as an example, not a link to visit.
+# ---------------------------------------------------------------------------
+LINKS = {
+    # lecture 7, slide 21: the link sits on a single small word the PDF does not report under its box
+    "https://www.law.cornell.edu/definitions/uscode.php?width=840&height=800&iframe=true&def_id=17-USC-1293601206-364936160&term_occur=999&term_src=title:17:chapter:1:section:106":
+        dict(label="Definition of \u201cpublicly\u201d (Title 17, Cornell LII)"),
+    "https://www.youtube.com/watch?v=5rtKoKFGFSM": dict(label="Babbage's Analytical Engine (Computerphile, YouTube)"),
+    "https://blog.smartbuildingsacademy.com/what-is-the-tcp-ip-stack": dict(label="What is the TCP/IP stack? (Smart Buildings Academy)"),
+    "https://api.anthropic.com/v1/messages": dict(skip="An API request shown as code on the slide, not a page to visit."),
+    "https://wikileaks.org/DKIM-Verification.html": dict(label="DKIM verification (WikiLeaks)"),
+    "https://colab.research.google.com/drive/18Y2O1fqZEeNZWStJpNscy-ez6nZQ81KQ?usp=sharing": dict(label="Data Basics notebook (Google Colab)", item="data-basics"),
+    "https://tinyurl.com/3r7bumn9": dict(label="Short link to the Data Basics notebook", item="data-basics"),
+    "https://colab.research.google.com/drive/1pU8LvI8VoyaepEmPottVHWQZr53QzOrJ?usp=sharing": dict(label="DBMS notebook (Google Colab)", item="dbms"),
+    "https://tinyurl.com/4tu2azfr": dict(label="Short link to the DBMS notebook", item="dbms"),
+    "https://www.uscourts.gov/statistics-": dict(label="Caseload statistics data tables (U.S. Courts)", href="https://www.uscourts.gov/statistics-reports/caseload-statistics-data-tables"),
+    "https://tinyurl.com/3tdjsh8v": dict(label="Short link to the pizza poll", item="pizza", status="class"),
+    "https://selected-crawdad-loved.ngrok-free.app": dict(label="Scheduling form for the class", status="class"),
+    "https://tinyurl.com/yc7ky9uy": dict(label="Short link to the scheduling form", status="class"),
+    "https://timesmachine.nytimes.com/timesmachine/1899/08/18/102499729.pdf?pdf_redirect=true&ip=0": dict(label="<i>The New York Times</i>, Aug. 18, 1899, p. 7 (TimesMachine; subscription)"),
+    "https://www.newspapers.com/clip/85056921/the-chattanooga-news/": dict(label="<i>The Chattanooga News</i>, Apr. 10, 1918, p. 2 (Newspapers.com clipping)"),
+    "https://stroller-coastal-earthly.ngrok-free.dev/": dict(label="Address of the class server", status="class"),
+    "https://stroller-coastal-earthly.ngrok-free.dev": dict(label="Address of the class server", status="class"),
+    "https://tinyurl.com/msfaupcr": dict(label="Short link to the class server", status="class"),
+    "https://help.openai.com/en/articles/7842364-how-chatgpt-and-our-foundation-models-are-developed": dict(label="How ChatGPT and our foundation models are developed (OpenAI Help Center)"),
+    "https://james.grimmelmann.net/courses/ip2023F/publicity.pdf": dict(label="Right of publicity, course materials (James Grimmelmann, PDF)"),
+    "https://colab.research.google.com/drive/1tniWGcrrxqIcBOLw0FdOmnI3Jw_VCZDL?authuser=1#scrollTo=RX8pwJxtY1rr": dict(label="Encryption notebook (Google Colab)", item="encryption", href="https://colab.research.google.com/drive/1tniWGcrrxqIcBOLw0FdOmnI3Jw_VCZDL#scrollTo=RX8pwJxtY1rr"),
+    "https://tinyurl.com/mryv8rye": dict(label="Short link to the Encryption notebook", item="encryption"),
+    "https://nathanreitinger.github.io/dialin-1986/": dict(label="Dial-In 1986", item="dialin-1986"),
+    "https://tinyurl.com/3acjccvc": dict(label="Short link to Dial-In 1986", item="dialin-1986"),
+    "https://phrack.org/issues/72/introduction_md#---hacker-evolution": dict(label="<i>Phrack</i> issue 72, introduction"),
+    "https://github.com/angea/pocorgtfo/blob/master/contents/articles/05-12.pdf": dict(label="PoC||GTFO 5:12, &ldquo;A cryptographer and a binarista walk into a bar&rdquo; (PDF, GitHub)"),
+    "https://nathanreitinger.github.io/smash/": dict(label="Stack Smash Stepper", item="smash"),
+    "https://tinyurl.com/3dtmz8bm": dict(label="Short link to the Stack Smash Stepper", item="smash"),
+    "https://is-this-hacking.vercel.app/": dict(label="Class poll (is-this-hacking.vercel.app, now returns an error)", item="is-this-hacking", status="down"),
+    "https://is-this-hacking.vercel.app": dict(label="Class poll (is-this-hacking.vercel.app, now returns an error)", item="is-this-hacking", status="down"),
+    "https://is-this-hacking.vercel.app/instructor#results": dict(label="Poll results page (now returns an error)", item="is-this-hacking", status="down"),
+    "https://www.<website>.com/robots.txt": dict(skip="A placeholder address in an example robots.txt."),
+}
+LINK_PREFIX = {  # labels for families of links
+    "https://www.law.cornell.edu/definitions/uscode.php": "17 U.S.C. definition (Cornell LII)",
+    "https://youtu.be/XA2fRRO4qug": "AI, Encryption, and the Sins of the 90s (YouTube)",
+}
+
 PRESENTATIONS = dict(
     dates=["2026-10-27", "2026-11-10", "2026-11-17", "2026-11-24"],
-    title="Research presentations",
-    desc="The last four sessions belong to the students. Each presents a paper in progress for fifteen minutes, then takes questions from the room. The presentations double as a workshop: drafts are due the same week, and the questions feed directly into revisions.",
+    title="Student presentations",
+    desc="Classes 10 through 13 were student presentations of their papers, in an academic format: a presentation followed by questions. There are no lecture slides for these sessions.",
 )
 
 DEADLINES = [
     ("2026-08-25", "First class", ""),
-    ("2026-09-22", "Topic approved", "1&ndash;2 paragraph proposal"),
-    ("2026-10-27", "Presentations begin", "15 min + Q&amp;A"),
-    ("2026-11-10", "First draft due", "full draft for feedback"),
+    ("2026-09-22", "Topic proposal due", "one to two paragraphs"),
+    ("2026-10-27", "Presentations begin", ""),
+    ("2026-11-10", "First draft due", ""),
     ("2026-12-04", "Final paper due", "7,000+ words"),
 ]
 
@@ -478,12 +411,13 @@ GROUND_RULES = [
     "<b>Attendance.</b> Expected, except for illness or other persuasive reasons. One absence is excused.",
 ]
 
+# The paper types on slide 62 of lecture 3 (and slides 33-39 of lecture 1).
 PAPER_TYPES = [
-    ("Qualitative", "Doctrinal or theoretical analysis of a legal question a technology raises."),
-    ("Quantitative", "Measure something with data: court filings, privacy policies, model outputs."),
-    ("Translation", "Explain a technology accurately to a legal audience and show what follows."),
-    ("Tool", "Build something (a demo, a scraper, a checker) and write up what it shows."),
-    ("Measurement", "Audit a system in the world, such as tracking on a set of sites, and report."),
+    ("Qualitative", "What does &ldquo;Jerry&rdquo; think of &ldquo;curtilage&rdquo;: anecdotal, &ldquo;representative&rdquo; sort-of."),
+    ("Quantitative", "Predicting SCOTUS opinions; diff-in-diff (exogenous effect); regressions."),
+    ("Translation", "Here is a technology the legal world doesn't know about, or is wrong about; let me correct that (see Paul Ohm)."),
+    ("Tool", "Here is a tool I built to solve a legal problem (Grimmelmann, Lawsky)."),
+    ("Measurement", "Document a phenomenon."),
 ]
 
 ABSTRACT = (
@@ -503,13 +437,3 @@ ABSTRACT_2 = (
     "substantial research paper satisfying the writing requirement. No prior background in computer science is "
     "expected, though students should be willing to engage with computational concepts and empirical methods."
 )
-
-
-# Cases and papers taken up in class without being assigned. Shown on the
-# class pages only, so the syllabus page stays exactly the syllabus.
-DISCUSSED = {
-    5: [R("The Cost of Reading Privacy Policies", "Aleecia M. McDonald &amp; Lorrie Faith Cranor", "4 I/S: J.L. &amp; Pol'y for Info. Soc'y 543 (2008)", "https://kb.osu.edu/handle/1811/72839")],
-    9: [R("Van Buren v. United States", "", "593 U.S. 374 (2021)", "https://www.supremecourt.gov/opinions/20pdf/593us2r42_n7ip.pdf")],
-}
-for _c in CLASSES:
-    _c["discussed"] = DISCUSSED.get(_c["n"], [])

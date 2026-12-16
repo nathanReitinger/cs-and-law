@@ -3,106 +3,84 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Peek inside print("hi") (notebook) &middot; CS&amp;Law</title>
-<meta name="description" content="One line of Python, taken apart: source, bytecode, bits, assembly, execution. A notebook from CS&amp;Law, readable here or runnable in Colab.">
+<title>Peek inside print(“hi”) (notebook) &middot; CS&amp;Law</title>
+<meta name="description" content="Python code that takes one line, print(&quot;hi&quot;), apart: the source code, the bytecode it compiles to (as bytes and as bits), the disassembled instructions, and the result of running it.">
 <meta name="author" content="Nathan Reitinger">
-<meta property="og:title" content="Peek inside print(&quot;hi&quot;) (notebook) · CS&amp;Law">
-<meta property="og:description" content="One line of Python, taken apart: source, bytecode, bits, assembly, execution. A notebook from CS&amp;Law, readable here or runnable in Colab.">
+<meta property="og:title" content="Peek inside print(“hi”) (notebook) · CS&amp;Law">
+<meta property="og:description" content="Python code that takes one line, print(&quot;hi&quot;), apart: the source code, the bytecode it compiles to (as bytes and as bits), the disassembled instructions, and the result of running it.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://nathanreitinger.github.io/cs-and-law/assets/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f3efe6">
+<meta name="theme-color" content="#fffaf2">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="../assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../assets/fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/site.css">
-<script>(function(){try{var t=localStorage.getItem('cslaw-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-<link rel="stylesheet" href="../assets/css/nb.css">
+<link rel="preload" href="../assets/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css?v=c9e975df">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('cslaw-theme');}catch(e){}if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)d.setAttribute('data-theme',t);if(/[?&]embed=1/.test(location.search))d.classList.add('is-embed');d.classList.remove('no-js');d.classList.add('js');})();</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-head"><div class="wrap">
-  <a class="logo" href="../" aria-label="CS&amp;Law home"><span class="logo__mark">CS<i>&amp;</i>Law</span><span class="logo__meta">BUSCOM 615 / Fall 2026</span></a>
-  <nav class="nav" aria-label="Site">
-    <a href="../#course"><span class="n">01</span>Course</a>
-    <a href="../demos/" aria-current="page"><span class="n">02</span>Demo Lab</a>
-    <a href="../syllabus.html"><span class="n">03</span>Syllabus</a>
-    <a href="../teach.html"><span class="n">04</span>Teach it</a>
-  </nav>
+<header class="site-head"><div class="wrap site-head__in">
+  <a class="logo" href="../" aria-label="CS&amp;Law, home"><span class="logo__mark">CS&amp;Law</span></a>
+  <nav class="nav" id="site-nav" aria-label="Site"><a href="../index.html#lectures">Lectures</a><a href="../demos/">Demos</a><a href="../notebooks/" aria-current="page">Notebooks</a><a href="../syllabus.html">Syllabus</a><a href="../teach.html">Teaching</a></nav>
   <div class="head-tools">
-    <span class="clock" data-clock title="Local time where the seminar meets">Chicago <b>--:--:--</b></span>
-    <button class="theme-toggle" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 0 0 13V1.5Z" fill="currentColor"/><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
-    <button class="menu-btn" type="button" aria-expanded="false">Menu</button>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1"/></g></svg></button>
+    <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span></span><span></span></button>
   </div>
 </div></header>
 <main id="main">
-<div class="dbar"><div class="wrap">
-  <div><div class="dbar__k"><a href="../demos/">Demo Lab</a> &middot; <a href="../classes/01.html">&sect;01 Law on law</a> &middot; Notebook</div><div class="dbar__t">Peek inside print("hi")</div></div>
-  <div class="dbar__acts"><a class="btn btn--hl" href="https://colab.research.google.com/github/nathanReitinger/cs-and-law/blob/main/notebooks/01-peek-inside.ipynb" target="_blank" rel="noopener">Open in Colab &nearr;</a><a class="btn" href="01-peek-inside.ipynb" download>Download .ipynb</a></div>
-</div></div>
-<div class="wrap nb-wrap"><div class="nbview"><div class="cell border-box-sizing text_cell rendered" id="cell-id=c000"><div class="prompt input_prompt">
-</div><div class="inner_cell">
-<div class="text_cell_render border-box-sizing rendered_html">
-<h1 id="Peek-inside-print(%22hi%22)">Peek inside print("hi")<a class="anchor-link" href="#Peek-inside-print(%22hi%22)">¶</a></h1><p>From <strong>Computer Science and the Law</strong> (class 1), a seminar designed and taught by Nathan Reitinger at Northwestern Pritzker School of Law, Fall 2026. Course site: <a href="https://nathanreitinger.github.io/cs-and-law/">https://nathanreitinger.github.io/cs-and-law/</a></p>
-<p><a href="https://colab.research.google.com/github/nathanReitinger/cs-and-law/blob/main/notebooks/01-peek-inside.ipynb"><img alt="Open In Colab" src="https://colab.research.google.com/assets/colab-badge.svg"/></a></p>
-</div>
-</div>
-</div>
-<div class="cell border-box-sizing text_cell rendered" id="cell-id=c001"><div class="prompt input_prompt">
-</div><div class="inner_cell">
-<div class="text_cell_render border-box-sizing rendered_html">
-<p>One line of Python, all the way down the stack. Run the cell, then change <code>source</code> to anything you like (try <code>print(2 + 2)</code> or <code>x = 'law'</code>) and run it again.</p>
-<ol>
-<li><strong>Source code</strong>: what a person writes.</li>
-<li><strong>Object code</strong>: the bytecode Python compiles it into, as raw bytes.</li>
-<li><strong>Bits</strong>: the same bytes, written as ones and zeros.</li>
-<li><strong>Assembly</strong>: the bytes translated back into named instructions (<code>LOAD_NAME</code>, <code>CALL</code>, ...).</li>
-<li><strong>Running it</strong>.</li>
-</ol>
-</div>
-</div>
-</div>
-<div class="cell border-box-sizing code_cell rendered" id="cell-id=c002">
-<div class="input">
-<div class="prompt input_prompt">In [1]:</div>
-<div class="inner_cell">
-<div class="input_area">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">dis</span>
+<section class="phead phead--nb"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="./">Notebooks</a><span>/</span><span>Peek inside print(&ldquo;hi&rdquo;)</span></nav>
+  <p class="label">Notebook &middot; Lecture 01, slides 57&ndash;62 &middot; 2 cells</p>
+  <h1>Peek inside print(&ldquo;hi&rdquo;)</h1>
+  <p class="lede">Python code that takes one line, <code>print("hi")</code>, apart: the source code, the bytecode it compiles to (as bytes and as bits), the disassembled instructions, and the result of running it.</p>
+  <p class="nb-why"><span class="k">Why it is shown</span>The stack slides run from hardware up to software. This code shows those layers for one real line of Python. Slide 62 notes that the &ldquo;assembly&rdquo; is Python bytecode, not real machine assembly.</p>
+  <div class="acts"><a class="btn btn--accent" href="https://colab.research.google.com/github/nathanReitinger/cs-and-law/blob/main/notebooks/01-peek-inside.ipynb" target="_blank" rel="noopener">Open in Colab <span class="ext" aria-hidden="true">&nearr;</span></a><a class="btn" href="01-peek-inside.ipynb" download>Download .ipynb</a><a class="btn btn--ghost" href="../demos/peek-inside/">In-browser version <span class="arr" aria-hidden="true">&rarr;</span></a><a class="btn btn--ghost" href="../classes/01.html#s60">In the slides <span class="arr" aria-hidden="true">&rarr;</span></a></div>
+  <p class="micro muted">Transcribed from slides 60&ndash;62 of lecture 1. In class, the code ran in a new Colab notebook; no link to that notebook was shared.</p>
+</div></section>
+<section class="nbv" id="nbv" data-count="2"><div class="wrap">
+  <div class="nbv-bar">
+    <div class="seg" role="group" aria-label="View"><button type="button" data-mode="step" aria-pressed="true">Step through</button><button type="button" data-mode="all" aria-pressed="false">All cells</button></div>
+    <div class="nbv-step">
+      <button class="btn btn--sm" type="button" data-nb="prev">&larr; Previous</button>
+      <span class="nbv-count" id="nbv-count">2 cells</span>
+      <button class="btn btn--sm btn--accent" type="button" data-nb="next">Next cell &rarr;</button>
+    </div>
+    <span class="nbv-keys">&larr; &rarr; keys</span>
+    <a class="btn btn--sm btn--ghost nbv-dl" href="01-peek-inside.ipynb" download>Download .ipynb</a>
+    <div class="nbv-prog" aria-hidden="true"><i id="nbv-prog"></i></div>
+  </div>
+  <div class="nbv-grid">
+    <div></div>
+    <div class="nbv-cells" id="nbv-cells"><section class="cell cell--md" id="cell-1" data-i="1"><span class="cell__n" aria-hidden="true">1</span><div class="cell__md"><p>Code from lecture 1 (slides 60–62), transcribed from the slides. In class it ran in a new Colab notebook; no link to that notebook was shared.</p>
+<p>The saved output below comes from Python 3.13 and matches the output on the slides. Other Python versions produce slightly different bytecode.</p>
+</div></section>
+<section class="cell cell--code" id="cell-2" data-i="2"><span class="cell__n" aria-hidden="true">2</span><div class="cell__in"><span class="cell__ex">[1]</span><pre class="code hl"><code><span class="kn">import</span><span class="w"> </span><span class="nn">dis</span>
 
-<span class="n">source</span> <span class="o">=</span> <span class="s1">'print("hi")'</span>
+<span class="n">source</span> <span class="o">=</span> <span class="s1">&#39;print(&quot;hi&quot;)&#39;</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"1) SOURCE CODE"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;1) SOURCE CODE&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
 
-<span class="n">code</span> <span class="o">=</span> <span class="nb">compile</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="s2">"&lt;string&gt;"</span><span class="p">,</span> <span class="s2">"exec"</span><span class="p">)</span>
+<span class="n">code</span> <span class="o">=</span> <span class="nb">compile</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="s2">&quot;&lt;string&gt;&quot;</span><span class="p">,</span> <span class="s2">&quot;exec&quot;</span><span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">2) OBJECT CODE (raw bytecode bytes)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">2) OBJECT CODE (raw bytecode bytes)&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">code</span><span class="o">.</span><span class="n">co_code</span><span class="p">)</span>
 
 <span class="c1"># Bytes are just bits (1s and 0s) grouped into chunks of 8.</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">2b) OBJECT CODE (bits)"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">byte</span><span class="si">:</span><span class="s2">08b</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">byte</span> <span class="ow">in</span> <span class="n">code</span><span class="o">.</span><span class="n">co_code</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">2b) OBJECT CODE (bits)&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39; &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">byte</span><span class="si">:</span><span class="s1">08b</span><span class="si">}</span><span class="s1">&#39;</span> <span class="k">for</span> <span class="n">byte</span> <span class="ow">in</span> <span class="n">code</span><span class="o">.</span><span class="n">co_code</span><span class="p">))</span>
 
-<span class="c1"># "Assembly" translates the raw bytes into instructions (LOAD_NAME, CALL, ...).</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">3) ASSEMBLY (disassembly)"</span><span class="p">)</span>
+<span class="c1"># &quot;Assembly&quot; takes the raw bytes and translates them into</span>
+<span class="c1"># instructions for the CPU (LOAD_NAME, CALL, etc).</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">3) ASSEMBLY (disassembly)&quot;</span><span class="p">)</span>
 <span class="n">dis</span><span class="o">.</span><span class="n">dis</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">4) ACTUALLY RUNNING IT"</span><span class="p">)</span>
-<span class="n">exec</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-</div>
-<div class="output_wrapper">
-<div class="output">
-<div class="output_area">
-<div class="prompt"></div>
-<div class="output_subarea output_stream output_stdout output_text">
-<pre>1) SOURCE CODE
-print("hi")
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">4) ACTUALLY RUNNING IT&quot;</span><span class="p">)</span>
+<span class="n">exec</span><span class="p">(</span><span class="n">code</span><span class="p">)</span></code></pre></div><div class="cell__out"><pre class="out out--stream">1) SOURCE CODE
+print(&quot;hi&quot;)
 
 2) OBJECT CODE (raw bytecode bytes)
-b'\x95\x00\\\x00"\x00S\x005\x01\x00\x00\x00\x00\x00\x00 \x00g\x01'
+b&#x27;\x95\x00\\\x00&quot;\x00S\x005\x01\x00\x00\x00\x00\x00\x00 \x00g\x01&#x27;
 
 2b) OBJECT CODE (bits)
 10010101 00000000 01011100 00000000 00100010 00000000 01010011 00000000 00110101 00000001 00000000 00000000 00000000 00000000 00000000 00000000 00100000 00000000 01100111 00000001
@@ -112,71 +90,34 @@ b'\x95\x00\\\x00"\x00S\x005\x01\x00\x00\x00\x00\x00\x00 \x00g\x01'
 
   1           LOAD_NAME                0 (print)
               PUSH_NULL
-              LOAD_CONST               0 ('hi')
+              LOAD_CONST               0 (&#x27;hi&#x27;)
               CALL                     1
               POP_TOP
               RETURN_CONST             1 (None)
 
 4) ACTUALLY RUNNING IT
 hi
-</pre>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="cell border-box-sizing text_cell rendered" id="cell-id=c003"><div class="prompt input_prompt">
-</div><div class="inner_cell">
-<div class="text_cell_render border-box-sizing rendered_html">
-<p><strong>Things to notice.</strong> The bytecode changes between Python versions, so your bits may not match your neighbor's. The string <code>"hi"</code> is not in the bytecode at all: it lives in a separate table of constants (<code>code.co_consts</code>). And the bits are not the program's meaning; they are only meaningful to the interpreter that reads them.</p>
-</div>
-</div>
-</div>
-<div class="cell border-box-sizing code_cell rendered" id="cell-id=c004">
-<div class="input">
-<div class="prompt input_prompt">In [2]:</div>
-<div class="inner_cell">
-<div class="input_area">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">code</span><span class="o">.</span><span class="n">co_consts</span><span class="p">,</span> <span class="n">code</span><span class="o">.</span><span class="n">co_names</span>
-</pre></div>
-</div>
-</div>
-</div>
-<div class="output_wrapper">
-<div class="output">
-<div class="output_area">
-<div class="prompt output_prompt">Out[2]:</div>
-<div class="output_text output_subarea output_execute_result">
-<pre>(('hi', None), ('print',))</pre>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div></div>
+</pre></div></section></div>
+  </div>
+</div></section>
 </main>
 <footer class="site-foot"><div class="wrap">
   <div class="foot-grid">
-    <div class="col-a">
-      <p class="foot-credit">Computer Science and the Law was designed, top to bottom, and is taught by <a href="https://www.law.northwestern.edu/faculty/profiles/nathanreitinger/" target="_blank" rel="noopener">Nathan Reitinger</a>.</p>
-      <p class="caps muted">Northwestern Pritzker School of Law &middot; BUSCOM 615 &middot; first taught Fall 2026</p>
+    <div class="foot-about">
+      <a class="logo" href="../"><span class="logo__mark">CS&amp;Law</span></a>
+      <p><b>Computer Science and the Law</b> (BUSCOM 615), Northwestern Pritzker School of Law, Fall 2026.</p>
+      <p>Course created, designed, and taught by <a href="https://www.law.northwestern.edu/faculty/profiles/nathanreitinger/" target="_blank" rel="noopener">Nathan Reitinger</a>.</p>
     </div>
-    <div class="col-b"><h4>This site</h4><ul>
-      <li><a href="../#course">Course outline</a></li>
-      <li><a href="../demos/">The Demo Lab</a></li>
-      <li><a href="../syllabus.html">Syllabus</a></li>
-      <li><a href="../teach.html">Teach it</a></li>
-      <li><a href="https://github.com/nathanReitinger/cs-and-law" target="_blank" rel="noopener">Source on GitHub &nearr;</a></li>
-    </ul></div>
-    <div class="col-c"><h4>Demo repositories</h4><ul><li><a href="https://github.com/nathanReitinger/roommates.com-demo" target="_blank" rel="noopener">Pizza poll &nearr;</a></li><li><a href="https://github.com/nathanReitinger/privacyWaves" target="_blank" rel="noopener">Panopti &nearr;</a></li><li><a href="https://github.com/nathanReitinger/ML-basics-groupCoding" target="_blank" rel="noopener">Group Python lab &nearr;</a></li><li><a href="https://github.com/nathanReitinger/simsim" target="_blank" rel="noopener">simsim &nearr;</a></li><li><a href="https://github.com/nathanReitinger/gandalf" target="_blank" rel="noopener">Gandalf &nearr;</a></li><li><a href="https://github.com/nathanReitinger/dialin-1986" target="_blank" rel="noopener">Dial-In 1986 &nearr;</a></li><li><a href="https://github.com/nathanReitinger/smash" target="_blank" rel="noopener">Stack Smash Stepper &nearr;</a></li></ul></div>
+    <div><p class="label">Lectures</p><ul class="foot-list"><li><a href="../classes/01.html"><span class="n">01</span>Law on law</a></li><li><a href="../classes/02.html"><span class="n">02</span>Data/privacy (a)</a></li><li><a href="../classes/03.html"><span class="n">03</span>Data/privacy (b)</a></li><li><a href="../classes/04.html"><span class="n">04</span>Internet (a)</a></li><li><a href="../classes/05.html"><span class="n">05</span>Internet (b)</a></li><li><a href="../classes/06.html"><span class="n">06</span>Machine Learning (a)</a></li><li><a href="../classes/07.html"><span class="n">07</span>Machine Learning (b)</a></li><li><a href="../classes/08.html"><span class="n">08</span>Security (a)</a></li><li><a href="../classes/09.html"><span class="n">09</span>Security (b)</a></li></ul></div>
+    <div><p class="label">This site</p><ul class="foot-list">
+      <li><a href="../demos/">Demos</a></li><li><a href="../notebooks/">Notebooks</a></li>
+      <li><a href="../syllabus.html">Syllabus</a></li><li><a href="../teach.html">Teaching with these materials</a></li>
+      <li><a href="https://github.com/nathanReitinger/cs-and-law" target="_blank" rel="noopener">Source on GitHub <span class="ext" aria-hidden="true">&nearr;</span></a></li></ul>
+      <p class="label" style="margin-top:22px">Demo source code</p><ul class="foot-list"><li><a href="https://github.com/nathanReitinger/roommates.com-demo" target="_blank" rel="noopener">Pizza poll <span class="ext" aria-hidden="true">&nearr;</span></a></li><li><a href="https://github.com/nathanReitinger/privacyWaves" target="_blank" rel="noopener">Panopti <span class="ext" aria-hidden="true">&nearr;</span></a></li><li><a href="https://github.com/nathanReitinger/ML-basics-groupCoding" target="_blank" rel="noopener">Group Python lab <span class="ext" aria-hidden="true">&nearr;</span></a></li><li><a href="https://github.com/nathanReitinger/simsim" target="_blank" rel="noopener">simsim <span class="ext" aria-hidden="true">&nearr;</span></a></li><li><a href="https://github.com/nathanReitinger/gandalf" target="_blank" rel="noopener">Gandalf <span class="ext" aria-hidden="true">&nearr;</span></a></li><li><a href="https://github.com/nathanReitinger/dialin-1986" target="_blank" rel="noopener">Dial-In 1986 <span class="ext" aria-hidden="true">&nearr;</span></a></li><li><a href="https://github.com/nathanReitinger/smash" target="_blank" rel="noopener">Stack Smash Stepper <span class="ext" aria-hidden="true">&nearr;</span></a></li></ul></div>
   </div>
-  <div class="foot-mark" aria-hidden="true">CS<i>&amp;</i>Law</div>
-  <div class="foot-base">
-    <span>&copy; 2026 Nathan Reitinger</span>
-    <span>No cookies &middot; no trackers &middot; no analytics</span>
-    <span>Set in Instrument Serif, Newsreader &amp; JetBrains Mono</span>
-  </div>
+  <div class="foot-base"><span>&copy; 2026 Nathan Reitinger</span><span>No analytics or trackers</span><span>Set in JetBrains Mono</span></div>
 </div></footer>
-<script src="../assets/js/site.js" defer></script>
+<script src="../assets/js/site.js?v=fcfd73e7" defer></script>
+<script src="../assets/js/nbview.js?v=724276a9" defer></script>
 </body>
 </html>

@@ -4,55 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hello, localhost (Wireshark replay) &middot; CS&amp;Law</title>
-<meta name="description" content="A nine-line web page served from a laptop, and every packet it took.">
+<meta name="description" content="A replay of the Wireshark capture from class (in the course&#x27;s week 4 folder): a nine-line web page served from a laptop with python3 -m http.server and loaded in a browser.">
 <meta name="author" content="Nathan Reitinger">
 <meta property="og:title" content="Hello, localhost (Wireshark replay) · CS&amp;Law">
-<meta property="og:description" content="A nine-line web page served from a laptop, and every packet it took.">
+<meta property="og:description" content="A replay of the Wireshark capture from class (in the course&#x27;s week 4 folder): a nine-line web page served from a laptop with python3 -m http.server and loaded in a browser.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://nathanreitinger.github.io/cs-and-law/assets/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f3efe6">
+<meta name="theme-color" content="#fffaf2">
 <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="../../assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../../assets/fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../assets/css/site.css">
-<script>(function(){try{var t=localStorage.getItem('cslaw-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="preload" href="../../assets/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/site.css?v=c9e975df">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('cslaw-theme');}catch(e){}if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)d.setAttribute('data-theme',t);if(/[?&]embed=1/.test(location.search))d.classList.add('is-embed');d.classList.remove('no-js');d.classList.add('js');})();</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-head"><div class="wrap">
-  <a class="logo" href="../../" aria-label="CS&amp;Law home"><span class="logo__mark">CS<i>&amp;</i>Law</span><span class="logo__meta">BUSCOM 615 / Fall 2026</span></a>
-  <nav class="nav" aria-label="Site">
-    <a href="../../#course"><span class="n">01</span>Course</a>
-    <a href="../../demos/" aria-current="page"><span class="n">02</span>Demo Lab</a>
-    <a href="../../syllabus.html"><span class="n">03</span>Syllabus</a>
-    <a href="../../teach.html"><span class="n">04</span>Teach it</a>
-  </nav>
+<header class="site-head"><div class="wrap site-head__in">
+  <a class="logo" href="../../" aria-label="CS&amp;Law, home"><span class="logo__mark">CS&amp;Law</span></a>
+  <nav class="nav" id="site-nav" aria-label="Site"><a href="../../index.html#lectures">Lectures</a><a href="../../demos/" aria-current="page">Demos</a><a href="../../notebooks/">Notebooks</a><a href="../../syllabus.html">Syllabus</a><a href="../../teach.html">Teaching</a></nav>
   <div class="head-tools">
-    <span class="clock" data-clock title="Local time where the seminar meets">Chicago <b>--:--:--</b></span>
-    <button class="theme-toggle" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 0 0 13V1.5Z" fill="currentColor"/><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
-    <button class="menu-btn" type="button" aria-expanded="false">Menu</button>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1"/></g></svg></button>
+    <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span></span><span></span></button>
   </div>
 </div></header>
 <main id="main">
-<div class="dbar"><div class="wrap">
-  <div>
-    <div class="dbar__k"><a href="../">Demo Lab</a> &middot; <a href="../../classes/04.html">&sect;04 The internet I</a> &middot; Runs in your browser</div>
+<div class="dbar"><div class="wrap dbar__in">
+  <div class="dbar__id">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Demos</a><span>/</span><a href="../../classes/04.html#s16">Lecture 4</a><span>/</span><span>Runs in your browser</span></nav>
     <h1 class="dbar__t">Hello, localhost (Wireshark replay)</h1>
   </div>
   <div class="dbar__acts">
     <span class="status is-boot" id="py-status"><i></i><span>Starting</span></span>
     
-    <a class="btn btn--sm btn--ghost" href="#about">About this demo &darr;</a>
+    <a class="btn btn--sm btn--ghost dbar__about" href="#about">About this demo &darr;</a>
   </div>
 </div></div>
 <div class="wrap pkt">
   <div class="pkt-ctl">
     <button class="btn btn--sm btn--ghost" type="button" id="pkt-prev" aria-label="Previous packet">&larr; Back</button>
-    <button class="btn btn--sm btn--hl" type="button" id="pkt-next">Next packet <span class="arr">&rarr;</span></button>
+    <button class="btn btn--sm btn--hl" type="button" id="pkt-next">Next packet <span class="arr" aria-hidden="true">&rarr;</span></button>
     <button class="btn btn--sm btn--ghost" type="button" id="pkt-play">Play all</button>
     <button class="btn btn--sm btn--ghost" type="button" id="pkt-all">Show all</button>
-    <span class="pkt-ctl__hint muted" id="pkt-hint">Before each click: what should the next packet say?</span>
+    <span class="pkt-ctl__hint muted" id="pkt-hint">The packets from the capture made in class, in order.</span>
   </div>
   <div class="pkt-grid">
     <div class="pkt-seq" id="pkt-seq">
@@ -68,51 +61,47 @@
 <script type="application/json" id="pkt-config">{"packets": [{"no": 55, "t": 13.602947, "d": "browser", "len": 88, "proto": "TCP", "flags": "SYN", "seq": 0, "ack": null, "win": 65535, "plen": 0, "opts": 24, "info": "58338 &rarr; 8000 [SYN] Seq=0 Win=65535 Len=0 MSS=16324 WS=64 SACK_PERM", "say": "I&rsquo;d like to open a connection.", "note": "<b>SYN<\/b> means synchronize. Safari picks a free port on its side (58338) and knocks on port 8000, where the server is listening. It also proposes the rules: how big a piece of data it can take at once (MSS) and how far to scale its window (WS)."}, {"no": 56, "t": 13.603108, "d": "server", "len": 88, "proto": "TCP", "flags": "SYN, ACK", "seq": 0, "ack": 1, "win": 65535, "plen": 0, "opts": 24, "info": "8000 &rarr; 58338 [SYN, ACK] Seq=0 Ack=1 Win=65535 Len=0 MSS=16324 WS=64 SACK_PERM", "say": "OK. Let&rsquo;s start counting from zero.", "note": "The server agrees (<b>ACK<\/b>, acknowledge) and synchronizes its own counter. Wireshark shows both counters starting at 0; the real starting numbers are random, which makes connections harder to hijack."}, {"no": 57, "t": 13.603178, "d": "browser", "len": 76, "proto": "TCP", "flags": "ACK", "seq": 1, "ack": 1, "win": 407808, "plen": 0, "opts": 12, "info": "58338 &rarr; 8000 [ACK] Seq=1 Ack=1 Win=407808 Len=0", "say": "OK.", "note": "The <b>three-way handshake<\/b> is done: SYN, SYN-ACK, ACK. Nothing about the web page has been said yet. This is just two programs agreeing to talk."}, {"no": 58, "t": 13.603209, "d": "server", "len": 76, "proto": "TCP", "flags": "ACK", "seq": 1, "ack": 1, "win": 407808, "plen": 0, "opts": 12, "update": true, "info": "[TCP Window Update] 8000 &rarr; 58338 [ACK] Seq=1 Ack=1 Win=407808 Len=0", "say": "I have room for plenty of data.", "note": "A <b>window update<\/b>: the server announces how much data it can accept before it has to say &ldquo;got it.&rdquo; This is TCP&rsquo;s flow control, which keeps a fast sender from drowning a slow receiver."}, {"no": 59, "t": 13.603862, "d": "browser", "len": 531, "proto": "HTTP", "flags": null, "seq": 1, "ack": 1, "win": null, "plen": 455, "opts": 12, "payload": "request", "info": "GET / HTTP/1.1", "say": "Send me the page at /.", "note": "The first packet with a message inside. Of its 531 bytes, 455 are the <b>HTTP request<\/b>, plain text that a person can read; the rest are envelopes (TCP, IP, loopback) wrapped around it."}, {"no": 60, "t": 13.603943, "d": "server", "len": 76, "proto": "TCP", "flags": "ACK", "seq": 1, "ack": 456, "win": 407360, "plen": 0, "opts": 12, "info": "8000 &rarr; 58338 [ACK] Seq=1 Ack=456 Win=407360 Len=0", "say": "Got your 455 bytes.", "note": "<b>Ack=456<\/b> means &ldquo;I have everything up to byte 455; send byte 456 next.&rdquo; TCP counts bytes, not messages. That is how it notices when something goes missing."}, {"no": 61, "t": 13.605718, "d": "server", "len": 262, "proto": "TCP", "flags": "PSH, ACK", "seq": 1, "ack": 456, "win": 407360, "plen": 186, "opts": 12, "payload": "headers", "info": "8000 &rarr; 58338 [PSH, ACK] Seq=1 Ack=456 Win=407360 Len=186 [TCP PDU reassembled in 63]", "say": "Here it comes: 200 OK.", "note": "The server sends its reply in two pieces. This first piece is the <b>response headers<\/b>, 186 bytes: the status (200 means OK), the server&rsquo;s name and version, the date, and the size of what follows."}, {"no": 62, "t": 13.605805, "d": "browser", "len": 76, "proto": "TCP", "flags": "ACK", "seq": 456, "ack": 187, "win": 407680, "plen": 0, "opts": 12, "info": "58338 &rarr; 8000 [ACK] Seq=456 Ack=187 Win=407680 Len=0", "say": "Got the headers.", "note": "Safari acknowledges the first 186 bytes of the reply (Ack=187)."}, {"no": 63, "t": 13.605929, "d": "server", "len": 361, "proto": "HTTP", "flags": null, "seq": 187, "ack": 456, "win": null, "plen": 285, "opts": 12, "payload": "body", "info": "HTTP/1.0 200 OK (text/html)", "say": "And here is the page itself.", "note": "The second piece: the 285-byte HTML file. Wireshark glues the two pieces back together (&ldquo;2 reassembled TCP segments, 471 bytes&rdquo;) and shows them as one HTTP response. This is the whole web page."}, {"no": 64, "t": 13.605991, "d": "browser", "len": 76, "proto": "TCP", "flags": "ACK", "seq": 456, "ack": 472, "win": 407424, "plen": 0, "opts": 12, "info": "58338 &rarr; 8000 [ACK] Seq=456 Ack=472 Win=407424 Len=0", "say": "Got it all.", "note": "186 + 285 = 471 bytes received, so Safari asks for byte 472 next. Safari now draws the page."}, {"no": 65, "t": 13.606142, "d": "server", "len": 76, "proto": "TCP", "flags": "FIN, ACK", "seq": 472, "ack": 456, "win": 407360, "plen": 0, "opts": 12, "info": "8000 &rarr; 58338 [FIN, ACK] Seq=472 Ack=456 Win=407360 Len=0", "say": "I&rsquo;m done.", "note": "<b>FIN<\/b> means finished. Python&rsquo;s simple server speaks HTTP/1.0, which hangs up after every page."}, {"no": 66, "t": 13.606209, "d": "browser", "len": 76, "proto": "TCP", "flags": "ACK", "seq": 456, "ack": 473, "win": 407424, "plen": 0, "opts": 12, "info": "58338 &rarr; 8000 [ACK] Seq=456 Ack=473 Win=407424 Len=0", "say": "Understood.", "note": "Safari acknowledges the server&rsquo;s FIN. The FIN itself counts as one byte, so the acknowledgment number goes up by one."}, {"no": 75, "t": 13.898283, "d": "browser", "len": 76, "proto": "TCP", "flags": "FIN, ACK", "seq": 456, "ack": 473, "win": 407424, "plen": 0, "opts": 12, "info": "58338 &rarr; 8000 [FIN, ACK] Seq=456 Ack=473 Win=407424 Len=0", "say": "I&rsquo;m done too.", "note": "Almost three tenths of a second later (the rest of the exchange took about three thousandths), Safari closes its side. Packets 67 to 74, other traffic on the same computer, are filtered out of this view."}, {"no": 76, "t": 13.898394, "d": "server", "len": 76, "proto": "TCP", "flags": "ACK", "seq": 473, "ack": 457, "win": 407360, "plen": 0, "opts": 12, "info": "8000 &rarr; 58338 [ACK] Seq=473 Ack=457 Win=407360 Len=0", "say": "Goodbye.", "note": "Connection closed. Fourteen packets, about 0.3 seconds, for one nine-line web page."}], "page": "<!doctype html>\n<html>\n  <head>\n    <title>This is the title of the webpage!<\/title>\n  <\/head>\n  <body>\n    <p>This is an example paragraph. Anything in the <strong>body<\/strong> tag will appear on the page, just like this <strong>p<\/strong> tag and its contents.<\/p>\n  <\/body>\n<\/html>", "headers": "HTTP/1.0 200 OK\r\nServer: SimpleHTTP/0.6 Python/3.13.5\r\nDate: Tue, 15 Sep 2026 02:35:17 GMT\r\nContent-type: text/html\r\nContent-Length: 285\r\nLast-Modified: Tue, 15 Sep 2026 02:16:34 GMT\r\n\r\n"}</script>
 <section class="wrap dinfo" id="about">
   <div class="dinfo__main">
+    <p class="label">About this demo</p>
     <h2>Hello, localhost</h2>
-    <div class="prose"><p>The fourth class served a nine-line HTML file with <code>python3 -m http.server</code> and captured the exchange in Wireshark. This replay steps through all fourteen packets: the handshake, the request, the response, and the goodbye, with the bytes of each.</p></div>
-    <h3>Try this</h3>
-    <ol class="agenda"><li><div>Step through one packet at a time, and say aloud what each side will send next before you click.</div></li><li><div>Find the three-way handshake (SYN, SYN-ACK, ACK). How many packets go by before anyone mentions a web page?</div></li><li><div>Open packet 59, the request. What does the browser tell the server about itself? What would a website learn from that?</div></li><li><div>Open packet 63. Compare the bytes with the rendered page next to them. They are the same thing.</div></li><li><div>Count the envelopes: of the 531 bytes in the request packet, how many are the message, and how many are wrapping?</div></li></ol>
-    <h3>In class</h3>
-    <div class="prose"><p>Run live on the projector. Students predict what the next packet will be before it appears.</p></div>
+    <p class="lede">A replay of the Wireshark capture from class (in the course's week 4 folder): a nine-line web page served from a laptop with <code>python3 -m http.server</code> and loaded in a browser.</p>
+    <div class="dinfo__why"><span class="k">Why it is shown</span><p>Slides 13&ndash;34 follow one page load: the server on the laptop, the TCP three-way handshake, the HTTP GET request, and the response. The replay shows the same packets one at a time.</p>
+      <a class="btn btn--sm" href="../../classes/04.html#s16">Lecture 4, slides 13&ndash;34 <span class="arr" aria-hidden="true">&rarr;</span></a></div>
+    
+    <h3>Using it</h3>
+    <ol class="steps"><li>Click <b>Next packet</b> to go through the capture one packet at a time, or <b>Play all</b>.</li><li>Packets 55&ndash;57 are the three-way handshake (SYN, SYN-ACK, ACK).</li><li>Packet 59 is the browser&rsquo;s HTTP request; packets 61 and 63 are the server&rsquo;s response, in two pieces.</li><li>Packet 63 carries the HTML file; the page it draws is shown next to the bytes.</li><li><b>The capture as Wireshark listed it</b>, below the diagram, shows the same packets as a table.</li></ol>
     <h3>How it runs on this page</h3>
     <div class="prose"><p>This is a replay, not a live capture. The packet list, sizes, timings, and sequence numbers are copied from the Wireshark capture made in class. The response is shown byte for byte: the HTML file is the one served in class (285 bytes), and Python&rsquo;s standard headers come to exactly the 186 bytes the capture records. Of the browser&rsquo;s 455-byte request, only the lines the capture records are shown. Nothing here touches the network.</p></div>
   </div>
-  <div class="dinfo__side">
+  <aside class="dinfo__side">
     <ul class="kv">
-      <li><span>Class</span><span><a href="../../classes/04.html">&sect;04 The internet, part one: protocols</a></span></li>
-      <li><span>Date</span><span>Tue, Sep 15, 2026</span></li>
-      <li><span>Built with</span><span>A Wireshark capture &middot; HTML &middot; JavaScript</span></li>
+      <li><span>Lecture</span><span><a href="../../classes/04.html">4: Internet (a)</a></span></li>
+      <li><span>Date</span><span>Tuesday, September 15, 2026</span></li>
+      <li><span>Slides</span><span><a href="../../classes/04.html#s16">Slides 13&ndash;34</a></span></li>
       
+      <li><span>Built with</span><span>A Wireshark capture &middot; HTML &middot; JavaScript</span></li>
       <li><span>Source</span><span><a href="../../code/week4/index.html" download>index.html</a> (the page served in class)</span></li>
       <li><span>Author</span><span>Nathan Reitinger</span></li>
     </ul>
-    <p style="margin-top:22px"><a class="btn btn--hl" href="../../classes/04.html">Go to the class <span class="arr">&rarr;</span></a></p>
-  </div>
+  </aside>
 </section>
 </main>
 <footer class="site-foot"><div class="wrap">
   <div class="foot-grid">
-    <div class="col-a">
-      <p class="foot-credit">Computer Science and the Law was designed, top to bottom, and is taught by <a href="https://www.law.northwestern.edu/faculty/profiles/nathanreitinger/" target="_blank" rel="noopener">Nathan Reitinger</a>.</p>
-      <p class="caps muted">Northwestern Pritzker School of Law &middot; BUSCOM 615 &middot; first taught Fall 2026</p>
+    <div class="foot-about">
+      <a class="logo" href="../../"><span class="logo__mark">CS&amp;Law</span></a>
+      <p><b>Computer Science and the Law</b> (BUSCOM 615), Northwestern Pritzker School of Law, Fall 2026.</p>
+      <p>Course created, designed, and taught by <a href="https://www.law.northwestern.edu/faculty/profiles/nathanreitinger/" target="_blank" rel="noopener">Nathan Reitinger</a>.</p>
     </div>
-    <div class="col-b"><h4>This site</h4><ul>
-      <li><a href="../../#course">Course outline</a></li>
-      <li><a href="../../demos/">The Demo Lab</a></li>
-      <li><a href="../../syllabus.html">Syllabus</a></li>
-      <li><a href="../../teach.html">Teach it</a></li>
-      <li><a href="https://github.com/nathanReitinger/cs-and-law" target="_blank" rel="noopener">Source on GitHub &nearr;</a></li>
-    </ul></div>
-    <div class="col-c"><h4>Demo repositories</h4><ul><li><a href="https://github.com/nathanReitinger/roommates.com-demo" target="_blank" rel="noopener">Pizza poll &nearr;</a></li><li><a href="https://github.com/nathanReitinger/privacyWaves" target="_blank" rel="noopener">Panopti &nearr;</a></li><li><a href="https://github.com/nathanReitinger/ML-basics-groupCoding" target="_blank" rel="noopener">Group Python lab &nearr;</a></li><li><a href="https://github.com/nathanReitinger/simsim" target="_blank" rel="noopener">simsim &nearr;</a></li><li><a href="https://github.com/nathanReitinger/gandalf" target="_blank" rel="noopener">Gandalf &nearr;</a></li><li><a href="https://github.com/nathanReitinger/dialin-1986" target="_blank" rel="noopener">Dial-In 1986 &nearr;</a></li><li><a href="https://github.com/nathanReitinger/smash" target="_blank" rel="noopener">Stack Smash Stepper &nearr;</a></li></ul></div>
+    <div><p class="label">Lectures</p><ul class="foot-list"><li><a href="../../classes/01.html"><span class="n">01</span>Law on law</a></li><li><a href="../../classes/02.html"><span class="n">02</span>Data/privacy (a)</a></li><li><a href="../../classes/03.html"><span class="n">03</span>Data/privacy (b)</a></li><li><a href="../../classes/04.html"><span class="n">04</span>Internet (a)</a></li><li><a href="../../classes/05.html"><span class="n">05</span>Internet (b)</a></li><li><a href="../../classes/06.html"><span class="n">06</span>Machine Learning (a)</a></li><li><a href="../../classes/07.html"><span class="n">07</span>Machine Learning (b)</a></li><li><a href="../../classes/08.html"><span class="n">08</span>Security (a)</a></li><li><a href="../../classes/09.html"><span class="n">09</span>Security (b)</a></li></ul></div>
+    <div><p class="label">This site</p><ul class="foot-list">
+      <li><a href="../../demos/">Demos</a></li><li><a href="../../notebooks/">Notebooks</a></li>
+      <li><a href="../../syllabus.html">Syllabus</a></li><li><a href="../../teach.html">Teaching with these materials</a></li>
+      <li><a href="https://github.com/nathanReitinger/cs-and-law" target="_blank" rel="noopener">Source on GitHub <span class="ext" aria-hidden="true">&nearr;</span></a></li></ul>
+      <p class="label" style="margin-top:22px">Demo source code</p><ul class="foot-list"><li><a href="https://github.com/nathanReitinger/roommates.com-demo" target="_blank" rel="noopener">Pizza poll <span class="ext" aria-hidden="true">&nearr;</span></a></li><li><a href="https://github.com/nathanReitinger/privacyWaves" target="_blank" rel="noopener">Panopti <span class="ext" aria-hidden="true">&nearr;</span></a></li><li><a href="https://github.com/nathanReitinger/ML-basics-groupCoding" target="_blank" rel="noopener">Group Python lab <span class="ext" aria-hidden="true">&nearr;</span></a></li><li><a href="https://github.com/nathanReitinger/simsim" target="_blank" rel="noopener">simsim <span class="ext" aria-hidden="true">&nearr;</span></a></li><li><a href="https://github.com/nathanReitinger/gandalf" target="_blank" rel="noopener">Gandalf <span class="ext" aria-hidden="true">&nearr;</span></a></li><li><a href="https://github.com/nathanReitinger/dialin-1986" target="_blank" rel="noopener">Dial-In 1986 <span class="ext" aria-hidden="true">&nearr;</span></a></li><li><a href="https://github.com/nathanReitinger/smash" target="_blank" rel="noopener">Stack Smash Stepper <span class="ext" aria-hidden="true">&nearr;</span></a></li></ul></div>
   </div>
-  <div class="foot-mark" aria-hidden="true">CS<i>&amp;</i>Law</div>
-  <div class="foot-base">
-    <span>&copy; 2026 Nathan Reitinger</span>
-    <span>No cookies &middot; no trackers &middot; no analytics</span>
-    <span>Set in Instrument Serif, Newsreader &amp; JetBrains Mono</span>
-  </div>
+  <div class="foot-base"><span>&copy; 2026 Nathan Reitinger</span><span>No analytics or trackers</span><span>Set in JetBrains Mono</span></div>
 </div></footer>
-<script src="../../assets/js/site.js" defer></script>
-<script src="../../assets/js/demo-packets.js" defer></script>
+<script src="../../assets/js/site.js?v=fcfd73e7" defer></script>
+<script src="../../assets/js/demo-packets.js?v=4e456f77" defer></script>
 </body>
 </html>

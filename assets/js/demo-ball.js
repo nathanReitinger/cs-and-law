@@ -1,5 +1,6 @@
-/* CS&Law demo: Pass the Ball. The class's two programs, run in the browser,
-   with the players drawn from the programs' own printed output. */
+/* CS&Law demo: Pass-the-Ball. The exercise in the order of lecture 2 (slide 14,
+   v.py, v_correct.py, slide 53), with the class's two programs run in the
+   browser and the players drawn from the programs' own printed output. */
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -17,8 +18,8 @@
   Promise.all(Object.keys(FILES).map(function (k) {
     return fetch(FILES[k]).then(function (r) { return r.text(); }).then(function (t) { original[k] = t; });
   })).then(function () {
-    show("v");
-    drawField(parse(original.v)[0] || [], -1);
+    file = null;
+    show(step === 3 ? "v_correct" : "v");
     return py.ready;
   }).then(function () { runBtn.disabled = false; }, function (err) { out.textContent = "Could not start: " + err.message; });
 
@@ -26,18 +27,28 @@
 
   // ---- tabs and editing
   document.querySelectorAll(".ball-tabs [data-file]").forEach(function (b) {
-    b.addEventListener("click", function () { show(b.getAttribute("data-file")); });
+    b.addEventListener("click", function () {
+      var k = b.getAttribute("data-file");
+      if (k !== file) show(k);
+      go(k === "v" ? 2 : 3, false);
+    });
   });
   function show(k) {
-    if (file) edited[file] = src.value;
+    if (file && original[file] != null) edited[file] = src.value;
     file = k;
     document.querySelectorAll(".ball-tabs [data-file]").forEach(function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-file") === k)); });
-    src.value = edited[k] != null ? edited[k] : original[k];
+    src.value = edited[k] != null ? edited[k] : (original[k] || "");
     dl.href = FILES[k];
     dl.setAttribute("download", k + ".py");
     again.hidden = true;
     rounds = [];
     tally.hidden = true;
+    out.textContent = "";
+    exitEl.textContent = "";
+    if (original[k]) {
+      drawField(parse(original[k])[0] || [], -1);
+      cap.innerHTML = "Press <b>Run</b> to play a round.";
+    }
   }
   undo.addEventListener("click", function () { src.value = original[file]; edited[file] = null; });
   src.addEventListener("keydown", function (e) {
@@ -166,6 +177,48 @@
       });
     });
   });
+
+  // ---- the steps: 1 slide 14, 2 v.py, 3 v_correct.py, 4 slide 53
+  var steps = document.querySelectorAll(".pb-nav [data-pb]");
+  var runner = $("pb-runner"), prevBtn = $("pb-prev"), nextBtn = $("pb-next"), count = $("pb-count");
+  var step = 1, TOTAL = steps.length;
+
+  function go(n, focusTab) {
+    n = Math.max(1, Math.min(TOTAL, n));
+    step = n;
+    steps.forEach(function (b) {
+      var on = +b.getAttribute("data-pb") === n;
+      b.setAttribute("aria-selected", String(on));
+      b.tabIndex = on ? 0 : -1;
+      if (on && focusTab) b.focus();
+    });
+    for (var i = 1; i <= TOTAL; i++) { var p = $("pb-" + i); if (p) p.hidden = i !== n; }
+    runner.hidden = !(n === 2 || n === 3);
+    if (n === 2 && file !== "v") show("v");
+    if (n === 3 && file !== "v_correct") show("v_correct");
+    prevBtn.disabled = n === 1;
+    nextBtn.disabled = n === TOTAL;
+    count.textContent = "Step " + n + " of " + TOTAL;
+    if (history.replaceState) history.replaceState(null, "", "#step-" + n);
+  }
+  steps.forEach(function (b) {
+    b.addEventListener("click", function () { go(+b.getAttribute("data-pb"), false); });
+    b.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        go(step + (e.key === "ArrowRight" ? 1 : -1), true);
+      }
+    });
+  });
+  prevBtn.addEventListener("click", function () { go(step - 1, false); });
+  nextBtn.addEventListener("click", function () {
+    go(step + 1, false);
+    var top = document.getElementById("lecture");
+    if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ block: "start" });
+  });
+  function hashStep() { var m = /^#step-([1-4])$/.exec(location.hash); return m ? +m[1] : 0; }
+  go(hashStep() || 1, false);
+  window.addEventListener("hashchange", function () { var n = hashStep(); if (n && n !== step) go(n, false); });
 
   function colorize(text) {
     return esc(text).split("\n").map(function (l) {

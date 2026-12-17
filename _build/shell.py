@@ -40,7 +40,7 @@ def bar(C, d, status_id, acts=""):
     n = d["lecture"]
     return f"""<div class="dbar"><div class="wrap dbar__in">
   <div class="dbar__id">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Demos</a><span>/</span><a href="../../classes/{n:02d}.html#s{d['at']}">Lecture {n}</a><span>/</span><span>Runs in your browser</span></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../">All demos</a><span>/</span><a href="../../classes/{n:02d}.html#s{d['at']}">Lecture {n}</a><span>/</span><span>On this site</span></nav>
     <h1 class="dbar__t">{d['plain']}</h1>
   </div>
   <div class="dbar__acts">
@@ -51,11 +51,11 @@ def bar(C, d, status_id, acts=""):
 </div></div>"""
 
 
-def about(C, d, tries, how, built, source="", extra_kv=""):
+def about(C, d, tries, how, built, source="", extra_kv="", teaches=True):
     c = lecture(C, d)
     n = c["n"]
     steps = "".join(f"<li>{t}</li>" for t in tries)
-    origin = f'<p class="dinfo__note">{d["origin"]}</p>' if d.get("origin") else ""
+    origin = f'<p class="dinfo__note"><span class="k">In class</span>{d["inclass"]}</p>' if d.get("inclass") else ""
     cl = ""
     if d.get("classlink"):
         bare = re.sub(r"^https?://", "", d["classlink"]).rstrip("/")
@@ -65,12 +65,11 @@ def about(C, d, tries, how, built, source="", extra_kv=""):
   <div class="dinfo__main">
     <p class="label">About this demo</p>
     <h2>{d['title']}</h2>
-    <p class="lede">{d['what']}</p>
-    <div class="dinfo__why"><span class="k">Why it is shown</span><p>{d['why']}</p>
-      <a class="btn btn--sm" href="../../classes/{n:02d}.html#s{d['at']}">Lecture {n}, {slides_label(d['slides'])} {ARR}</a></div>
+    {f"""<p class="lede">{d['what']}</p>
+    <div class="dinfo__why"><span class="k">What it teaches</span><p>{d['teaches']}</p>
+      <a class="btn btn--sm" href="../../classes/{n:02d}.html#s{d['at']}">Lecture {n}, {slides_label(d['slides'])} {ARR}</a></div>""" if teaches else ""}
     {origin}
-    <h3>Using it</h3>
-    <ol class="steps">{steps}</ol>
+    {f'<h3>Using it</h3><ol class="steps">{steps}</ol>' if tries else ''}
     <h3>How it runs on this page</h3>
     <div class="prose"><p>{how}</p></div>
   </div>

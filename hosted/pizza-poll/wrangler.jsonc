@@ -1,0 +1,26 @@
+// Cloudflare settings for the hosted pizza poll. See README.md, "Deploy your own copy".
+{
+  "name": "pizza-poll",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-09-01",
+
+  // The stylesheet (/static/style.css) and the class-session bar (/_session/bar.js).
+  // These are served without running the worker; every other path goes to the worker.
+  "assets": { "directory": "./public" },
+
+  // At most 600 requests a minute from one address (the results refresh has a separate 600),
+  // and at most 10 new class sessions a minute from one address.
+  "ratelimits": [
+    { "name": "PER_IP", "namespace_id": "2101", "simple": { "limit": 600, "period": 60 } },
+    { "name": "NEW_SESSIONS", "namespace_id": "2102", "simple": { "limit": 10, "period": 60 } }
+  ],
+
+  // ROOM: one Durable Object per room (the public room, and each class session), holding its four polls.
+  "durable_objects": {
+    "bindings": [{ "name": "ROOM", "class_name": "Room" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+
+  // No request logs are kept.
+  "observability": { "enabled": false }
+}

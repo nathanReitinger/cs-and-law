@@ -1,0 +1,37 @@
+// Cloudflare settings for the hosted version of Is it a hack?, the class poll from lecture 9.
+// See README.md.
+{
+  "name": "is-this-hacking",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-09-01",
+
+  // The stylesheet, the scripts, Lady Justice, the icons, and the session bar. Cloudflare serves
+  // these files itself, without running the worker; the pages and the API go to the worker.
+  "assets": { "directory": "./public" },
+
+  // ROOM: one Durable Object per room (the public room, and each class session), each with
+  // its own SQLite database of questions, settings, and answers.
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROOM", "class_name": "Room" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Room"] }
+  ],
+
+  // PER_IP: requests a minute from one network (a classroom often shares one address). The
+  // results checks that the pages repeat on a timer count under a key of their own, so they
+  // get another 600 a minute (see src/worker.js).
+  // NEW_SESSIONS: class sessions one network may start in a minute.
+  "ratelimits": [
+    { "name": "PER_IP", "namespace_id": "2401", "simple": { "limit": 600, "period": 60 } },
+    { "name": "NEW_SESSIONS", "namespace_id": "2402", "simple": { "limit": 10, "period": 60 } }
+  ],
+
+  // Which deploy is running, so the pages can ask for the current stylesheet and scripts.
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+
+  // No request logs: the poll is anonymous, and nothing about visitors is kept.
+  "observability": { "enabled": false }
+}

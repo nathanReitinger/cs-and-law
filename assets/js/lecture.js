@@ -48,10 +48,10 @@
     if (base) {
       var cfg = {};
       for (var k in base) cfg[k] = base[k];
-      cfg.note = esc(why) + " This is the same app, running on this site in your browser.";
+      cfg.note = esc(why) + " This is the same app, now running as its own website.";
       return cfg;
     }
-    return { k: "Link from the slide", t: text(L.label), text: "<p>" + esc(why) + " It no longer works, and there is no copy of it on this site.</p><p class=\"micro muted\">" + esc(bare(L.u)) + "</p>" };
+    return { k: "Link from the slide", t: text(L.label), text: "<p>" + esc(why) + " It no longer works, and there is no working copy of it.</p><p class=\"micro muted\">" + esc(bare(L.u)) + "</p>" };
   }
   function ytPop(L) {
     var base = D.pops.whittaker || { k: "Video", t: "AI, Encryption, and the Sins of the 90s", src: "https://www.youtube-nocookie.com/embed/XA2fRRO4qug?rel=0", video: "XA2fRRO4qug" };
@@ -115,7 +115,7 @@
         var L = D.links[i];
         if (L.st) {
           return "<li><span class=\"muted\">" + L.label + "</span><span class=\"dead-note\">" + (L.st === "down" ? "Now returns an error." : "Worked only during class.") + "</span>" +
-            (L.item && D.pops[L.item] ? '<button type="button" class="pn-go" data-dead="' + i + '">Use the copy on this site</button>' : "") + "</li>";
+            (L.item && D.pops[L.item] ? '<button type="button" class="pn-go" data-dead="' + i + '">Use the working copy</button>' : "") + "</li>";
         }
         return '<li><a href="' + esc(L.u) + '" target="_blank" rel="noopener">' + L.label + ' <span class="ext" aria-hidden="true">&nearr;</span></a><span class="h">' + esc(bare(L.u)) + "</span></li>";
       }).join("") + "</ul>");

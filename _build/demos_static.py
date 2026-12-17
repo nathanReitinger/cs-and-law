@@ -1,5 +1,6 @@
-"""The four small demos that run in the page itself (no Flask): Peek inside,
-Pass the Ball, Re-identify the survey, and Hello localhost.
+"""The two demos that run on this site: Pass-the-Ball (the class's two Python
+programs, run in the page) and Hello, localhost (a replay of the Wireshark
+capture from class).
 
 Imported by demos.py. Each page dict: path, title, desc, body, js.
 """
@@ -17,67 +18,32 @@ EXT = '<span class="ext" aria-hidden="true">&nearr;</span>'
 def shell(C, D, demo_id, stage, tries, how, built, scripts, acts="", source=""):
     import shell as SH
     d = D[demo_id]
-    extra = ""
-    if d.get("notebook"):
-        extra = (f'<li><span>Notebook</span><span><a href="../../notebooks/{d["notebook"]}.html">Read it here</a> &middot; '
-                 f'<a href="https://colab.research.google.com/github/{C.COURSE["repo_slug"]}/blob/{C.COURSE["branch"]}/notebooks/{d["notebook"]}.ipynb" '
-                 f'target="_blank" rel="noopener">Open in Colab {EXT}</a></span></li>')
-    body = SH.bar(C, d, "py-status", acts) + "\n" + stage + "\n" + SH.about(C, d, tries, how, built, source=source, extra_kv=extra)
+    body = SH.bar(C, d, "py-status", acts) + "\n" + stage + "\n" + SH.about(C, d, tries, how, built, source=source)
     js = "".join(f'<script src="../../assets/js/{s}" defer></script>\n' for s in scripts)
     return dict(path=f"demos/{demo_id}/index.html", title=re.sub(r"<[^>]+>", "", d["plain"]), desc=re.sub(r"<[^>]+>", "", d["what"]), body=body, js=js)
 
 
 # ---------------------------------------------------------------------------
-# 1. Peek inside print("hi")
+# Pass-the-Ball: what it teaches, then the exercise in the order of lecture 2
 # ---------------------------------------------------------------------------
-PEEK_EXAMPLES = ['print("hi")', "x = 2 + 3", 'print(len("CS&Law"))', '"law" in "lawyer"', "print(0.1 + 0.2)", 'print("hi" * 3)']
+BALL_STEPS = [
+    ("The task", "slide 14"),
+    ("A program", "v.py"),
+    ("The program, with checks", "v_correct.py"),
+    ("Was it discriminatory?", "slide 53"),
+]
 
 
-def peek(C, D):
-    ex = "".join(f'<button type="button" class="pk-ex__b" data-ex="{html.escape(e, quote=True)}">{html.escape(e)}</button>' for e in PEEK_EXAMPLES)
-    layers = [
-        ("1", "Source code", "What you typed: text, for people.", "pk-source"),
-        ("2", "Bytecode", "What Python compiles it to: numbers, for a machine.", "pk-bytes"),
-        ("3", "Bits", "Every byte is eight switches, on or off.", "pk-bits"),
-        ("4", "Assembly", "The same bytes, read back as instructions.", "pk-asm"),
-        ("5", "Running it", "What happens when the instructions run.", "pk-run"),
-    ]
-    rows = "".join(f"""<li class="pk-layer" data-l="{n}">
-      <div class="pk-layer__h"><span class="pk-layer__n">{n}</span><b>{t}</b><span>{sub}</span></div>
-      <div class="pk-layer__b" id="{i}"><span class="pk-wait">&hellip;</span></div>
-    </li>""" for n, t, sub, i in layers)
-    stage = f"""<div class="wrap pk">
-  <form class="pk-in" id="pk-form" autocomplete="off">
-    <label class="pk-in__k" for="pk-src">A line of Python</label>
-    <div class="pk-in__row">
-      <span class="pk-in__p" aria-hidden="true">&gt;&gt;&gt;</span>
-      <input id="pk-src" value='print("hi")' spellcheck="false" autocapitalize="off" aria-describedby="pk-ex">
-      <button class="btn btn--hl" type="submit" id="pk-go" disabled>Take it apart {ARR}</button>
-    </div>
-    <div class="pk-ex" id="pk-ex"><span class="caps muted">Or try</span>{ex}</div>
-  </form>
-  <ol class="pk-stack" id="pk-out" aria-live="polite">{rows}</ol>
-  <p class="pk-foot muted">Hover over an instruction to see which bytes and bits it is made of. Bytecode differs a little between Python versions; this page runs Python <span data-pyver>3.12</span>.</p>
-</div>"""
-    tries = [
-        'Start with <code>print("hi")</code>, the line from the slides. Each layer shows the same line: source code, bytecode, bits, disassembly, and the result.',
-        "Hover over an instruction in the disassembly to highlight the bytes and bits it is made of.",
-        "Try <code>x = 2 + 3</code>. The constant <code>5</code> is already in the bytecode, because Python does the arithmetic when it compiles the line.",
-        "Try <code>print(0.1 + 0.2)</code>. The result is 0.30000000000000004, because computers store most decimal fractions approximately.",
-        'Type a line with an error, such as <code>print("hi"</code>. Python stops at the compile step and shows the error.',
-    ]
-    how = ('<a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a> (CPython compiled to WebAssembly) runs in a background thread of this page. '
-           'Your line is compiled with Python\'s own <code>compile()</code>, taken apart with the standard <code>dis</code> module, and then run. '
-           'Nothing is installed and nothing is sent anywhere. The same steps are in the notebook version, which opens in Colab.')
-    return shell(C, D, "peek-inside", stage, tries, how, "Python &middot; <code>dis</code> &middot; Pyodide",
-                 ["pyrun.js", "demo-peek.js"])
-
-
-# ---------------------------------------------------------------------------
-# 2. Pass the Ball
-# ---------------------------------------------------------------------------
 def ball(C, D):
-    stage = """<div class="wrap ball">
+    import shell as SH
+    d = D["pass-the-ball"]
+    nav = "".join(
+        f'<li><button type="button" role="tab" id="pb-tab-{i}" aria-controls="pb-{i}" aria-selected="{"true" if i == 1 else "false"}" data-pb="{i}">'
+        f'<span class="pb-nav__n">{i}</span><b>{t}</b><small>{sub}</small></button></li>'
+        for i, (t, sub) in enumerate(BALL_STEPS, 1))
+    slide = lambda n, alt: (f'<figure class="pb-slide"><a href="../../classes/02.html#s{n}"><img src="../../slides/02/{n:03d}.webp" alt="{alt}" width="1920" height="1080" loading="lazy"></a>'
+                            f'<figcaption>Lecture 2, slide {n}. <a href="../../classes/02.html#s{n}">See it in the lecture {ARR}</a></figcaption></figure>')
+    runner = """<div class="ball" id="pb-runner" hidden>
   <div class="ball-field" id="ball-field" aria-live="polite"></div>
   <p class="ball-cap" id="ball-cap">Press <b>Run</b> to play a round.</p>
   <div class="ball-tally" id="ball-tally" hidden></div>
@@ -102,97 +68,76 @@ def ball(C, D):
     </div>
   </div>
 </div>"""
-    tries = [
-        "Run <b>v.py</b> and compare its output with the outputs on slide 14.",
-        "Switch to <b>v_correct.py</b> and run it. It plays the same game and checks it as it goes; the comment at the top lists the checks.",
-        "Press <b>Play another round</b> to run the program again.",
-        "Edit either program, for example to add a fifth player, and run it again. <b>Undo my edits</b> restores the file from class.",
-    ]
-    how = ('Both programs are the files from class, unchanged, and both run here in <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a>, '
-           'real Python in a background thread of this page. The players above are drawn from the program\'s own printed output, so if you edit the roster, the picture follows. '
+    stage = f"""<section class="wrap pb-intro">
+  <p class="lede">{d['what']}</p>
+  <div class="dinfo__why"><span class="k">What it teaches</span><p>{d['teaches']}</p></div>
+</section>
+<section class="wrap pb" id="lecture" aria-label="The exercise as presented in lecture 2">
+  <div class="pb-head"><p class="label">As in lecture 2</p><h2>The exercise, step by step</h2></div>
+  <ol class="pb-nav" role="tablist" aria-label="Steps">{nav}</ol>
+
+  <div class="pb-panel" id="pb-1" role="tabpanel" aria-labelledby="pb-tab-1">
+    <div class="pb-split">
+      {slide(14, "Slide 14: Pass-the-Ball. Write a program that produces these outputs. Four rosters of Bob, Alice, Mallory, and Jake, with the ball moving from Alice to Mallory to Jake to Bob.")}
+      <div class="pb-text prose">
+        <p>Slide 14 asks for a program that produces the four outputs on the right. In each, one person holds the ball (1) and the others do not (0). The ball moves from Alice to Mallory to Jake, then back to Bob at the top of the list.</p>
+        <p>The rules on the slide:</p>
+        <ul>
+          <li>&ldquo;This is a sharing game, and it is fair. Fairness means that each person gets the football for one round of the game.&rdquo;</li>
+          <li>The users can be hardcoded, but new users must be easy to add.</li>
+          <li>Each user gets the ball once per epoch (one pass through the loop). Once everyone has had a turn, the program exits.</li>
+        </ul>
+        <p class="muted">Write your own version first, or go on to the program from the course files.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pb-panel" id="pb-2" role="tabpanel" aria-labelledby="pb-tab-2" hidden>
+    <div class="pb-text prose">
+      <p><code>v.py</code> is the program from the course files. Press <b>Run</b>: it prints the four outputs from slide 14, in the same order, with a dashed line after each.</p>
+      <p>The comment at the top of the file names the legal property the program should have, a fair allocation of resources. It lists the checks to make: that the loop runs from start to finish, that each user&rsquo;s state is right, and whether adding users or using long, short, or numeric names makes it crash. Then it asks: &ldquo;did my verifications guarantee fairness?&rdquo;</p>
+    </div>
+  </div>
+
+  <div class="pb-panel" id="pb-3" role="tabpanel" aria-labelledby="pb-tab-3" hidden>
+    <div class="pb-text prose">
+      <p><code>v_correct.py</code> keeps the loop from <code>v.py</code> unchanged and wraps it in checks, which the file calls bugchecks: the roster has the right shape, exactly one person holds the ball after every pass, the loop visits everyone, and two checks of fairness. A failed check stops the program.</p>
+      <p>Press <b>Run</b>, then <b>Play another round</b> a few times. Watch who holds the ball when each round ends, which is when a player who checks in would find out whose turn it is.</p>
+    </div>
+  </div>
+
+  {runner}
+
+  <div class="pb-panel" id="pb-4" role="tabpanel" aria-labelledby="pb-tab-4" hidden>
+    <div class="pb-split">
+      {slide(53, "Slide 53: COMPAS: was it discriminatory? Pass-the-Ball: was it discriminatory? What if you were busy when you had to take the ball? Linear data processing: random passing might be more fair? Who sets the initial participant list?")}
+      <div class="pb-text prose">
+        <p>The lecture returns to the game in its Accountable Algorithms part, after COMPAS and disparate impact. Slides 50&ndash;53 ask the same question of both: was it discriminatory? For Pass-the-Ball, slide 53 asks:</p>
+        <ul>
+          <li>What if you were busy when you had to take the ball?</li>
+          <li>The ball moves in a fixed order (&ldquo;linear data processing&rdquo;). Might random passing be more fair?</li>
+          <li>Who sets the initial participant list?</li>
+        </ul>
+        <p>Slide 54 asks whether technology can guarantee normative concepts, with privacy as the example. The class summary on slide 62: &ldquo;Software will not fix our problems for us&rdquo;; &ldquo;normative problems == normative solutions.&rdquo;</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pb-foot">
+    <button class="btn btn--sm btn--ghost" type="button" id="pb-prev" disabled>&larr; Back</button>
+    <span class="pb-count" id="pb-count" aria-live="polite">Step 1 of {len(BALL_STEPS)}</span>
+    <button class="btn btn--sm btn--accent" type="button" id="pb-next">Next step {ARR}</button>
+  </div>
+</section>"""
+    how = ('Both programs are the files from class, unchanged. They run here in <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a>, '
+           'real Python in a background thread of this page. The players above the code are drawn from the program\'s own printed output, so if you edit the roster, the picture follows. '
            'Edits stay in this tab; <b>Undo my edits</b> restores the original.')
     src = ('<a href="../../code/week2/v.py" download>v.py</a> &middot; <a href="../../code/week2/v_correct.py" download>v_correct.py</a>')
-    return shell(C, D, "pass-the-ball", stage, tries, how, "Python &middot; Pyodide", ["pyrun.js", "demo-ball.js"], source=src)
+    body = SH.bar(C, d, "py-status") + "\n" + stage + "\n" + SH.about(C, d, [], how, "Python &middot; Pyodide", source=src, teaches=False)
+    js = "".join(f'<script src="../../assets/js/{f}" defer></script>\n' for f in ("pyrun.js", "demo-ball.js"))
+    return dict(path="demos/pass-the-ball/index.html", title="Pass-the-Ball", desc=re.sub(r"<[^>]+>", "", d["teaches"]), body=body, js=js)
 
 
-# ---------------------------------------------------------------------------
-# 3. Re-identify the survey
-# ---------------------------------------------------------------------------
-JOIN_30305 = """SELECT
-    identified_registry.first_name,
-    identified_registry.last_name,
-    identified_registry.ssn,
-    cookie_survey.favorite_cookie,
-    cookie_survey.zip_code,
-    cookie_survey.gender,
-    cookie_survey.date_of_birth
-FROM cookie_survey
-JOIN identified_registry
-    ON cookie_survey.zip_code = identified_registry.zip_code
-   AND cookie_survey.gender = identified_registry.gender
-   AND cookie_survey.date_of_birth = identified_registry.date_of_birth
-WHERE cookie_survey.zip_code = '30305';"""
-
-REID_STEPS = [
-    dict(t="The anonymous survey", sql="SELECT * FROM cookie_survey;",
-         x="A company publishes the results of a survey. There are no names or Social Security numbers: each row has a favorite cookie, a ZIP code, a gender, and a birth date. <code>SELECT *</code> returns every column."),
-    dict(t="Narrow it down", sql="SELECT *\nFROM cookie_survey\nWHERE zip_code = '30305';",
-         x="<code>WHERE</code> keeps only the rows that match. Thirty rows become three. (The ZIP code is in quotes because it is stored as text.)"),
-    dict(t="Narrower", sql="SELECT *\nFROM cookie_survey\nWHERE zip_code = '30305'\nAND gender = 'F';",
-         x="A second condition, added with <code>AND</code>, must also be true. All three people in this ZIP code are F, so three rows remain; in a larger dataset each added column cuts the list further."),
-    dict(t="A second dataset", sql="SELECT *\nFROM identified_registry\nWHERE zip_code = '30305';",
-         x="A different table: a registry with names, like a voter roll or a motor-vehicle file. It has the same three columns. In this mock data it also has Social Security numbers; all are fake and start with 900&ndash;999, a range that is never issued."),
-    dict(t="The join", sql=JOIN_30305,
-         x="<code>JOIN</code> lines up rows from the two tables wherever ZIP code, gender, and birth date all match. The survey answers now have names and Social Security numbers attached. Latanya Sweeney (1997, a reading for this class) used this method to find the governor of Massachusetts in &ldquo;anonymized&rdquo; hospital records."),
-    dict(t="Everyone, and why", sql="SELECT zip_code, gender, date_of_birth, COUNT(*) AS people\nFROM cookie_survey\nGROUP BY zip_code, gender, date_of_birth\nORDER BY people DESC;",
-         x="Remove the <code>WHERE</code> line from the join and all thirty people are matched. This query groups the survey by the three columns: every group has exactly one person, so <i>k</i> = 1 in the terms of <i>k</i>-anonymity. Sweeney estimated that ZIP code, gender, and birth date single out about 87% of Americans."),
-]
-
-
-def reid(C, D):
-    steps = "".join(f'<li><button type="button" data-step="{i}" aria-pressed="{str(i == 0).lower()}"><span>{i + 1}</span>{s["t"]}</button></li>'
-                    for i, s in enumerate(REID_STEPS))
-    schema = """<div class="reid-tbl"><b>cookie_survey</b><span class="muted">the &ldquo;anonymous&rdquo; survey &middot; 30 rows</span>
-        <ul><li>survey_id</li><li>favorite_cookie</li><li class="qi">zip_code</li><li class="qi">gender</li><li class="qi">date_of_birth</li></ul></div>
-      <div class="reid-tbl"><b>identified_registry</b><span class="muted">names attached &middot; 30 rows</span>
-        <ul><li>person_id</li><li class="id">first_name</li><li class="id">last_name</li><li class="id">ssn</li><li class="qi">zip_code</li><li class="qi">gender</li><li class="qi">date_of_birth</li></ul></div>
-      <p class="reid-key"><span class="qi">underlined</span> columns appear in both tables. <span class="id">Highlighted</span> columns identify a person.</p>"""
-    stage = f"""<div class="wrap reid">
-  <ol class="reid-steps" id="reid-steps">{steps}</ol>
-  <div class="reid-grid">
-    <div class="reid-main">
-      <div class="reid-task"><p class="caps muted" id="reid-k">Step 1 of {len(REID_STEPS)}</p><h2 id="reid-t"></h2><p id="reid-x"></p></div>
-      <div class="reid-ed">
-        <textarea id="reid-sql" spellcheck="false" autocapitalize="off" aria-label="SQL query, editable"></textarea>
-        <div class="reid-acts">
-          <button class="btn btn--hl" type="button" id="reid-run" disabled>Run query {ARR}</button>
-          <button class="btn btn--ghost" type="button" id="reid-undo">Reset this step</button>
-          <button class="btn btn--ghost" type="button" id="reid-next">Next step {ARR}</button>
-          <span class="caps muted">Ctrl+Enter runs</span>
-        </div>
-      </div>
-      <div class="reid-res"><div class="reid-res__h" id="reid-meta">Results appear here.</div><div class="reid-table" id="reid-table"></div></div>
-    </div>
-    <aside class="reid-side"><p class="caps" style="margin-bottom:12px">The two tables</p>{schema}
-      <button class="btn btn--sm btn--ghost" type="button" id="reid-reset" style="margin-top:16px">Rebuild the database</button></aside>
-  </div>
-</div>
-<script type="application/json" id="reid-config">{json.dumps({"seed": "seed.sql", "steps": [dict(t=s["t"], x=s["x"], sql=s["sql"]) for s in REID_STEPS]})}</script>"""
-    tries = [
-        "Go through the six steps in order. Each has a query to run and a short explanation.",
-        "Step 5, the join, attaches names and Social Security numbers to the survey answers.",
-        "Step 6 groups the survey by ZIP code, gender, and birth date. Every group has one person in it.",
-        "Edit any query or write your own. <b>Rebuild the database</b> starts over.",
-    ]
-    how = ('The database is SQLite, the same engine the notebook uses, running in <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a> in a background thread of this page. '
-           'The tables are built from the notebook\'s own setup script (<a href="seed.sql">seed.sql</a>). Every name is invented, and every Social Security number is in a range that is never issued. '
-           'Change anything you like; <b>Rebuild the database</b> starts fresh.')
-    return shell(C, D, "reidentify", stage, tries, how, "SQLite &middot; Python &middot; Pyodide",
-                 ["pyrun.js", "demo-reid.js"], source='<a href="seed.sql">seed.sql</a> (from the class notebook)')
-
-
-# ---------------------------------------------------------------------------
-# 4. Hello, localhost: the Wireshark capture from class, replayed
 # ---------------------------------------------------------------------------
 B, S = "browser", "server"
 PACKETS = [
@@ -299,4 +244,4 @@ def packets(C, D):
 
 
 def pages(C, D):
-    return [peek(C, D), ball(C, D), reid(C, D), packets(C, D)]
+    return [ball(C, D), packets(C, D)]

@@ -7,30 +7,48 @@ Created and designed, top to bottom, and taught by [Nathan Reitinger](https://ww
 
 The site holds the course materials so another instructor can teach the course:
 
-- **Lecture pages.** The slides from all nine lectures (665 slides; the backup slides at the end of lectures 1 and 6 are left out), shown one at a time with the links that were on each slide. Each demo, notebook, and site is attached to the slide where it was used, with a note on why it is shown and a preview. Each lecture's slides are also available as a PDF.
-- **Demos.** Eight demos run in the browser with nothing to install.
-- **Notebooks.** The four class notebooks, readable on the site one cell at a time or all at once, with a download button and links to the originals in Google Colab.
-- **Syllabus**, with the reading list for every class.
+- **Syllabus**, with the course description, the learning objectives, and the reading list for every class.
+- **Lectures.** The slides from all nine lectures (665 slides; the backup slides at the end of lectures 1 and 6 are left out), shown one at a time with the links that were on each slide. Each demo is attached to the slide where it was used. Each lecture's slides are also available as a PDF.
+- **All demos.** The 14 demos used in class, listed by lecture, each with what it teaches and how it was used in class.
 
-## What is on the site
+## The demos
 
-| Kind | Items |
+| Kind | Demos |
 | --- | --- |
-| **Runs in the browser** | Peek inside `print("hi")`, Pass-the-Ball, Re-identify the survey, Hello, localhost (Wireshark replay), Pizza poll, Panopti, Group Python lab, Is it a hack? (class poll) |
-| **Notebook** | Peek inside (notebook version), Data Basics, DBMS, Encryption |
-| **Live site** | Roommates.com in the Wayback Machine, simsim, Gandalf, Dial-In 1986, Stack Smash Stepper |
-| **Video** | Meredith Whittaker, NDSS 2024 keynote |
-| **In-class activity** | Edit a web page in the browser, Spoons as an algorithm |
+| **Live site** | Pizza poll, Panopti, Group Python lab, Is it a hack? (class poll), simsim, Gandalf, Dial-In 1986, Stack Smash Stepper |
+| **Notebook** (opens in Google Colab) | Peek inside `print("hi")`, Data Basics, DBMS, Encryption |
+| **On this site** | Pass-the-Ball, Hello, localhost (Wireshark replay) |
 
-The four classroom apps (pizza poll, Panopti, group Python lab, class poll) are the Flask apps used in class. On this site each visitor gets a separate copy that runs in their own browser tab and resets on reload, so visitors do not see each other's entries. The demo page shows several students side by side (and, for the lab and the poll, the instructor), so one screen shows both ends of the app. To give a classroom one shared copy, run the app from its source code.
+The lecture pages also show material that is not a demo: Roommates.com in the Wayback Machine, Meredith Whittaker's NDSS 2024 keynote, editing a web page in the browser, and Spoons as an algorithm.
 
-## How the in-browser demos work
+## The classroom apps (`hosted/`)
 
-GitHub Pages serves plain files; nothing on the site needs a server.
+In class, the pizza poll, Panopti, the Group Python lab, and the class poll were Flask apps that ran on the instructor's laptop and were reached through temporary ngrok addresses. Each is now its own website on Cloudflare Workers, with its data in a Durable Object:
 
-- **The classroom apps** (`assets/js/flaskbox-*.js`, `demos/sw.js`). [Pyodide](https://pyodide.org) (Python compiled to WebAssembly, loaded from jsDelivr) runs in a Web Worker. Flask and its dependencies load from `vendor/wheels/`, and the app's own files from `demos/<id>/app/`. Each pane on the demo page is an iframe. A service worker routes the iframe's requests to the worker, where Flask's test client answers them, with one cookie jar per pane. The app code is unchanged except for the small patches listed, with reasons, in `_build/sync_apps.py`.
-- **The small demos** (`assets/js/pyrun*.js`, `assets/js/demo-*.js`) run short Python programs in a Pyodide worker that restarts itself after an endless loop.
-- **Hello, localhost** is a byte-exact replay of the Wireshark capture made in class, so it needs no network.
+| App | Lecture | Address | Folder | Class version | Class sessions |
+| --- | --- | --- | --- | --- | --- |
+| Pizza poll | 4 | https://pizza-poll.nathan-reitinger.workers.dev | `hosted/pizza-poll` | [roommates.com-demo](https://github.com/nathanReitinger/roommates.com-demo) | Yes |
+| Panopti | 5 | https://panopti.nathan-reitinger.workers.dev | `hosted/panopti` | [privacyWaves](https://github.com/nathanReitinger/privacyWaves) | No; each visitor has a separate copy |
+| Group Python lab | 6 | https://python-lab.nathan-reitinger.workers.dev | `hosted/python-lab` | [ML-basics-groupCoding](https://github.com/nathanReitinger/ML-basics-groupCoding) | Yes |
+| Is it a hack? (class poll) | 9 | https://is-this-hacking.nathan-reitinger.workers.dev | `hosted/is-this-hacking` | — | Yes |
+
+**Class sessions.** The pizza poll, the Group Python lab, and the class poll have class sessions. The instructor opens the site, presses **Start a class session** in the bar at the bottom of the page, and shares the session's link, five-character code, or QR code with the class. Each session is a separate copy of the app, and the person who started it gets the instructor view. Without a session, everyone shares the public copy, which is emptied every day at 09:00 UTC. A class session is deleted 30 days after it was last used. Panopti gives each visitor a separate copy.
+
+`hosted/_shared/` holds the session code the three apps share (`rooms.js`) and the session bar (`public/_session/bar.js`). Each app's folder has a README that lists what changed from the version used in class and how to deploy it. Deploying needs a Cloudflare account; the free plan is enough. For example:
+
+```bash
+cd hosted/pizza-poll
+npx wrangler deploy
+```
+
+## The demos on this site
+
+- **Pass-the-Ball** runs the class's two programs (`code/week2/v.py` and `v_correct.py`) in the browser with [Pyodide](https://pyodide.org) (Python compiled to WebAssembly, loaded from jsDelivr) in a Web Worker that restarts itself after an endless loop (`assets/js/pyrun*.js`, `assets/js/demo-ball.js`).
+- **Hello, localhost** is a byte-exact replay of the Wireshark capture made in class (`assets/js/demo-packets.js`, `code/week4/index.html`), so it needs no network.
+
+## Notebooks
+
+`notebooks/` holds the four class notebooks (.ipynb). The site links each one to Google Colab: notebooks 02, 03, and 08 to the Colab copies linked on the slides, and notebook 01 (transcribed from lecture 1, slides 60–62, since no link to it was shared in class) through Colab's GitHub viewer. Each can also be downloaded.
 
 ## Slides
 
@@ -39,41 +57,49 @@ GitHub Pages serves plain files; nothing on the site needs a server.
 ## Layout
 
 ```
-index.html, syllabus.html, teach.html   built pages
-classes/                                 one page per lecture (slide walkthrough)
-slides/                                  slide images, thumbnails, and PDFs
-demos/                                   one page per demo; demos/<id>/app/ holds a classroom app's code
-notebooks/                               the class notebooks (.ipynb) and their pages
-code/                                    small source files used by the demos
-assets/                                  CSS, JS, font, images
-vendor/wheels/                           Python wheels for the in-browser apps
-_build/                                  the generator
+index.html, syllabus.html   built pages
+classes/                    one page per lecture (slide walkthrough)
+slides/                     slide images, thumbnails, and PDFs
+demos/                      the "All demos" page and the two demos that run on this site
+notebooks/                  the class notebooks (.ipynb)
+code/                       source files used by the demos on this site
+hosted/                     the four classroom apps, each a Cloudflare Workers site
+assets/                     CSS, JS, font, images
+_build/                     the generator
 ```
 
 ## Rebuilding
 
-The pages are generated from `_build/content.py` (classes, readings, demos, and the note on each item) and `_build/slides.json`. The notebook pages need mistune and Pygments:
+The pages are generated from `_build/content.py` (classes, readings, demos, and what each demo teaches) and `_build/slides.json`, using only the Python standard library:
 
 ```bash
-pip install mistune pygments
 python3 _build/build.py
 ```
 
-To refresh the classroom apps from their source repositories (this needs the course folder, which holds those repositories, next to this one):
-
-```bash
-python3 _build/sync_apps.py
-```
-
-It copies only git-tracked files and leaves out databases, secrets, deploy scripts, and tests.
-
 ## Privacy
 
-No cookies, analytics, or trackers. The site keeps the light/dark choice in the browser's local storage. Everything typed into a demo stays in the visitor's browser tab. Other sites are contacted only when a visitor uses something that needs them: Pyodide (jsDelivr) for the in-browser demos, YouTube (youtube-nocookie.com) to play the talk, a live site when it is previewed or opened, and Google Colab from an "Open in Colab" button.
+The course site sets no cookies and has no analytics or trackers. It keeps the light/dark choice in the browser's local storage. What a visitor types into Pass-the-Ball stays in their browser tab. Other sites are contacted only when a visitor uses something that needs them: Pyodide (jsDelivr) for Pass-the-Ball, YouTube (youtube-nocookie.com) to play the talk, a live site when it is previewed or opened, and Google Colab from an "Open in Colab" button.
+
+The classroom apps store what their pages send them, in Cloudflare Durable Objects:
+
+- **Pizza poll:** the votes (without a time) and the pizza names voters type in.
+- **Group Python lab:** group names, each group's code and submissions, and the assignments as the instructor edits them.
+- **Class poll:** the answers, each tied to a random participant id kept in a cookie. It stores no names and no IP addresses.
+- **Panopti:** what its page collects about the visitor, which is what the demo is about: device details, clicks, cursor and scroll measurements, searches, the cart, checkout fields, the IP address, and Cloudflare's estimate of where that address is. All of it is deleted 7 days after the visitor's last visit, or at once when the visitor uses the erasure right.
+
+The public copies are emptied every day at 09:00 UTC, and a class session is deleted 30 days after it was last used. Request logs (Workers observability) are off for all four apps. The rate limits count requests per IP address in Cloudflare's rate limiter; apart from Panopti's visitor records, the apps do not store addresses. The cookies are the class-session cookies (`room`, `rk`), the lab's group name, the class poll's participant id (`hq_pid`), and Panopti's visitor id (`panopti_visitor`). The pizza poll, Panopti, and the lab load fonts from Google Fonts, and the apps load scripts from jsDelivr and cdnjs (listed below); those services receive the visitor's IP address.
 
 ## Third-party components
 
 - Font: JetBrains Mono, under the SIL Open Font License (text in `assets/fonts/`).
-- Pyodide (MPL 2.0), loaded from jsDelivr.
-- Python wheels in `vendor/wheels/`, each with its license inside: Flask, Werkzeug, Jinja2, Click, ItsDangerous, python-dotenv (BSD-3-Clause), Blinker (MIT), ReportLab (BSD).
-- Used only when building the notebook pages: mistune (BSD-3-Clause) and Pygments (BSD-2-Clause).
+- Pyodide (MPL 2.0), loaded from jsDelivr by Pass-the-Ball and the Group Python lab.
+
+The classroom apps also use:
+
+- qrcode-generator 1.4.4 (MIT), loaded from jsDelivr by the session bar.
+- KaTeX 0.16.9 (MIT), loaded from jsDelivr by the pizza poll.
+- jsPDF 4.2.1 (MIT), loaded from jsDelivr by Panopti when a visitor asks for the access pack.
+- CodeMirror 5.65.16 (MIT), loaded from cdnjs by the Group Python lab.
+- Yjs and its CodeMirror binding (MIT), bundled in `hosted/python-lab/public/static/yjs-bundle.js`, as in the class version.
+- Highcharts 11.4.8, loaded from jsDelivr by the class poll. Highcharts is not open source; non-commercial use falls under Highsoft's separate non-commercial terms (see https://www.highcharts.com/license).
+- Fonts from Google Fonts (SIL Open Font License): Sora and Work Sans (pizza poll); Playfair Display, Source Sans 3, and IBM Plex Mono (Panopti); Bricolage Grotesque and JetBrains Mono (Group Python lab).

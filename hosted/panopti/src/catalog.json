@@ -1,0 +1,3421 @@
+{
+ "collections": [
+  {
+   "id": "pixel",
+   "name": "Pixel Pals",
+   "blurb": "Small friends, large pixels.",
+   "floor": 128,
+   "items": [
+    {
+     "id": "owl",
+     "n": "Sleepless Pixel Owl",
+     "p": 255,
+     "b": "Awake since block 14,201,003.",
+     "hash": "d75ca34699",
+     "e": "🦉",
+     "style": "emoji"
+    },
+    {
+     "id": "frog",
+     "n": "Pixel Frog in a Hat",
+     "p": 128,
+     "b": "The hat is not removable. Ever.",
+     "hash": "38222c92f9",
+     "e": null,
+     "style": "glitch"
+    },
+    {
+     "id": "hand",
+     "n": "Toddler Handprint #4",
+     "p": 380,
+     "b": "Minted by someone very small.",
+     "hash": "74c4314184",
+     "e": "🖐️",
+     "style": "emoji"
+    },
+    {
+     "id": "loaf",
+     "n": "Cat Loaf, Fully Risen",
+     "p": 190,
+     "b": "Structurally a bread. Legally a cat.",
+     "hash": "193fcde55a",
+     "e": "🐱",
+     "style": "emoji"
+    },
+    {
+     "id": "sigh",
+     "n": "Dog That Sighs",
+     "p": 160,
+     "b": "Loops forever. Audibly disappointed.",
+     "hash": "ccd77e2ec6",
+     "e": null,
+     "style": "stack"
+    }
+   ]
+  },
+  {
+   "id": "apes",
+   "name": "Sad Beige Apes",
+   "blurb": "Ten thousand of them. Nine remain.",
+   "floor": 985,
+   "items": [
+    {
+     "id": "ape1",
+     "n": "Beige Ape #0001",
+     "p": 13400,
+     "b": "The original. Very tired.",
+     "hash": "c7f8d83080",
+     "e": "🦧",
+     "style": "emoji"
+    },
+    {
+     "id": "ape2",
+     "n": "Beige Ape, Yawning",
+     "p": 6700,
+     "b": "Rare trait: visible molars.",
+     "hash": "a44854aac8",
+     "e": null,
+     "style": "stack"
+    },
+    {
+     "id": "ape3",
+     "n": "Beige Ape With Lanyard",
+     "p": 5890,
+     "b": "Attended the conference. Regrets it.",
+     "hash": "2f5cdd8b29",
+     "e": null,
+     "style": "glitch"
+    },
+    {
+     "id": "ape4",
+     "n": "Beige Ape, Underwater",
+     "p": 3020,
+     "b": "Not drowning. Simply beneath.",
+     "hash": "d1302f5f77",
+     "e": null,
+     "style": "creature"
+    },
+    {
+     "id": "ape5",
+     "n": "Beige Ape Refinancing",
+     "p": 985,
+     "b": "Down 94% and still posting.",
+     "hash": "c7ad29dbe9",
+     "e": "📉",
+     "style": "emoji"
+    }
+   ]
+  },
+  {
+   "id": "rocks",
+   "name": "Emotional Support Rocks",
+   "blurb": "Igneous. Patient. Non-judgemental.",
+   "floor": 95,
+   "items": [
+    {
+     "id": "rock1",
+     "n": "Support Rock #12",
+     "p": 95,
+     "b": "Holds still while you talk.",
+     "hash": "9052ab6106",
+     "e": "🪨",
+     "style": "emoji"
+    },
+    {
+     "id": "rock2",
+     "n": "Rock That Listens",
+     "p": 130,
+     "b": "No advice. None at all.",
+     "hash": "6196ba07d5",
+     "e": null,
+     "style": "creature"
+    },
+    {
+     "id": "rock3",
+     "n": "Rock Under a Weighted Blanket",
+     "p": 290,
+     "b": "Seven kilos on four hundred grams.",
+     "hash": "a847203111",
+     "e": null,
+     "style": "glitch"
+    },
+    {
+     "id": "rock4",
+     "n": "Rock Prescribed by Nobody",
+     "p": 225,
+     "b": "Take one. Do not consult anyone.",
+     "hash": "e4a16bfff9",
+     "e": null,
+     "style": "truchet"
+    },
+    {
+     "id": "rock5",
+     "n": "Rock at 3AM",
+     "p": 350,
+     "b": "Same rock. Worse hour.",
+     "hash": "c6df27fb2c",
+     "e": "🌙",
+     "style": "emoji"
+    }
+   ]
+  },
+  {
+   "id": "office",
+   "name": "Haunted Office Supplies",
+   "blurb": "They stayed after the layoffs.",
+   "floor": 64,
+   "items": [
+    {
+     "id": "stap",
+     "n": "Stapler That Knows",
+     "p": 165,
+     "b": "It has read your calendar.",
+     "hash": "d8cc5b7760",
+     "e": "📎",
+     "style": "emoji"
+    },
+    {
+     "id": "lam",
+     "n": "Possessed Laminator",
+     "p": 195,
+     "b": "Preserves things that asked not to be.",
+     "hash": "c0c2377e65",
+     "e": null,
+     "style": "truchet"
+    },
+    {
+     "id": "lan",
+     "n": "The Lanyard",
+     "p": 64,
+     "b": "Still warm.",
+     "hash": "672690deb5",
+     "e": null,
+     "style": "truchet"
+    },
+    {
+     "id": "chair",
+     "n": "Chair With Opinions",
+     "p": 140,
+     "b": "Reclines only in disagreement.",
+     "hash": "a701b2fdc6",
+     "e": "🪑",
+     "style": "emoji"
+    },
+    {
+     "id": "print",
+     "n": "Printer, Screaming",
+     "p": 255,
+     "b": "PC LOAD LETTER, forever.",
+     "hash": "ccdf7fc7ce",
+     "e": null,
+     "style": "creature"
+    }
+   ]
+  },
+  {
+   "id": "build",
+   "name": "Very Small Buildings",
+   "blurb": "To scale, but the scale is tiny.",
+   "floor": 32,
+   "items": [
+    {
+     "id": "shed",
+     "n": "Shed, Perfect",
+     "p": 445,
+     "b": "Nothing inside. Ideal.",
+     "hash": "e26f2ffaeb",
+     "e": "🏚️",
+     "style": "emoji"
+    },
+    {
+     "id": "bung",
+     "n": "Bungalow The Size Of A Stamp",
+     "p": 700,
+     "b": "Freehold. Unlivable.",
+     "hash": "0fb844b135",
+     "e": null,
+     "style": "creature"
+    },
+    {
+     "id": "boll",
+     "n": "A Single Bollard",
+     "p": 32,
+     "b": "Protects nothing in particular.",
+     "hash": "3045d90465",
+     "e": "🚧",
+     "style": "emoji"
+    },
+    {
+     "id": "phone",
+     "n": "Phone Box, Unused",
+     "p": 285,
+     "b": "Last call: 1998.",
+     "hash": "4eef9df40a",
+     "e": "☎️",
+     "style": "emoji"
+    },
+    {
+     "id": "gar",
+     "n": "Garage With A Boat In It",
+     "p": 1050,
+     "b": "The boat has never been wet.",
+     "hash": "022e396b39",
+     "e": null,
+     "style": "truchet"
+    }
+   ]
+  },
+  {
+   "id": "clouds",
+   "name": "Certified Clouds",
+   "blurb": "Notarised by a meteorologist we found.",
+   "floor": 95,
+   "items": [
+    {
+     "id": "cl4",
+     "n": "Cloud #4 (Cumulus)",
+     "p": 160,
+     "b": "Fluffy. Unremarkable. Yours.",
+     "hash": "931c54e6ca",
+     "e": "☁️",
+     "style": "emoji"
+    },
+    {
+     "id": "regret",
+     "n": "Cloud That Looks Like Regret",
+     "p": 225,
+     "b": "Everyone sees something different.",
+     "hash": "4f9feca4ad",
+     "e": null,
+     "style": "stack"
+    },
+    {
+     "id": "damp",
+     "n": "Cloud, Slightly Damp",
+     "p": 95,
+     "b": "Not raining. Considering it.",
+     "hash": "9d5aaf7b72",
+     "e": "🌧️",
+     "style": "emoji"
+    },
+    {
+     "id": "sun",
+     "n": "Sunset, Over-Saturated",
+     "p": 380,
+     "b": "No filter. There is a filter.",
+     "hash": "5672da7b64",
+     "e": "🌅",
+     "style": "emoji"
+    },
+    {
+     "id": "fog",
+     "n": "Fog, Local",
+     "p": 128,
+     "b": "Sourced within ten miles.",
+     "hash": "a9c0508e18",
+     "e": null,
+     "style": "glitch"
+    }
+   ]
+  },
+  {
+   "id": "snacks",
+   "name": "Discontinued Snacks",
+   "blurb": "Gone from shelves. Forever on-chain.",
+   "floor": 64,
+   "items": [
+    {
+     "id": "ramen",
+     "n": "Instant Noodle Brick",
+     "p": 64,
+     "b": "Forty-eight in a box. Again.",
+     "hash": "c0411a8f03",
+     "e": "🍜",
+     "style": "emoji"
+    },
+    {
+     "id": "crisp",
+     "n": "Value Crisps, 48 Bags",
+     "p": 95,
+     "b": "The flavour was \"flavour\".",
+     "hash": "11b1ed71ab",
+     "e": null,
+     "style": "truchet"
+    },
+    {
+     "id": "choc",
+     "n": "The Last Good Chocolate Bar",
+     "p": 190,
+     "b": "Reformulated in 2014. Mourned since.",
+     "hash": "5da23bc6c9",
+     "e": null,
+     "style": "truchet"
+    },
+    {
+     "id": "cola",
+     "n": "Own-Brand Cola",
+     "p": 64,
+     "b": "Technically a cola.",
+     "hash": "9e88744f30",
+     "e": "🥤",
+     "style": "emoji"
+    },
+    {
+     "id": "egg",
+     "n": "Pickled Egg, Jarred",
+     "p": 128,
+     "b": "Divisive. Immutable.",
+     "hash": "b20b86be8a",
+     "e": "🥚",
+     "style": "emoji"
+    }
+   ]
+  },
+  {
+   "id": "liminal",
+   "name": "Liminal Carpets",
+   "blurb": "Rooms you have been in but cannot name.",
+   "floor": 160,
+   "items": [
+    {
+     "id": "hotel",
+     "n": "Hotel Corridor, 2:14AM",
+     "p": 475,
+     "b": "The ice machine is down the hall.",
+     "hash": "a2f7023c0b",
+     "e": "🏨",
+     "style": "emoji"
+    },
+    {
+     "id": "wait",
+     "n": "Waiting Room Carpet",
+     "p": 255,
+     "b": "Nineteen chairs. One magazine.",
+     "hash": "81b874293b",
+     "e": null,
+     "style": "orbit"
+    },
+    {
+     "id": "scan",
+     "n": "First Scan, Blurred",
+     "p": 920,
+     "b": "Twelve weeks. Grainy. Priceless.",
+     "hash": "abb0eb6c45",
+     "e": null,
+     "style": "orbit"
+    },
+    {
+     "id": "candle",
+     "n": "In Loving Memory, Candle",
+     "p": 160,
+     "b": "Burns at a constant rate.",
+     "hash": "03a3792d26",
+     "e": "🕯️",
+     "style": "emoji"
+    },
+    {
+     "id": "gate",
+     "n": "Airport Gate, Empty",
+     "p": 320,
+     "b": "Boarding closed. Nobody came.",
+     "hash": "d4aa0bc676",
+     "e": "✈️",
+     "style": "emoji"
+    }
+   ]
+  },
+  {
+   "id": "sounds",
+   "name": "Sounds You Forgot",
+   "blurb": "Audio tokens. Yes, that is a thing here.",
+   "floor": 95,
+   "items": [
+    {
+     "id": "det",
+     "n": "Metal Detector Beep",
+     "p": 190,
+     "b": "Recorded on a beach in 2004.",
+     "hash": "514d6759d7",
+     "e": "🔍",
+     "style": "emoji"
+    },
+    {
+     "id": "dial",
+     "n": "Dial-Up Handshake",
+     "p": 285,
+     "b": "Fourteen seconds of pure dread.",
+     "hash": "c5e6149c3b",
+     "e": null,
+     "style": "truchet"
+    },
+    {
+     "id": "nok",
+     "n": "Nokia Ringtone, Muffled",
+     "p": 160,
+     "b": "From inside a coat pocket.",
+     "hash": "39b34089ab",
+     "e": "📱",
+     "style": "emoji"
+    },
+    {
+     "id": "coin",
+     "n": "Coin in a Payphone",
+     "p": 95,
+     "b": "Clunk. Whirr. Clunk.",
+     "hash": "ee9fdcd714",
+     "e": "🪙",
+     "style": "emoji"
+    }
+   ]
+  }
+ ],
+ "products": {
+  "owl": {
+   "n": "Sleepless Pixel Owl",
+   "p": 255,
+   "b": "Awake since block 14,201,003.",
+   "sig": [
+    "sleep",
+    "anxiety",
+    "whimsy"
+   ],
+   "coll": "pixel",
+   "coll_name": "Pixel Pals",
+   "e": "🦉",
+   "hash_short": "d75ca34699"
+  },
+  "frog": {
+   "n": "Pixel Frog in a Hat",
+   "p": 128,
+   "b": "The hat is not removable. Ever.",
+   "sig": [
+    "whimsy",
+    "home"
+   ],
+   "coll": "pixel",
+   "coll_name": "Pixel Pals",
+   "e": null,
+   "hash_short": "38222c92f9"
+  },
+  "hand": {
+   "n": "Toddler Handprint #4",
+   "p": 380,
+   "b": "Minted by someone very small.",
+   "sig": [
+    "kids",
+    "lifeevent"
+   ],
+   "coll": "pixel",
+   "coll_name": "Pixel Pals",
+   "e": "🖐️",
+   "hash_short": "74c4314184"
+  },
+  "loaf": {
+   "n": "Cat Loaf, Fully Risen",
+   "p": 190,
+   "b": "Structurally a bread. Legally a cat.",
+   "sig": [
+    "whimsy",
+    "kids"
+   ],
+   "coll": "pixel",
+   "coll_name": "Pixel Pals",
+   "e": "🐱",
+   "hash_short": "193fcde55a"
+  },
+  "sigh": {
+   "n": "Dog That Sighs",
+   "p": 160,
+   "b": "Loops forever. Audibly disappointed.",
+   "sig": [
+    "whimsy"
+   ],
+   "coll": "pixel",
+   "coll_name": "Pixel Pals",
+   "e": null,
+   "hash_short": "ccd77e2ec6"
+  },
+  "ape1": {
+   "n": "Beige Ape #0001",
+   "p": 13400,
+   "b": "The original. Very tired.",
+   "sig": [
+    "status",
+    "luxury"
+   ],
+   "coll": "apes",
+   "coll_name": "Sad Beige Apes",
+   "e": "🦧",
+   "hash_short": "c7f8d83080"
+  },
+  "ape2": {
+   "n": "Beige Ape, Yawning",
+   "p": 6700,
+   "b": "Rare trait: visible molars.",
+   "sig": [
+    "status",
+    "luxury"
+   ],
+   "coll": "apes",
+   "coll_name": "Sad Beige Apes",
+   "e": null,
+   "hash_short": "a44854aac8"
+  },
+  "ape3": {
+   "n": "Beige Ape With Lanyard",
+   "p": 5890,
+   "b": "Attended the conference. Regrets it.",
+   "sig": [
+    "status",
+    "work"
+   ],
+   "coll": "apes",
+   "coll_name": "Sad Beige Apes",
+   "e": null,
+   "hash_short": "2f5cdd8b29"
+  },
+  "ape4": {
+   "n": "Beige Ape, Underwater",
+   "p": 3020,
+   "b": "Not drowning. Simply beneath.",
+   "sig": [
+    "status"
+   ],
+   "coll": "apes",
+   "coll_name": "Sad Beige Apes",
+   "e": null,
+   "hash_short": "d1302f5f77"
+  },
+  "ape5": {
+   "n": "Beige Ape Refinancing",
+   "p": 985,
+   "b": "Down 94% and still posting.",
+   "sig": [
+    "status",
+    "financial",
+    "budget"
+   ],
+   "coll": "apes",
+   "coll_name": "Sad Beige Apes",
+   "e": "📉",
+   "hash_short": "c7ad29dbe9"
+  },
+  "rock1": {
+   "n": "Support Rock #12",
+   "p": 95,
+   "b": "Holds still while you talk.",
+   "sig": [
+    "anxiety",
+    "health"
+   ],
+   "coll": "rocks",
+   "coll_name": "Emotional Support Rocks",
+   "e": "🪨",
+   "hash_short": "9052ab6106"
+  },
+  "rock2": {
+   "n": "Rock That Listens",
+   "p": 130,
+   "b": "No advice. None at all.",
+   "sig": [
+    "anxiety"
+   ],
+   "coll": "rocks",
+   "coll_name": "Emotional Support Rocks",
+   "e": null,
+   "hash_short": "6196ba07d5"
+  },
+  "rock3": {
+   "n": "Rock Under a Weighted Blanket",
+   "p": 290,
+   "b": "Seven kilos on four hundred grams.",
+   "sig": [
+    "anxiety",
+    "sleep",
+    "health"
+   ],
+   "coll": "rocks",
+   "coll_name": "Emotional Support Rocks",
+   "e": null,
+   "hash_short": "a847203111"
+  },
+  "rock4": {
+   "n": "Rock Prescribed by Nobody",
+   "p": 225,
+   "b": "Take one. Do not consult anyone.",
+   "sig": [
+    "health",
+    "anxiety"
+   ],
+   "coll": "rocks",
+   "coll_name": "Emotional Support Rocks",
+   "e": null,
+   "hash_short": "e4a16bfff9"
+  },
+  "rock5": {
+   "n": "Rock at 3AM",
+   "p": 350,
+   "b": "Same rock. Worse hour.",
+   "sig": [
+    "sleep",
+    "anxiety"
+   ],
+   "coll": "rocks",
+   "coll_name": "Emotional Support Rocks",
+   "e": "🌙",
+   "hash_short": "c6df27fb2c"
+  },
+  "stap": {
+   "n": "Stapler That Knows",
+   "p": 165,
+   "b": "It has read your calendar.",
+   "sig": [
+    "work",
+    "whimsy"
+   ],
+   "coll": "office",
+   "coll_name": "Haunted Office Supplies",
+   "e": "📎",
+   "hash_short": "d8cc5b7760"
+  },
+  "lam": {
+   "n": "Possessed Laminator",
+   "p": 195,
+   "b": "Preserves things that asked not to be.",
+   "sig": [
+    "work"
+   ],
+   "coll": "office",
+   "coll_name": "Haunted Office Supplies",
+   "e": null,
+   "hash_short": "c0c2377e65"
+  },
+  "lan": {
+   "n": "The Lanyard",
+   "p": 64,
+   "b": "Still warm.",
+   "sig": [
+    "work",
+    "status"
+   ],
+   "coll": "office",
+   "coll_name": "Haunted Office Supplies",
+   "e": null,
+   "hash_short": "672690deb5"
+  },
+  "chair": {
+   "n": "Chair With Opinions",
+   "p": 140,
+   "b": "Reclines only in disagreement.",
+   "sig": [
+    "work"
+   ],
+   "coll": "office",
+   "coll_name": "Haunted Office Supplies",
+   "e": "🪑",
+   "hash_short": "a701b2fdc6"
+  },
+  "print": {
+   "n": "Printer, Screaming",
+   "p": 255,
+   "b": "PC LOAD LETTER, forever.",
+   "sig": [
+    "work",
+    "whimsy",
+    "anxiety"
+   ],
+   "coll": "office",
+   "coll_name": "Haunted Office Supplies",
+   "e": null,
+   "hash_short": "ccdf7fc7ce"
+  },
+  "shed": {
+   "n": "Shed, Perfect",
+   "p": 445,
+   "b": "Nothing inside. Ideal.",
+   "sig": [
+    "home",
+    "hobby"
+   ],
+   "coll": "build",
+   "coll_name": "Very Small Buildings",
+   "e": "🏚️",
+   "hash_short": "e26f2ffaeb"
+  },
+  "bung": {
+   "n": "Bungalow The Size Of A Stamp",
+   "p": 700,
+   "b": "Freehold. Unlivable.",
+   "sig": [
+    "home"
+   ],
+   "coll": "build",
+   "coll_name": "Very Small Buildings",
+   "e": null,
+   "hash_short": "0fb844b135"
+  },
+  "boll": {
+   "n": "A Single Bollard",
+   "p": 32,
+   "b": "Protects nothing in particular.",
+   "sig": [
+    "outdoor",
+    "whimsy"
+   ],
+   "coll": "build",
+   "coll_name": "Very Small Buildings",
+   "e": "🚧",
+   "hash_short": "3045d90465"
+  },
+  "phone": {
+   "n": "Phone Box, Unused",
+   "p": 285,
+   "b": "Last call: 1998.",
+   "sig": [
+    "retired",
+    "home"
+   ],
+   "coll": "build",
+   "coll_name": "Very Small Buildings",
+   "e": "☎️",
+   "hash_short": "4eef9df40a"
+  },
+  "gar": {
+   "n": "Garage With A Boat In It",
+   "p": 1050,
+   "b": "The boat has never been wet.",
+   "sig": [
+    "hobby",
+    "outdoor",
+    "retired"
+   ],
+   "coll": "build",
+   "coll_name": "Very Small Buildings",
+   "e": null,
+   "hash_short": "022e396b39"
+  },
+  "cl4": {
+   "n": "Cloud #4 (Cumulus)",
+   "p": 160,
+   "b": "Fluffy. Unremarkable. Yours.",
+   "sig": [
+    "outdoor"
+   ],
+   "coll": "clouds",
+   "coll_name": "Certified Clouds",
+   "e": "☁️",
+   "hash_short": "931c54e6ca"
+  },
+  "regret": {
+   "n": "Cloud That Looks Like Regret",
+   "p": 225,
+   "b": "Everyone sees something different.",
+   "sig": [
+    "anxiety"
+   ],
+   "coll": "clouds",
+   "coll_name": "Certified Clouds",
+   "e": null,
+   "hash_short": "4f9feca4ad"
+  },
+  "damp": {
+   "n": "Cloud, Slightly Damp",
+   "p": 95,
+   "b": "Not raining. Considering it.",
+   "sig": [
+    "outdoor"
+   ],
+   "coll": "clouds",
+   "coll_name": "Certified Clouds",
+   "e": "🌧️",
+   "hash_short": "9d5aaf7b72"
+  },
+  "sun": {
+   "n": "Sunset, Over-Saturated",
+   "p": 380,
+   "b": "No filter. There is a filter.",
+   "sig": [
+    "outdoor",
+    "whimsy"
+   ],
+   "coll": "clouds",
+   "coll_name": "Certified Clouds",
+   "e": "🌅",
+   "hash_short": "5672da7b64"
+  },
+  "fog": {
+   "n": "Fog, Local",
+   "p": 128,
+   "b": "Sourced within ten miles.",
+   "sig": [
+    "outdoor"
+   ],
+   "coll": "clouds",
+   "coll_name": "Certified Clouds",
+   "e": null,
+   "hash_short": "a9c0508e18"
+  },
+  "ramen": {
+   "n": "Instant Noodle Brick",
+   "p": 64,
+   "b": "Forty-eight in a box. Again.",
+   "sig": [
+    "budget",
+    "financial",
+    "bulk"
+   ],
+   "coll": "snacks",
+   "coll_name": "Discontinued Snacks",
+   "e": "🍜",
+   "hash_short": "c0411a8f03"
+  },
+  "crisp": {
+   "n": "Value Crisps, 48 Bags",
+   "p": 95,
+   "b": "The flavour was \"flavour\".",
+   "sig": [
+    "budget",
+    "bulk",
+    "financial"
+   ],
+   "coll": "snacks",
+   "coll_name": "Discontinued Snacks",
+   "e": null,
+   "hash_short": "11b1ed71ab"
+  },
+  "choc": {
+   "n": "The Last Good Chocolate Bar",
+   "p": 190,
+   "b": "Reformulated in 2014. Mourned since.",
+   "sig": [
+    "food",
+    "whimsy"
+   ],
+   "coll": "snacks",
+   "coll_name": "Discontinued Snacks",
+   "e": null,
+   "hash_short": "5da23bc6c9"
+  },
+  "cola": {
+   "n": "Own-Brand Cola",
+   "p": 64,
+   "b": "Technically a cola.",
+   "sig": [
+    "budget",
+    "food"
+   ],
+   "coll": "snacks",
+   "coll_name": "Discontinued Snacks",
+   "e": "🥤",
+   "hash_short": "9e88744f30"
+  },
+  "egg": {
+   "n": "Pickled Egg, Jarred",
+   "p": 128,
+   "b": "Divisive. Immutable.",
+   "sig": [
+    "food",
+    "whimsy"
+   ],
+   "coll": "snacks",
+   "coll_name": "Discontinued Snacks",
+   "e": "🥚",
+   "hash_short": "b20b86be8a"
+  },
+  "hotel": {
+   "n": "Hotel Corridor, 2:14AM",
+   "p": 475,
+   "b": "The ice machine is down the hall.",
+   "sig": [
+    "sleep",
+    "anxiety"
+   ],
+   "coll": "liminal",
+   "coll_name": "Liminal Carpets",
+   "e": "🏨",
+   "hash_short": "a2f7023c0b"
+  },
+  "wait": {
+   "n": "Waiting Room Carpet",
+   "p": 255,
+   "b": "Nineteen chairs. One magazine.",
+   "sig": [
+    "health",
+    "anxiety"
+   ],
+   "coll": "liminal",
+   "coll_name": "Liminal Carpets",
+   "e": null,
+   "hash_short": "81b874293b"
+  },
+  "scan": {
+   "n": "First Scan, Blurred",
+   "p": 920,
+   "b": "Twelve weeks. Grainy. Priceless.",
+   "sig": [
+    "pregnancy",
+    "lifeevent",
+    "health"
+   ],
+   "coll": "liminal",
+   "coll_name": "Liminal Carpets",
+   "e": null,
+   "hash_short": "abb0eb6c45"
+  },
+  "candle": {
+   "n": "In Loving Memory, Candle",
+   "p": 160,
+   "b": "Burns at a constant rate.",
+   "sig": [
+    "grief",
+    "lifeevent"
+   ],
+   "coll": "liminal",
+   "coll_name": "Liminal Carpets",
+   "e": "🕯️",
+   "hash_short": "03a3792d26"
+  },
+  "gate": {
+   "n": "Airport Gate, Empty",
+   "p": 320,
+   "b": "Boarding closed. Nobody came.",
+   "sig": [
+    "anxiety"
+   ],
+   "coll": "liminal",
+   "coll_name": "Liminal Carpets",
+   "e": "✈️",
+   "hash_short": "d4aa0bc676"
+  },
+  "det": {
+   "n": "Metal Detector Beep",
+   "p": 190,
+   "b": "Recorded on a beach in 2004.",
+   "sig": [
+    "hobby",
+    "retired",
+    "outdoor"
+   ],
+   "coll": "sounds",
+   "coll_name": "Sounds You Forgot",
+   "e": "🔍",
+   "hash_short": "514d6759d7"
+  },
+  "dial": {
+   "n": "Dial-Up Handshake",
+   "p": 285,
+   "b": "Fourteen seconds of pure dread.",
+   "sig": [
+    "retired",
+    "whimsy"
+   ],
+   "coll": "sounds",
+   "coll_name": "Sounds You Forgot",
+   "e": null,
+   "hash_short": "c5e6149c3b"
+  },
+  "nok": {
+   "n": "Nokia Ringtone, Muffled",
+   "p": 160,
+   "b": "From inside a coat pocket.",
+   "sig": [
+    "retired"
+   ],
+   "coll": "sounds",
+   "coll_name": "Sounds You Forgot",
+   "e": "📱",
+   "hash_short": "39b34089ab"
+  },
+  "coin": {
+   "n": "Coin in a Payphone",
+   "p": 95,
+   "b": "Clunk. Whirr. Clunk.",
+   "sig": [
+    "retired",
+    "budget"
+   ],
+   "coll": "sounds",
+   "coll_name": "Sounds You Forgot",
+   "e": "🪙",
+   "hash_short": "ee9fdcd714"
+  }
+ },
+ "details": {
+  "owl": {
+   "id": "owl",
+   "name": "Sleepless Pixel Owl",
+   "blurb": "Awake since block 14,201,003.",
+   "price": 255,
+   "collection": "Pixel Pals",
+   "emoji": "🦉",
+   "hash": "d75ca346997d99eadbcce5ac9ff5f8c03a1cb498afbe257ee2ecae5efa80629e",
+   "hash_short": "d75ca34699",
+   "style": "emoji",
+   "artist": {
+    "name": "Rafael Okonkwo",
+    "handle": "@rafokon",
+    "city": "Lisbon",
+    "bio": "Rafael Okonkwo has never shown work in a physical gallery and does not intend to.",
+    "medium": "algorithmic weave",
+    "year": 2019,
+    "works": 234
+   },
+   "edition": "5 of 5",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Acid",
+     "rarity": "15.0%"
+    },
+    {
+     "name": "Density",
+     "value": "Open",
+     "rarity": "17.2%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Near",
+     "rarity": "29.9%"
+    },
+    {
+     "name": "Grain",
+     "value": "Crisp",
+     "rarity": "19.0%"
+    },
+    {
+     "name": "Mood",
+     "value": "Uneasy",
+     "rarity": "14.5%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Closed",
+     "rarity": "2.0%"
+    }
+   ],
+   "minted": "block 14,613,955"
+  },
+  "frog": {
+   "id": "frog",
+   "name": "Pixel Frog in a Hat",
+   "blurb": "The hat is not removable. Ever.",
+   "price": 128,
+   "collection": "Pixel Pals",
+   "emoji": null,
+   "hash": "38222c92f9545f4e891852cad3036a145ec0f438e9b3ee398f3e478cdd78436d",
+   "hash_short": "38222c92f9",
+   "style": "glitch",
+   "artist": {
+    "name": "Marisol Prishtina",
+    "handle": "@marpris",
+    "city": "Lagos",
+    "bio": "Marisol Prishtina has never shown work in a physical gallery and does not intend to.",
+    "medium": "chance operation",
+    "year": 2021,
+    "works": 85
+   },
+   "edition": "3 of 25",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Analogous",
+     "rarity": "24.5%"
+    },
+    {
+     "name": "Density",
+     "value": "Open",
+     "rarity": "33.9%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Rotational",
+     "rarity": "20.4%"
+    },
+    {
+     "name": "Grain",
+     "value": "Dithered",
+     "rarity": "14.1%"
+    },
+    {
+     "name": "Mood",
+     "value": "Wry",
+     "rarity": "12.8%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Wide",
+     "rarity": "37.0%"
+    }
+   ],
+   "minted": "block 14,078,764"
+  },
+  "hand": {
+   "id": "hand",
+   "name": "Toddler Handprint #4",
+   "blurb": "Minted by someone very small.",
+   "price": 380,
+   "collection": "Pixel Pals",
+   "emoji": "🖐️",
+   "hash": "74c431418484bb5d674c73291a329dd3bb0018db3b8d6d781911d78d9b07bb6f",
+   "hash_short": "74c4314184",
+   "style": "emoji",
+   "artist": {
+    "name": "Kwame Okonkwo",
+    "handle": "@kwaokon",
+    "city": "Tallinn",
+    "bio": "Kwame Okonkwo makes one piece a week and destroys the ones that come easily.",
+    "medium": "plotter study",
+    "year": 2019,
+    "works": 83
+   },
+   "edition": "11 of 50",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Analogous",
+     "rarity": "23.1%"
+    },
+    {
+     "name": "Density",
+     "value": "Saturated",
+     "rarity": "28.8%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Broken",
+     "rarity": "19.0%"
+    },
+    {
+     "name": "Grain",
+     "value": "Banded",
+     "rarity": "15.2%"
+    },
+    {
+     "name": "Mood",
+     "value": "Liminal",
+     "rarity": "37.9%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Half",
+     "rarity": "12.1%"
+    }
+   ],
+   "minted": "block 14,452,401"
+  },
+  "loaf": {
+   "id": "loaf",
+   "name": "Cat Loaf, Fully Risen",
+   "blurb": "Structurally a bread. Legally a cat.",
+   "price": 190,
+   "collection": "Pixel Pals",
+   "emoji": "🐱",
+   "hash": "193fcde55ae2d85cd3bee4597f3b3c27e39d99a6625b97d36ff2a922c75f6706",
+   "hash_short": "193fcde55a",
+   "style": "emoji",
+   "artist": {
+    "name": "Rhoda Okonkwo",
+    "handle": "@rhookon",
+    "city": "Montreal",
+    "bio": "Rhoda Okonkwo has never shown work in a physical gallery and does not intend to.",
+    "medium": "algorithmic weave",
+    "year": 2022,
+    "works": 102
+   },
+   "edition": "1 of 1",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Analogous",
+     "rarity": "34.2%"
+    },
+    {
+     "name": "Density",
+     "value": "Open",
+     "rarity": "32.1%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Near",
+     "rarity": "38.1%"
+    },
+    {
+     "name": "Grain",
+     "value": "Dithered",
+     "rarity": "29.9%"
+    },
+    {
+     "name": "Mood",
+     "value": "Uneasy",
+     "rarity": "33.8%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Half",
+     "rarity": "9.2%"
+    }
+   ],
+   "minted": "block 14,754,733"
+  },
+  "sigh": {
+   "id": "sigh",
+   "name": "Dog That Sighs",
+   "blurb": "Loops forever. Audibly disappointed.",
+   "price": 160,
+   "collection": "Pixel Pals",
+   "emoji": null,
+   "hash": "ccd77e2ec67977ce3465aea0e26e8345ac3349999329b81c6c938e25f25262b1",
+   "hash_short": "ccd77e2ec6",
+   "style": "stack",
+   "artist": {
+    "name": "Rafael Oduya",
+    "handle": "@rafoduy",
+    "city": "Kyoto",
+    "bio": "Rafael Oduya has never shown work in a physical gallery and does not intend to.",
+    "medium": "generative SVG",
+    "year": 2021,
+    "works": 128
+   },
+   "edition": "1 of 3",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Acid",
+     "rarity": "30.6%"
+    },
+    {
+     "name": "Density",
+     "value": "Open",
+     "rarity": "25.4%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "None",
+     "rarity": "19.0%"
+    },
+    {
+     "name": "Grain",
+     "value": "Torn",
+     "rarity": "32.4%"
+    },
+    {
+     "name": "Mood",
+     "value": "Wry",
+     "rarity": "7.7%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Half",
+     "rarity": "39.4%"
+    }
+   ],
+   "minted": "block 14,824,510"
+  },
+  "ape1": {
+   "id": "ape1",
+   "name": "Beige Ape #0001",
+   "blurb": "The original. Very tired.",
+   "price": 13400,
+   "collection": "Sad Beige Apes",
+   "emoji": "🦧",
+   "hash": "c7f8d83080451c7cae6e623149d06a55b7c655c4916f77c241828003b22b11ce",
+   "hash_short": "c7f8d83080",
+   "style": "emoji",
+   "artist": {
+    "name": "Saoirse Calloway",
+    "handle": "@saocall",
+    "city": "Dakar",
+    "bio": "Saoirse Calloway believes the grid is a moral position rather than an aesthetic one.",
+    "medium": "recovered dither",
+    "year": 2020,
+    "works": 409
+   },
+   "edition": "35 of 50",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Muted",
+     "rarity": "15.4%"
+    },
+    {
+     "name": "Density",
+     "value": "Open",
+     "rarity": "12.9%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Broken",
+     "rarity": "8.7%"
+    },
+    {
+     "name": "Grain",
+     "value": "Crisp",
+     "rarity": "8.8%"
+    },
+    {
+     "name": "Mood",
+     "value": "Cheerful",
+     "rarity": "16.8%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Wide",
+     "rarity": "5.7%"
+    }
+   ],
+   "minted": "block 14,505,368"
+  },
+  "ape2": {
+   "id": "ape2",
+   "name": "Beige Ape, Yawning",
+   "blurb": "Rare trait: visible molars.",
+   "price": 6700,
+   "collection": "Sad Beige Apes",
+   "emoji": null,
+   "hash": "a44854aac837d0164b4d5a3e8e7a27492a768a629a86aa864e82326b7178239f",
+   "hash_short": "a44854aac8",
+   "style": "stack",
+   "artist": {
+    "name": "Noor Thistlewood",
+    "handle": "@noothis",
+    "city": "Porto",
+    "bio": "Noor Thistlewood sold their first piece for eleven dollars and their last for considerably more.",
+    "medium": "plotter study",
+    "year": 2023,
+    "works": 182
+   },
+   "edition": "1 of 1",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Triadic",
+     "rarity": "21.8%"
+    },
+    {
+     "name": "Density",
+     "value": "Open",
+     "rarity": "22.8%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Rotational",
+     "rarity": "30.3%"
+    },
+    {
+     "name": "Grain",
+     "value": "Soft",
+     "rarity": "12.9%"
+    },
+    {
+     "name": "Mood",
+     "value": "Placid",
+     "rarity": "9.3%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Blown",
+     "rarity": "37.8%"
+    }
+   ],
+   "minted": "block 14,866,420"
+  },
+  "ape3": {
+   "id": "ape3",
+   "name": "Beige Ape With Lanyard",
+   "blurb": "Attended the conference. Regrets it.",
+   "price": 5890,
+   "collection": "Sad Beige Apes",
+   "emoji": null,
+   "hash": "2f5cdd8b2984498b13b8ea9edbc8cba3f32c46f83f3d46d049e85360140eeee1",
+   "hash_short": "2f5cdd8b29",
+   "style": "glitch",
+   "artist": {
+    "name": "Yuki Lindqvist",
+    "handle": "@yuklind",
+    "city": "Naples",
+    "bio": "Yuki Lindqvist trained as a structural engineer and treats every canvas as a load problem.",
+    "medium": "16×16 gouache scan",
+    "year": 2021,
+    "works": 16
+   },
+   "edition": "1 of 1",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Complementary",
+     "rarity": "35.4%"
+    },
+    {
+     "name": "Density",
+     "value": "Open",
+     "rarity": "20.3%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Near",
+     "rarity": "34.1%"
+    },
+    {
+     "name": "Grain",
+     "value": "Torn",
+     "rarity": "2.5%"
+    },
+    {
+     "name": "Mood",
+     "value": "Liminal",
+     "rarity": "28.8%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Closed",
+     "rarity": "27.1%"
+    }
+   ],
+   "minted": "block 14,403,965"
+  },
+  "ape4": {
+   "id": "ape4",
+   "name": "Beige Ape, Underwater",
+   "blurb": "Not drowning. Simply beneath.",
+   "price": 3020,
+   "collection": "Sad Beige Apes",
+   "emoji": null,
+   "hash": "d1302f5f77cb552526fdce1a979f3e440becb5107043cd69b03b7eca78cb2460",
+   "hash_short": "d1302f5f77",
+   "style": "creature",
+   "artist": {
+    "name": "Anselm Novak-Reyes",
+    "handle": "@ansnova",
+    "city": "Valparaiso",
+    "bio": "Anselm Novak-Reyes has never shown work in a physical gallery and does not intend to.",
+    "medium": "hand-placed pixels",
+    "year": 2018,
+    "works": 219
+   },
+   "edition": "1 of 8",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Acid",
+     "rarity": "12.9%"
+    },
+    {
+     "name": "Density",
+     "value": "Packed",
+     "rarity": "21.6%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Near",
+     "rarity": "34.2%"
+    },
+    {
+     "name": "Grain",
+     "value": "Crisp",
+     "rarity": "3.6%"
+    },
+    {
+     "name": "Mood",
+     "value": "Wry",
+     "rarity": "15.1%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Blown",
+     "rarity": "34.3%"
+    }
+   ],
+   "minted": "block 14,209,359"
+  },
+  "ape5": {
+   "id": "ape5",
+   "name": "Beige Ape Refinancing",
+   "blurb": "Down 94% and still posting.",
+   "price": 985,
+   "collection": "Sad Beige Apes",
+   "emoji": "📉",
+   "hash": "c7ad29dbe9bd8c0b052920b83f437302b075722436a4c9c5aa345879000e2e7c",
+   "hash_short": "c7ad29dbe9",
+   "style": "emoji",
+   "artist": {
+    "name": "Halim Vantongeren",
+    "handle": "@halvant",
+    "city": "Medellin",
+    "bio": "Halim Vantongeren makes one piece a week and destroys the ones that come easily.",
+    "medium": "recovered dither",
+    "year": 2020,
+    "works": 317
+   },
+   "edition": "1 of 50",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Split",
+     "rarity": "2.2%"
+    },
+    {
+     "name": "Density",
+     "value": "Packed",
+     "rarity": "7.4%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "None",
+     "rarity": "11.5%"
+    },
+    {
+     "name": "Grain",
+     "value": "Crisp",
+     "rarity": "17.3%"
+    },
+    {
+     "name": "Mood",
+     "value": "Liminal",
+     "rarity": "7.4%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Closed",
+     "rarity": "33.2%"
+    }
+   ],
+   "minted": "block 14,485,993"
+  },
+  "rock1": {
+   "id": "rock1",
+   "name": "Support Rock #12",
+   "blurb": "Holds still while you talk.",
+   "price": 95,
+   "collection": "Emotional Support Rocks",
+   "emoji": "🪨",
+   "hash": "9052ab6106f863898a78edb8c57322db982f3f0ad4dece58b4770067158591a3",
+   "hash_short": "9052ab6106",
+   "style": "emoji",
+   "artist": {
+    "name": "Liora Dziedzic",
+    "handle": "@liodzie",
+    "city": "Porto",
+    "bio": "Liora Dziedzic works exclusively at 16 by 16 pixels and refuses to explain why.",
+    "medium": "16×16 gouache scan",
+    "year": 2023,
+    "works": 263
+   },
+   "edition": "1 of 1",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Complementary",
+     "rarity": "7.1%"
+    },
+    {
+     "name": "Density",
+     "value": "Balanced",
+     "rarity": "36.3%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Broken",
+     "rarity": "5.3%"
+    },
+    {
+     "name": "Grain",
+     "value": "Banded",
+     "rarity": "38.1%"
+    },
+    {
+     "name": "Mood",
+     "value": "Bereft",
+     "rarity": "25.0%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Closed",
+     "rarity": "23.1%"
+    }
+   ],
+   "minted": "block 14,458,347"
+  },
+  "rock2": {
+   "id": "rock2",
+   "name": "Rock That Listens",
+   "blurb": "No advice. None at all.",
+   "price": 130,
+   "collection": "Emotional Support Rocks",
+   "emoji": null,
+   "hash": "6196ba07d5916b9c4625516198d2cea2e2e8e566aa769283781cd9fb617949db",
+   "hash_short": "6196ba07d5",
+   "style": "creature",
+   "artist": {
+    "name": "Kwame Lindqvist",
+    "handle": "@kwalind",
+    "city": "Reykjavik",
+    "bio": "Kwame Lindqvist has never shown work in a physical gallery and does not intend to.",
+    "medium": "plotter study",
+    "year": 2017,
+    "works": 55
+   },
+   "edition": "1 of 1",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Acid",
+     "rarity": "10.8%"
+    },
+    {
+     "name": "Density",
+     "value": "Balanced",
+     "rarity": "4.9%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Rotational",
+     "rarity": "33.2%"
+    },
+    {
+     "name": "Grain",
+     "value": "Banded",
+     "rarity": "37.8%"
+    },
+    {
+     "name": "Mood",
+     "value": "Wry",
+     "rarity": "39.6%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Half",
+     "rarity": "15.7%"
+    }
+   ],
+   "minted": "block 14,095,578"
+  },
+  "rock3": {
+   "id": "rock3",
+   "name": "Rock Under a Weighted Blanket",
+   "blurb": "Seven kilos on four hundred grams.",
+   "price": 290,
+   "collection": "Emotional Support Rocks",
+   "emoji": null,
+   "hash": "a847203111d6ab1a77e51689e013d5511ef82f2f48fd0d82bbfd21aba41362c5",
+   "hash_short": "a847203111",
+   "style": "glitch",
+   "artist": {
+    "name": "Rhoda Bellingham",
+    "handle": "@rhobell",
+    "city": "Medellin",
+    "bio": "Rhoda Bellingham works exclusively at 16 by 16 pixels and refuses to explain why.",
+    "medium": "generative SVG",
+    "year": 2023,
+    "works": 363
+   },
+   "edition": "2 of 8",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Split",
+     "rarity": "21.7%"
+    },
+    {
+     "name": "Density",
+     "value": "Packed",
+     "rarity": "4.5%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Mirrored",
+     "rarity": "11.7%"
+    },
+    {
+     "name": "Grain",
+     "value": "Crisp",
+     "rarity": "34.5%"
+    },
+    {
+     "name": "Mood",
+     "value": "Placid",
+     "rarity": "16.6%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Closed",
+     "rarity": "18.5%"
+    }
+   ],
+   "minted": "block 14,228,256"
+  },
+  "rock4": {
+   "id": "rock4",
+   "name": "Rock Prescribed by Nobody",
+   "blurb": "Take one. Do not consult anyone.",
+   "price": 225,
+   "collection": "Emotional Support Rocks",
+   "emoji": null,
+   "hash": "e4a16bfff949d2f2fb159d8e56b84ffe0b95dd4023c4770fc81f00c1745ca4dd",
+   "hash_short": "e4a16bfff9",
+   "style": "truchet",
+   "artist": {
+    "name": "Silje Dziedzic",
+    "handle": "@sildzie",
+    "city": "Rotterdam",
+    "bio": "Silje Dziedzic sold their first piece for eleven dollars and their last for considerably more.",
+    "medium": "16×16 gouache scan",
+    "year": 2023,
+    "works": 138
+   },
+   "edition": "16 of 50",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Acid",
+     "rarity": "35.3%"
+    },
+    {
+     "name": "Density",
+     "value": "Balanced",
+     "rarity": "28.6%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Broken",
+     "rarity": "37.1%"
+    },
+    {
+     "name": "Grain",
+     "value": "Dithered",
+     "rarity": "2.2%"
+    },
+    {
+     "name": "Mood",
+     "value": "Placid",
+     "rarity": "32.8%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Blown",
+     "rarity": "16.5%"
+    }
+   ],
+   "minted": "block 14,583,531"
+  },
+  "rock5": {
+   "id": "rock5",
+   "name": "Rock at 3AM",
+   "blurb": "Same rock. Worse hour.",
+   "price": 350,
+   "collection": "Emotional Support Rocks",
+   "emoji": "🌙",
+   "hash": "c6df27fb2c77ee3ee87cb6dcc17d3ef1cc5ebb8c2d233e9bfd70dfffa85ca896",
+   "hash_short": "c6df27fb2c",
+   "style": "emoji",
+   "artist": {
+    "name": "Ingrid Kirchmayr",
+    "handle": "@ingkirc",
+    "city": "Helsinki",
+    "bio": "Ingrid Kirchmayr only works between 3am and dawn, which they insist is a formal constraint.",
+    "medium": "generative SVG",
+    "year": 2022,
+    "works": 51
+   },
+   "edition": "1 of 1",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Triadic",
+     "rarity": "18.5%"
+    },
+    {
+     "name": "Density",
+     "value": "Saturated",
+     "rarity": "30.7%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "None",
+     "rarity": "23.6%"
+    },
+    {
+     "name": "Grain",
+     "value": "Dithered",
+     "rarity": "19.6%"
+    },
+    {
+     "name": "Mood",
+     "value": "Liminal",
+     "rarity": "30.4%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Half",
+     "rarity": "38.6%"
+    }
+   ],
+   "minted": "block 14,433,255"
+  },
+  "stap": {
+   "id": "stap",
+   "name": "Stapler That Knows",
+   "blurb": "It has read your calendar.",
+   "price": 165,
+   "collection": "Haunted Office Supplies",
+   "emoji": "📎",
+   "hash": "d8cc5b776053f1e7948aec36a32289499a9b63af50bcfc30cb9fd70aecbda392",
+   "hash_short": "d8cc5b7760",
+   "style": "emoji",
+   "artist": {
+    "name": "Beatrix Delacroix-Mbeki",
+    "handle": "@beadela",
+    "city": "Naples",
+    "bio": "Beatrix Delacroix-Mbeki only works between 3am and dawn, which they insist is a formal constraint.",
+    "medium": "single-pass raster",
+    "year": 2019,
+    "works": 334
+   },
+   "edition": "1 of 1",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Complementary",
+     "rarity": "29.6%"
+    },
+    {
+     "name": "Density",
+     "value": "Balanced",
+     "rarity": "16.6%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Rotational",
+     "rarity": "10.1%"
+    },
+    {
+     "name": "Grain",
+     "value": "Torn",
+     "rarity": "37.1%"
+    },
+    {
+     "name": "Mood",
+     "value": "Cheerful",
+     "rarity": "16.4%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Wide",
+     "rarity": "36.5%"
+    }
+   ],
+   "minted": "block 14,708,091"
+  },
+  "lam": {
+   "id": "lam",
+   "name": "Possessed Laminator",
+   "blurb": "Preserves things that asked not to be.",
+   "price": 195,
+   "collection": "Haunted Office Supplies",
+   "emoji": null,
+   "hash": "c0c2377e652f68640ba294fd3d05124ed01874c9a1216b0cb651e98f23a1512f",
+   "hash_short": "c0c2377e65",
+   "style": "truchet",
+   "artist": {
+    "name": "Saoirse Nakagawa",
+    "handle": "@saonaka",
+    "city": "Valparaiso",
+    "bio": "Saoirse Nakagawa trained as a structural engineer and treats every canvas as a load problem.",
+    "medium": "hand-placed pixels",
+    "year": 2022,
+    "works": 103
+   },
+   "edition": "4 of 5",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Complementary",
+     "rarity": "13.7%"
+    },
+    {
+     "name": "Density",
+     "value": "Sparse",
+     "rarity": "38.6%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "None",
+     "rarity": "33.4%"
+    },
+    {
+     "name": "Grain",
+     "value": "Soft",
+     "rarity": "30.7%"
+    },
+    {
+     "name": "Mood",
+     "value": "Cheerful",
+     "rarity": "3.9%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Blown",
+     "rarity": "23.3%"
+    }
+   ],
+   "minted": "block 14,032,631"
+  },
+  "lan": {
+   "id": "lan",
+   "name": "The Lanyard",
+   "blurb": "Still warm.",
+   "price": 64,
+   "collection": "Haunted Office Supplies",
+   "emoji": null,
+   "hash": "672690deb556ae1475620913293121586e9cd7adec4f15718d2180f2883e87e5",
+   "hash_short": "672690deb5",
+   "style": "truchet",
+   "artist": {
+    "name": "Petra Dziedzic",
+    "handle": "@petdzie",
+    "city": "Medellin",
+    "bio": "Petra Dziedzic believes the grid is a moral position rather than an aesthetic one.",
+    "medium": "plotter study",
+    "year": 2025,
+    "works": 356
+   },
+   "edition": "6 of 25",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Complementary",
+     "rarity": "12.7%"
+    },
+    {
+     "name": "Density",
+     "value": "Packed",
+     "rarity": "10.8%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Rotational",
+     "rarity": "13.9%"
+    },
+    {
+     "name": "Grain",
+     "value": "Banded",
+     "rarity": "20.8%"
+    },
+    {
+     "name": "Mood",
+     "value": "Bereft",
+     "rarity": "33.8%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Closed",
+     "rarity": "22.8%"
+    }
+   ],
+   "minted": "block 14,460,080"
+  },
+  "chair": {
+   "id": "chair",
+   "name": "Chair With Opinions",
+   "blurb": "Reclines only in disagreement.",
+   "price": 140,
+   "collection": "Haunted Office Supplies",
+   "emoji": "🪑",
+   "hash": "a701b2fdc6d464aa092703a2626ab15b44cf5f243d20e80d14585703bd690faf",
+   "hash_short": "a701b2fdc6",
+   "style": "emoji",
+   "artist": {
+    "name": "Halim Kirchmayr",
+    "handle": "@halkirc",
+    "city": "Valparaiso",
+    "bio": "Halim Kirchmayr came to generative work from ceramics and still thinks in glazes.",
+    "medium": "16×16 gouache scan",
+    "year": 2021,
+    "works": 231
+   },
+   "edition": "18 of 25",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Complementary",
+     "rarity": "11.5%"
+    },
+    {
+     "name": "Density",
+     "value": "Saturated",
+     "rarity": "29.5%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Mirrored",
+     "rarity": "30.7%"
+    },
+    {
+     "name": "Grain",
+     "value": "Banded",
+     "rarity": "32.5%"
+    },
+    {
+     "name": "Mood",
+     "value": "Uneasy",
+     "rarity": "7.5%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Blown",
+     "rarity": "11.0%"
+    }
+   ],
+   "minted": "block 14,144,946"
+  },
+  "print": {
+   "id": "print",
+   "name": "Printer, Screaming",
+   "blurb": "PC LOAD LETTER, forever.",
+   "price": 255,
+   "collection": "Haunted Office Supplies",
+   "emoji": null,
+   "hash": "ccdf7fc7ce778cfa127e65da1983115786f0dc102fe2cb69d9c6cd3e75da9882",
+   "hash_short": "ccdf7fc7ce",
+   "style": "creature",
+   "artist": {
+    "name": "Kwame Okonkwo",
+    "handle": "@kwaokon",
+    "city": "Rotterdam",
+    "bio": "Kwame Okonkwo spent nine years as a cartographer before switching to tokens.",
+    "medium": "hand-placed pixels",
+    "year": 2025,
+    "works": 322
+   },
+   "edition": "1 of 1",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Muted",
+     "rarity": "9.1%"
+    },
+    {
+     "name": "Density",
+     "value": "Balanced",
+     "rarity": "5.1%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Near",
+     "rarity": "31.8%"
+    },
+    {
+     "name": "Grain",
+     "value": "Torn",
+     "rarity": "26.1%"
+    },
+    {
+     "name": "Mood",
+     "value": "Liminal",
+     "rarity": "10.0%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Closed",
+     "rarity": "9.9%"
+    }
+   ],
+   "minted": "block 14,826,559"
+  },
+  "shed": {
+   "id": "shed",
+   "name": "Shed, Perfect",
+   "blurb": "Nothing inside. Ideal.",
+   "price": 445,
+   "collection": "Very Small Buildings",
+   "emoji": "🏚️",
+   "hash": "e26f2ffaebf381084dc3cdf2b960e4f06e7005a4412a7838ff21a9105b5ebc26",
+   "hash_short": "e26f2ffaeb",
+   "style": "emoji",
+   "artist": {
+    "name": "Mireille Novak-Reyes",
+    "handle": "@mirnova",
+    "city": "Kyoto",
+    "bio": "Mireille Novak-Reyes sold their first piece for eleven dollars and their last for considerably more.",
+    "medium": "16×16 gouache scan",
+    "year": 2024,
+    "works": 36
+   },
+   "edition": "1 of 1",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Complementary",
+     "rarity": "35.4%"
+    },
+    {
+     "name": "Density",
+     "value": "Open",
+     "rarity": "34.8%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Broken",
+     "rarity": "39.4%"
+    },
+    {
+     "name": "Grain",
+     "value": "Soft",
+     "rarity": "31.2%"
+    },
+    {
+     "name": "Mood",
+     "value": "Uneasy",
+     "rarity": "32.4%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Half",
+     "rarity": "38.9%"
+    }
+   ],
+   "minted": "block 14,439,599"
+  },
+  "bung": {
+   "id": "bung",
+   "name": "Bungalow The Size Of A Stamp",
+   "blurb": "Freehold. Unlivable.",
+   "price": 700,
+   "collection": "Very Small Buildings",
+   "emoji": null,
+   "hash": "0fb844b13562c9e5b8e4905f11844237eae0cb23442386e5e8a21d91fac14417",
+   "hash_short": "0fb844b135",
+   "style": "creature",
+   "artist": {
+    "name": "Noor Dziedzic",
+    "handle": "@noodzie",
+    "city": "Helsinki",
+    "bio": "Noor Dziedzic believes the grid is a moral position rather than an aesthetic one.",
+    "medium": "plotter study",
+    "year": 2017,
+    "works": 248
+   },
+   "edition": "4 of 12",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Acid",
+     "rarity": "6.6%"
+    },
+    {
+     "name": "Density",
+     "value": "Balanced",
+     "rarity": "19.6%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Near",
+     "rarity": "3.9%"
+    },
+    {
+     "name": "Grain",
+     "value": "Crisp",
+     "rarity": "22.1%"
+    },
+    {
+     "name": "Mood",
+     "value": "Bereft",
+     "rarity": "37.7%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Blown",
+     "rarity": "16.5%"
+    }
+   ],
+   "minted": "block 14,130,212"
+  },
+  "boll": {
+   "id": "boll",
+   "name": "A Single Bollard",
+   "blurb": "Protects nothing in particular.",
+   "price": 32,
+   "collection": "Very Small Buildings",
+   "emoji": "🚧",
+   "hash": "3045d904652fcf53be0c7951e7e210b6d5286d5e00ee7f0129d06823ce90d0dd",
+   "hash_short": "3045d90465",
+   "style": "emoji",
+   "artist": {
+    "name": "Dmitri Bellingham",
+    "handle": "@dmibell",
+    "city": "Mombasa",
+    "bio": "Dmitri Bellingham makes one piece a week and destroys the ones that come easily.",
+    "medium": "algorithmic weave",
+    "year": 2017,
+    "works": 120
+   },
+   "edition": "1 of 1",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Muted",
+     "rarity": "12.1%"
+    },
+    {
+     "name": "Density",
+     "value": "Sparse",
+     "rarity": "32.9%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "None",
+     "rarity": "24.5%"
+    },
+    {
+     "name": "Grain",
+     "value": "Dithered",
+     "rarity": "26.9%"
+    },
+    {
+     "name": "Mood",
+     "value": "Bereft",
+     "rarity": "15.0%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Blown",
+     "rarity": "39.1%"
+    }
+   ],
+   "minted": "block 14,463,609"
+  },
+  "phone": {
+   "id": "phone",
+   "name": "Phone Box, Unused",
+   "blurb": "Last call: 1998.",
+   "price": 285,
+   "collection": "Very Small Buildings",
+   "emoji": "☎️",
+   "hash": "4eef9df40a636f8896c6f013cf923371a562af57c507da3c4918bc3fdf4a098b",
+   "hash_short": "4eef9df40a",
+   "style": "emoji",
+   "artist": {
+    "name": "Silje Waldegrave",
+    "handle": "@silwald",
+    "city": "Ghent",
+    "bio": "Silje Waldegrave only works between 3am and dawn, which they insist is a formal constraint.",
+    "medium": "plotter study",
+    "year": 2022,
+    "works": 389
+   },
+   "edition": "1 of 1",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Triadic",
+     "rarity": "20.0%"
+    },
+    {
+     "name": "Density",
+     "value": "Packed",
+     "rarity": "33.7%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Rotational",
+     "rarity": "25.2%"
+    },
+    {
+     "name": "Grain",
+     "value": "Dithered",
+     "rarity": "10.0%"
+    },
+    {
+     "name": "Mood",
+     "value": "Placid",
+     "rarity": "11.7%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Blown",
+     "rarity": "16.8%"
+    }
+   ],
+   "minted": "block 14,673,149"
+  },
+  "gar": {
+   "id": "gar",
+   "name": "Garage With A Boat In It",
+   "blurb": "The boat has never been wet.",
+   "price": 1050,
+   "collection": "Very Small Buildings",
+   "emoji": null,
+   "hash": "022e396b39d03090e31e3ac2f8ccf1a1ec00e9eff574787403225f26dec987f4",
+   "hash_short": "022e396b39",
+   "style": "truchet",
+   "artist": {
+    "name": "Osian Vantongeren",
+    "handle": "@osivant",
+    "city": "Kyoto",
+    "bio": "Osian Vantongeren makes one piece a week and destroys the ones that come easily.",
+    "medium": "plotter study",
+    "year": 2024,
+    "works": 204
+   },
+   "edition": "7 of 8",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Split",
+     "rarity": "2.9%"
+    },
+    {
+     "name": "Density",
+     "value": "Open",
+     "rarity": "17.7%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Rotational",
+     "rarity": "15.9%"
+    },
+    {
+     "name": "Grain",
+     "value": "Torn",
+     "rarity": "16.9%"
+    },
+    {
+     "name": "Mood",
+     "value": "Wry",
+     "rarity": "30.3%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Blown",
+     "rarity": "19.7%"
+    }
+   ],
+   "minted": "block 14,142,905"
+  },
+  "cl4": {
+   "id": "cl4",
+   "name": "Cloud #4 (Cumulus)",
+   "blurb": "Fluffy. Unremarkable. Yours.",
+   "price": 160,
+   "collection": "Certified Clouds",
+   "emoji": "☁️",
+   "hash": "931c54e6ca32ce94c9a90aed49cbdce91bfd85e704c9eef1ef9b264e92ff2e07",
+   "hash_short": "931c54e6ca",
+   "style": "emoji",
+   "artist": {
+    "name": "Tobias Rasmussen",
+    "handle": "@tobrasm",
+    "city": "Lagos",
+    "bio": "Tobias Rasmussen collaborates with a plotter they have named and will not replace.",
+    "medium": "hand-placed pixels",
+    "year": 2023,
+    "works": 374
+   },
+   "edition": "5 of 5",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Split",
+     "rarity": "34.9%"
+    },
+    {
+     "name": "Density",
+     "value": "Saturated",
+     "rarity": "19.0%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Mirrored",
+     "rarity": "15.6%"
+    },
+    {
+     "name": "Grain",
+     "value": "Torn",
+     "rarity": "23.1%"
+    },
+    {
+     "name": "Mood",
+     "value": "Cheerful",
+     "rarity": "3.8%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Wide",
+     "rarity": "9.5%"
+    }
+   ],
+   "minted": "block 14,641,044"
+  },
+  "regret": {
+   "id": "regret",
+   "name": "Cloud That Looks Like Regret",
+   "blurb": "Everyone sees something different.",
+   "price": 225,
+   "collection": "Certified Clouds",
+   "emoji": null,
+   "hash": "4f9feca4ad0561b51d2c1471b0e3bd54f6072f02a077c035bc2e2d72552bd3ab",
+   "hash_short": "4f9feca4ad",
+   "style": "stack",
+   "artist": {
+    "name": "Amara Brannigan",
+    "handle": "@amabran",
+    "city": "Hanoi",
+    "bio": "Amara Brannigan makes one piece a week and destroys the ones that come easily.",
+    "medium": "algorithmic weave",
+    "year": 2018,
+    "works": 194
+   },
+   "edition": "22 of 25",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Analogous",
+     "rarity": "32.9%"
+    },
+    {
+     "name": "Density",
+     "value": "Sparse",
+     "rarity": "18.9%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "None",
+     "rarity": "29.3%"
+    },
+    {
+     "name": "Grain",
+     "value": "Soft",
+     "rarity": "22.3%"
+    },
+    {
+     "name": "Mood",
+     "value": "Cheerful",
+     "rarity": "10.2%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Closed",
+     "rarity": "16.5%"
+    }
+   ],
+   "minted": "block 14,718,284"
+  },
+  "damp": {
+   "id": "damp",
+   "name": "Cloud, Slightly Damp",
+   "blurb": "Not raining. Considering it.",
+   "price": 95,
+   "collection": "Certified Clouds",
+   "emoji": "🌧️",
+   "hash": "9d5aaf7b726031d81a673e847587343a89d416934876d62ecb22f53e1ac1e704",
+   "hash_short": "9d5aaf7b72",
+   "style": "emoji",
+   "artist": {
+    "name": "Kwame Oduya",
+    "handle": "@kwaoduy",
+    "city": "Lisbon",
+    "bio": "Kwame Oduya has never shown work in a physical gallery and does not intend to.",
+    "medium": "algorithmic weave",
+    "year": 2018,
+    "works": 321
+   },
+   "edition": "2 of 25",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Analogous",
+     "rarity": "38.9%"
+    },
+    {
+     "name": "Density",
+     "value": "Balanced",
+     "rarity": "38.3%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "None",
+     "rarity": "18.6%"
+    },
+    {
+     "name": "Grain",
+     "value": "Banded",
+     "rarity": "8.6%"
+    },
+    {
+     "name": "Mood",
+     "value": "Bereft",
+     "rarity": "35.2%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Closed",
+     "rarity": "18.4%"
+    }
+   ],
+   "minted": "block 14,412,367"
+  },
+  "sun": {
+   "id": "sun",
+   "name": "Sunset, Over-Saturated",
+   "blurb": "No filter. There is a filter.",
+   "price": 380,
+   "collection": "Certified Clouds",
+   "emoji": "🌅",
+   "hash": "5672da7b64ec46922a421fb48f230de1f2271bac8e7f591a37062bfa79bbfb2b",
+   "hash_short": "5672da7b64",
+   "style": "emoji",
+   "artist": {
+    "name": "Silje Thistlewood",
+    "handle": "@silthis",
+    "city": "Naples",
+    "bio": "Silje Thistlewood works exclusively at 16 by 16 pixels and refuses to explain why.",
+    "medium": "plotter study",
+    "year": 2021,
+    "works": 311
+   },
+   "edition": "1 of 1",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Muted",
+     "rarity": "26.3%"
+    },
+    {
+     "name": "Density",
+     "value": "Sparse",
+     "rarity": "32.5%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Mirrored",
+     "rarity": "18.9%"
+    },
+    {
+     "name": "Grain",
+     "value": "Dithered",
+     "rarity": "5.0%"
+    },
+    {
+     "name": "Mood",
+     "value": "Liminal",
+     "rarity": "12.8%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Blown",
+     "rarity": "12.8%"
+    }
+   ],
+   "minted": "block 14,265,498"
+  },
+  "fog": {
+   "id": "fog",
+   "name": "Fog, Local",
+   "blurb": "Sourced within ten miles.",
+   "price": 128,
+   "collection": "Certified Clouds",
+   "emoji": null,
+   "hash": "a9c0508e18159ce81a0b7ecabf7bde442ee72596a42488a582414ccdc785f491",
+   "hash_short": "a9c0508e18",
+   "style": "glitch",
+   "artist": {
+    "name": "Rafael Thistlewood",
+    "handle": "@rafthis",
+    "city": "Lagos",
+    "bio": "Rafael Thistlewood believes the grid is a moral position rather than an aesthetic one.",
+    "medium": "hand-placed pixels",
+    "year": 2021,
+    "works": 197
+   },
+   "edition": "1 of 1",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Muted",
+     "rarity": "16.8%"
+    },
+    {
+     "name": "Density",
+     "value": "Saturated",
+     "rarity": "27.2%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "None",
+     "rarity": "20.4%"
+    },
+    {
+     "name": "Grain",
+     "value": "Banded",
+     "rarity": "24.1%"
+    },
+    {
+     "name": "Mood",
+     "value": "Placid",
+     "rarity": "9.9%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Wide",
+     "rarity": "32.6%"
+    }
+   ],
+   "minted": "block 14,324,816"
+  },
+  "ramen": {
+   "id": "ramen",
+   "name": "Instant Noodle Brick",
+   "blurb": "Forty-eight in a box. Again.",
+   "price": 64,
+   "collection": "Discontinued Snacks",
+   "emoji": "🍜",
+   "hash": "c0411a8f03dee57630673afb588412596ace31326fc1f4f25f0825962ecde42d",
+   "hash_short": "c0411a8f03",
+   "style": "emoji",
+   "artist": {
+    "name": "Saoirse Ferreira",
+    "handle": "@saoferr",
+    "city": "Wroclaw",
+    "bio": "Saoirse Ferreira only works between 3am and dawn, which they insist is a formal constraint.",
+    "medium": "single-pass raster",
+    "year": 2020,
+    "works": 157
+   },
+   "edition": "1 of 1",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Complementary",
+     "rarity": "9.5%"
+    },
+    {
+     "name": "Density",
+     "value": "Open",
+     "rarity": "13.0%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Rotational",
+     "rarity": "9.6%"
+    },
+    {
+     "name": "Grain",
+     "value": "Soft",
+     "rarity": "38.2%"
+    },
+    {
+     "name": "Mood",
+     "value": "Cheerful",
+     "rarity": "25.3%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Half",
+     "rarity": "19.6%"
+    }
+   ],
+   "minted": "block 14,899,578"
+  },
+  "crisp": {
+   "id": "crisp",
+   "name": "Value Crisps, 48 Bags",
+   "blurb": "The flavour was \"flavour\".",
+   "price": 95,
+   "collection": "Discontinued Snacks",
+   "emoji": null,
+   "hash": "11b1ed71ab63d7baf9923d61e4956728ad0cdc5a2df5ac3d72816c35bb69c793",
+   "hash_short": "11b1ed71ab",
+   "style": "truchet",
+   "artist": {
+    "name": "Dmitri Vantongeren",
+    "handle": "@dmivant",
+    "city": "Ghent",
+    "bio": "Dmitri Vantongeren collaborates with a plotter they have named and will not replace.",
+    "medium": "chance operation",
+    "year": 2025,
+    "works": 86
+   },
+   "edition": "2 of 12",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Complementary",
+     "rarity": "35.7%"
+    },
+    {
+     "name": "Density",
+     "value": "Saturated",
+     "rarity": "22.0%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "None",
+     "rarity": "18.1%"
+    },
+    {
+     "name": "Grain",
+     "value": "Crisp",
+     "rarity": "33.1%"
+    },
+    {
+     "name": "Mood",
+     "value": "Wry",
+     "rarity": "22.6%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Wide",
+     "rarity": "8.3%"
+    }
+   ],
+   "minted": "block 14,259,661"
+  },
+  "choc": {
+   "id": "choc",
+   "name": "The Last Good Chocolate Bar",
+   "blurb": "Reformulated in 2014. Mourned since.",
+   "price": 190,
+   "collection": "Discontinued Snacks",
+   "emoji": null,
+   "hash": "5da23bc6c945bd28efd43ad1a06f52e26acb40022391bfafab5dde3f4356bdbd",
+   "hash_short": "5da23bc6c9",
+   "style": "truchet",
+   "artist": {
+    "name": "Ines Thistlewood",
+    "handle": "@inethis",
+    "city": "Helsinki",
+    "bio": "Ines Thistlewood believes the grid is a moral position rather than an aesthetic one.",
+    "medium": "hand-placed pixels",
+    "year": 2024,
+    "works": 38
+   },
+   "edition": "12 of 50",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Analogous",
+     "rarity": "31.1%"
+    },
+    {
+     "name": "Density",
+     "value": "Balanced",
+     "rarity": "32.1%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Mirrored",
+     "rarity": "4.2%"
+    },
+    {
+     "name": "Grain",
+     "value": "Crisp",
+     "rarity": "17.4%"
+    },
+    {
+     "name": "Mood",
+     "value": "Uneasy",
+     "rarity": "36.2%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Half",
+     "rarity": "16.6%"
+    }
+   ],
+   "minted": "block 14,736,379"
+  },
+  "cola": {
+   "id": "cola",
+   "name": "Own-Brand Cola",
+   "blurb": "Technically a cola.",
+   "price": 64,
+   "collection": "Discontinued Snacks",
+   "emoji": "🥤",
+   "hash": "9e88744f305da500de071757216be11043e1c5fdcce5e76e402b50c8187c65a8",
+   "hash_short": "9e88744f30",
+   "style": "emoji",
+   "artist": {
+    "name": "Mireille Ferreira",
+    "handle": "@mirferr",
+    "city": "Dakar",
+    "bio": "Mireille Ferreira only works between 3am and dawn, which they insist is a formal constraint.",
+    "medium": "algorithmic weave",
+    "year": 2024,
+    "works": 325
+   },
+   "edition": "24 of 25",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Acid",
+     "rarity": "20.8%"
+    },
+    {
+     "name": "Density",
+     "value": "Balanced",
+     "rarity": "30.5%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Rotational",
+     "rarity": "38.9%"
+    },
+    {
+     "name": "Grain",
+     "value": "Crisp",
+     "rarity": "29.3%"
+    },
+    {
+     "name": "Mood",
+     "value": "Placid",
+     "rarity": "27.2%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Closed",
+     "rarity": "19.8%"
+    }
+   ],
+   "minted": "block 14,489,620"
+  },
+  "egg": {
+   "id": "egg",
+   "name": "Pickled Egg, Jarred",
+   "blurb": "Divisive. Immutable.",
+   "price": 128,
+   "collection": "Discontinued Snacks",
+   "emoji": "🥚",
+   "hash": "b20b86be8ac1bc51473acabe2dc4fd5c8afe56c3e5650d217c986dd6f25da32a",
+   "hash_short": "b20b86be8a",
+   "style": "emoji",
+   "artist": {
+    "name": "Rafael Santorini",
+    "handle": "@rafsant",
+    "city": "Tallinn",
+    "bio": "Rafael Santorini sold their first piece for eleven dollars and their last for considerably more.",
+    "medium": "recovered dither",
+    "year": 2017,
+    "works": 215
+   },
+   "edition": "3 of 3",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Muted",
+     "rarity": "33.3%"
+    },
+    {
+     "name": "Density",
+     "value": "Packed",
+     "rarity": "16.9%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Rotational",
+     "rarity": "15.0%"
+    },
+    {
+     "name": "Grain",
+     "value": "Soft",
+     "rarity": "6.2%"
+    },
+    {
+     "name": "Mood",
+     "value": "Bereft",
+     "rarity": "11.9%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Blown",
+     "rarity": "27.4%"
+    }
+   ],
+   "minted": "block 14,868,358"
+  },
+  "hotel": {
+   "id": "hotel",
+   "name": "Hotel Corridor, 2:14AM",
+   "blurb": "The ice machine is down the hall.",
+   "price": 475,
+   "collection": "Liminal Carpets",
+   "emoji": "🏨",
+   "hash": "a2f7023c0b84450142bd69be79fe63874231815d1adffdf3bdd13069f317c97a",
+   "hash_short": "a2f7023c0b",
+   "style": "emoji",
+   "artist": {
+    "name": "Halim Vantongeren",
+    "handle": "@halvant",
+    "city": "Dakar",
+    "bio": "Halim Vantongeren makes one piece a week and destroys the ones that come easily.",
+    "medium": "generative SVG",
+    "year": 2017,
+    "works": 297
+   },
+   "edition": "1 of 3",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Muted",
+     "rarity": "27.2%"
+    },
+    {
+     "name": "Density",
+     "value": "Sparse",
+     "rarity": "10.8%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Broken",
+     "rarity": "5.5%"
+    },
+    {
+     "name": "Grain",
+     "value": "Dithered",
+     "rarity": "13.7%"
+    },
+    {
+     "name": "Mood",
+     "value": "Liminal",
+     "rarity": "16.5%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Closed",
+     "rarity": "33.4%"
+    }
+   ],
+   "minted": "block 14,780,066"
+  },
+  "wait": {
+   "id": "wait",
+   "name": "Waiting Room Carpet",
+   "blurb": "Nineteen chairs. One magazine.",
+   "price": 255,
+   "collection": "Liminal Carpets",
+   "emoji": null,
+   "hash": "81b874293b230aceb8aeceb71249c241a79e9fce143d60f2f842f08baa9e76c1",
+   "hash_short": "81b874293b",
+   "style": "orbit",
+   "artist": {
+    "name": "Caspar Bellingham",
+    "handle": "@casbell",
+    "city": "Bergen",
+    "bio": "Caspar Bellingham makes one piece a week and destroys the ones that come easily.",
+    "medium": "chance operation",
+    "year": 2021,
+    "works": 166
+   },
+   "edition": "25 of 25",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Triadic",
+     "rarity": "34.7%"
+    },
+    {
+     "name": "Density",
+     "value": "Sparse",
+     "rarity": "10.1%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Mirrored",
+     "rarity": "18.2%"
+    },
+    {
+     "name": "Grain",
+     "value": "Soft",
+     "rarity": "31.1%"
+    },
+    {
+     "name": "Mood",
+     "value": "Wry",
+     "rarity": "15.1%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Half",
+     "rarity": "36.9%"
+    }
+   ],
+   "minted": "block 14,401,364"
+  },
+  "scan": {
+   "id": "scan",
+   "name": "First Scan, Blurred",
+   "blurb": "Twelve weeks. Grainy. Priceless.",
+   "price": 920,
+   "collection": "Liminal Carpets",
+   "emoji": null,
+   "hash": "abb0eb6c454ad870e0167b508494ad812035deb0781ea6a78c90c0b53f6b1094",
+   "hash_short": "abb0eb6c45",
+   "style": "orbit",
+   "artist": {
+    "name": "Marisol Fairweather",
+    "handle": "@marfair",
+    "city": "Tallinn",
+    "bio": "Marisol Fairweather works exclusively at 16 by 16 pixels and refuses to explain why.",
+    "medium": "single-pass raster",
+    "year": 2023,
+    "works": 24
+   },
+   "edition": "9 of 12",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Acid",
+     "rarity": "26.3%"
+    },
+    {
+     "name": "Density",
+     "value": "Sparse",
+     "rarity": "2.0%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Mirrored",
+     "rarity": "34.4%"
+    },
+    {
+     "name": "Grain",
+     "value": "Soft",
+     "rarity": "14.5%"
+    },
+    {
+     "name": "Mood",
+     "value": "Bereft",
+     "rarity": "5.9%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Wide",
+     "rarity": "35.4%"
+    }
+   ],
+   "minted": "block 14,451,947"
+  },
+  "candle": {
+   "id": "candle",
+   "name": "In Loving Memory, Candle",
+   "blurb": "Burns at a constant rate.",
+   "price": 160,
+   "collection": "Liminal Carpets",
+   "emoji": "🕯️",
+   "hash": "03a3792d26790df84e5d6f912b0d197193a1db49e1fd69d3672ee17a939553af",
+   "hash_short": "03a3792d26",
+   "style": "emoji",
+   "artist": {
+    "name": "Halim Vantongeren",
+    "handle": "@halvant",
+    "city": "Medellin",
+    "bio": "Halim Vantongeren collaborates with a plotter they have named and will not replace.",
+    "medium": "16×16 gouache scan",
+    "year": 2019,
+    "works": 174
+   },
+   "edition": "1 of 3",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Split",
+     "rarity": "6.9%"
+    },
+    {
+     "name": "Density",
+     "value": "Saturated",
+     "rarity": "15.5%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Near",
+     "rarity": "16.3%"
+    },
+    {
+     "name": "Grain",
+     "value": "Dithered",
+     "rarity": "34.9%"
+    },
+    {
+     "name": "Mood",
+     "value": "Uneasy",
+     "rarity": "6.4%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Closed",
+     "rarity": "4.7%"
+    }
+   ],
+   "minted": "block 14,238,457"
+  },
+  "gate": {
+   "id": "gate",
+   "name": "Airport Gate, Empty",
+   "blurb": "Boarding closed. Nobody came.",
+   "price": 320,
+   "collection": "Liminal Carpets",
+   "emoji": "✈️",
+   "hash": "d4aa0bc6760d44b0ea73ba616e712b11504d792ba670134dbe2a7ed8b95239c6",
+   "hash_short": "d4aa0bc676",
+   "style": "emoji",
+   "artist": {
+    "name": "Tobias Oyelaran",
+    "handle": "@toboyel",
+    "city": "Lisbon",
+    "bio": "Tobias Oyelaran only works between 3am and dawn, which they insist is a formal constraint.",
+    "medium": "plotter study",
+    "year": 2024,
+    "works": 396
+   },
+   "edition": "4 of 5",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Triadic",
+     "rarity": "21.6%"
+    },
+    {
+     "name": "Density",
+     "value": "Open",
+     "rarity": "17.7%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "None",
+     "rarity": "12.2%"
+    },
+    {
+     "name": "Grain",
+     "value": "Dithered",
+     "rarity": "27.9%"
+    },
+    {
+     "name": "Mood",
+     "value": "Wry",
+     "rarity": "4.3%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Blown",
+     "rarity": "15.0%"
+    }
+   ],
+   "minted": "block 14,437,163"
+  },
+  "det": {
+   "id": "det",
+   "name": "Metal Detector Beep",
+   "blurb": "Recorded on a beach in 2004.",
+   "price": 190,
+   "collection": "Sounds You Forgot",
+   "emoji": "🔍",
+   "hash": "514d6759d7af57ce46b50445fa0ac90544b6087604cadcde8323bd1d085ac060",
+   "hash_short": "514d6759d7",
+   "style": "emoji",
+   "artist": {
+    "name": "Osian Oduya",
+    "handle": "@osioduy",
+    "city": "Tallinn",
+    "bio": "Osian Oduya came to generative work from ceramics and still thinks in glazes.",
+    "medium": "plotter study",
+    "year": 2017,
+    "works": 150
+   },
+   "edition": "1 of 1",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Muted",
+     "rarity": "25.6%"
+    },
+    {
+     "name": "Density",
+     "value": "Balanced",
+     "rarity": "13.9%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Near",
+     "rarity": "33.0%"
+    },
+    {
+     "name": "Grain",
+     "value": "Banded",
+     "rarity": "14.5%"
+    },
+    {
+     "name": "Mood",
+     "value": "Cheerful",
+     "rarity": "25.5%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Blown",
+     "rarity": "17.8%"
+    }
+   ],
+   "minted": "block 14,828,231"
+  },
+  "dial": {
+   "id": "dial",
+   "name": "Dial-Up Handshake",
+   "blurb": "Fourteen seconds of pure dread.",
+   "price": 285,
+   "collection": "Sounds You Forgot",
+   "emoji": null,
+   "hash": "c5e6149c3b6388b15b0252d0050c8977b96e233085e02a9c19943a3f95b9650d",
+   "hash_short": "c5e6149c3b",
+   "style": "truchet",
+   "artist": {
+    "name": "Yuki Ferrante",
+    "handle": "@yukferr",
+    "city": "Ghent",
+    "bio": "Yuki Ferrante makes one piece a week and destroys the ones that come easily.",
+    "medium": "algorithmic weave",
+    "year": 2023,
+    "works": 40
+   },
+   "edition": "13 of 25",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Triadic",
+     "rarity": "25.0%"
+    },
+    {
+     "name": "Density",
+     "value": "Open",
+     "rarity": "5.9%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Near",
+     "rarity": "10.7%"
+    },
+    {
+     "name": "Grain",
+     "value": "Torn",
+     "rarity": "13.3%"
+    },
+    {
+     "name": "Mood",
+     "value": "Uneasy",
+     "rarity": "8.6%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Half",
+     "rarity": "33.0%"
+    }
+   ],
+   "minted": "block 14,369,492"
+  },
+  "nok": {
+   "id": "nok",
+   "name": "Nokia Ringtone, Muffled",
+   "blurb": "From inside a coat pocket.",
+   "price": 160,
+   "collection": "Sounds You Forgot",
+   "emoji": "📱",
+   "hash": "39b34089abc70b7a3e20af0346bfa7967bea6a920b157eed43f7328c1a5f338f",
+   "hash_short": "39b34089ab",
+   "style": "emoji",
+   "artist": {
+    "name": "Rhoda Nakagawa",
+    "handle": "@rhonaka",
+    "city": "Dakar",
+    "bio": "Rhoda Nakagawa trained as a structural engineer and treats every canvas as a load problem.",
+    "medium": "hand-placed pixels",
+    "year": 2024,
+    "works": 229
+   },
+   "edition": "3 of 3",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Split",
+     "rarity": "18.1%"
+    },
+    {
+     "name": "Density",
+     "value": "Sparse",
+     "rarity": "29.0%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Rotational",
+     "rarity": "33.8%"
+    },
+    {
+     "name": "Grain",
+     "value": "Soft",
+     "rarity": "35.8%"
+    },
+    {
+     "name": "Mood",
+     "value": "Uneasy",
+     "rarity": "31.3%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Half",
+     "rarity": "25.0%"
+    }
+   ],
+   "minted": "block 14,181,440"
+  },
+  "coin": {
+   "id": "coin",
+   "name": "Coin in a Payphone",
+   "blurb": "Clunk. Whirr. Clunk.",
+   "price": 95,
+   "collection": "Sounds You Forgot",
+   "emoji": "🪙",
+   "hash": "ee9fdcd7142e52fe4fb5991a4e01ff85b2d0e5828815f8cab0de3f4965d39517",
+   "hash_short": "ee9fdcd714",
+   "style": "emoji",
+   "artist": {
+    "name": "Caspar Vantongeren",
+    "handle": "@casvant",
+    "city": "Lagos",
+    "bio": "Caspar Vantongeren came to generative work from ceramics and still thinks in glazes.",
+    "medium": "algorithmic weave",
+    "year": 2024,
+    "works": 381
+   },
+   "edition": "2 of 5",
+   "traits": [
+    {
+     "name": "Palette",
+     "value": "Complementary",
+     "rarity": "35.8%"
+    },
+    {
+     "name": "Density",
+     "value": "Sparse",
+     "rarity": "20.4%"
+    },
+    {
+     "name": "Symmetry",
+     "value": "Near",
+     "rarity": "34.0%"
+    },
+    {
+     "name": "Grain",
+     "value": "Banded",
+     "rarity": "26.5%"
+    },
+    {
+     "name": "Mood",
+     "value": "Wry",
+     "rarity": "22.6%"
+    },
+    {
+     "name": "Aperture",
+     "value": "Wide",
+     "rarity": "30.6%"
+    }
+   ],
+   "minted": "block 14,338,492"
+  }
+ }
+}

@@ -10,6 +10,7 @@ The site holds the course materials so another instructor can teach the course:
 - **Syllabus**, with the course description, the learning objectives, and the reading list for every class.
 - **Lectures.** The slides from all nine lectures (665 slides; the backup slides at the end of lectures 1 and 6 are left out), shown one at a time with the links that were on each slide. Each demo is attached to the slide where it was used. Each lecture's slides are also available as a PDF.
 - **All demos.** The 14 demos used in class, listed by lecture, each with what it teaches and how it was used in class.
+- **Admin.** The Scheduler, the app that made the schedule for the student presentations (classes 10 through 13), and how an instructor gets access to each of the course's sites.
 
 ## The demos
 
@@ -41,6 +42,19 @@ cd hosted/pizza-poll
 npx wrangler deploy
 ```
 
+## Instructor access
+
+- **Gandalf:** its answer key (every password, a message that beat each level, and why each defense fails) is behind an instructor password. Instructors can get the password by emailing Nathan Reitinger; the address is on his [faculty profile](https://www.law.northwestern.edu/faculty/profiles/nathanreitinger/). Once it is entered, that browser stays unlocked until "Lock it again".
+- **Pizza poll, Group Python lab, and Is it a hack?:** no login. Whoever starts a class session is its instructor; the bar's **Copy instructor link** opens the session as its instructor on another device. In the public copy, the instructor pages are open to everyone.
+- **Panopti:** no instructor view; each visitor gets their own copy.
+- **Scheduler:** each professor signs in with their own school email and a one-time code; there is no shared login.
+
+## Admin: the Scheduler
+
+The Admin page (`admin.html`) describes the [Scheduler](https://scheduler-lottery.vercel.app), the app that made the schedule for the student presentations: students rank the presentation days, and deferred acceptance (via the [`matching`](https://github.com/daffidwilde/matching) package) gives each student a day as high on their list as the seats allow. Any professor with a school email can use it. Its code is at [scheduler-lottery/scheduler](https://github.com/scheduler-lottery/scheduler); it runs on Vercel with a Supabase database, separately from this repository.
+
+Supabase's free plan pauses a database after a week with too little activity. Besides the Scheduler's own daily job, `hosted/scheduler-keepalive/` is a Cloudflare Worker with no address of its own that opens the Scheduler's health page every hour; each visit queries the database and records the visit. Its README explains why, and what is still not certain.
+
 ## The demos on this site
 
 - **Pass-the-Ball** runs the class's two programs (`code/week2/v.py` and `v_correct.py`) in the browser with [Pyodide](https://pyodide.org) (Python compiled to WebAssembly, loaded from jsDelivr) in a Web Worker that restarts itself after an endless loop (`assets/js/pyrun*.js`, `assets/js/demo-ball.js`).
@@ -57,24 +71,27 @@ npx wrangler deploy
 ## Layout
 
 ```
-index.html, syllabus.html   built pages
+index.html, syllabus.html,  built pages
+admin.html
 classes/                    one page per lecture (slide walkthrough)
 slides/                     slide images, thumbnails, and PDFs
 demos/                      the "All demos" page and the two demos that run on this site
 notebooks/                  the class notebooks (.ipynb)
 code/                       source files used by the demos on this site
 hosted/                     the four classroom apps, each a Cloudflare Workers site
-assets/                     CSS, JS, font, images
+assets/                     CSS, JS, fonts, images
 _build/                     the generator
 ```
 
 ## Rebuilding
 
-The pages are generated from `_build/content.py` (classes, readings, demos, and what each demo teaches) and `_build/slides.json`, using only the Python standard library:
+The pages are generated from `_build/content.py` (classes, readings, demos, and what each demo teaches) and `_build/slides.json`, using only the Python standard library (Python 3.9 or later):
 
 ```bash
 python3 _build/build.py
 ```
+
+`python3 _build/check_links.py` checks that every link, image, and script inside the site exists, including the #anchors and slide numbers that links point to.
 
 ## Privacy
 
@@ -91,7 +108,7 @@ The public copies are emptied every day at 09:00 UTC, and a class session is del
 
 ## Third-party components
 
-- Font: JetBrains Mono, under the SIL Open Font License (text in `assets/fonts/`).
+- Fonts: Instrument Serif, Geist, and JetBrains Mono, served from this site under the SIL Open Font License (texts in `assets/fonts/`).
 - Pyodide (MPL 2.0), loaded from jsDelivr by Pass-the-Ball and the Group Python lab.
 
 The classroom apps also use:

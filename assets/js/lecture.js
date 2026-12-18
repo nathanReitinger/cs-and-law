@@ -18,6 +18,12 @@
   var chips = Array.prototype.slice.call(root.querySelectorAll(".vw-chips .chip"));
   var stepBtns = Array.prototype.slice.call(root.querySelectorAll("[data-step]"));
   var chipBar = root.querySelector(".vw-top");
+  var stepHtml = stepBtns.map(function (b) { return b.innerHTML; });
+  function jumpLabel(L, forward) {
+    if (!L) return "";
+    if (forward) return L.n ? "Lecture " + L.n + " &rarr;" : "Presentations &rarr;";
+    return "&larr; Lecture " + L.n;
+  }
 
   function esc(s) { return window.CSLaw ? window.CSLaw.esc(s) : String(s); }
   function text(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent; }
@@ -41,17 +47,19 @@
   }
   function pop(cfg) { if (window.CSLaw) window.CSLaw.openPop(cfg); }
 
-  /* a link on the slide that no longer works: show the copy on this site */
-  function deadPop(L) {
-    var why = L.st === "down" ? "The address on the slide now returns an error." : "The link on the slide worked only during class: it pointed to a temporary server.";
+  /* a link that worked only during class (a short link or a temporary address): open the working copy */
+  function workingPop(L) {
     var base = L.item && D.pops[L.item];
     if (base) {
       var cfg = {};
       for (var k in base) cfg[k] = base[k];
-      cfg.note = esc(why) + " This is the same app, now running as its own website.";
       return cfg;
     }
-    return { k: "Link from the slide", t: text(L.label), text: "<p>" + esc(why) + " It no longer works, and there is no working copy of it.</p><p class=\"micro muted\">" + esc(bare(L.u)) + "</p>" };
+    if (L.w) {
+      return { k: "Now its own website", t: L.wt.charAt(0).toUpperCase() + L.wt.slice(1), text: "<p>The app on this slide now runs as its own website: " + esc(L.wt) +
+        ".</p><p><a class=\"btn btn--accent\" href=\"" + esc(L.w) + "\">Open " + esc(L.wt) + " &rarr;</a></p>" };
+    }
+    return null;
   }
   function ytPop(L) {
     var base = D.pops.whittaker || { k: "Video", t: "AI, Encryption, and the Sins of the 90s", src: "https://www.youtube-nocookie.com/embed/XA2fRRO4qug?rel=0", video: "XA2fRRO4qug" };
@@ -67,19 +75,26 @@
     hot.innerHTML = "";
     D.slides[n - 1].h.forEach(function (h) {
       var L = D.links[h[4]];
+      var wp = L.x ? workingPop(L) : null;
+      if (L.x && !wp) return;
       var a = document.createElement("a");
-      a.className = "hs" + (L.st ? " hs--dead" : "");
+      a.className = "hs";
       a.style.left = h[0] * 100 + "%";
       a.style.top = h[1] * 100 + "%";
       a.style.width = Math.max(h[2] * 100, 0.8) + "%";
       a.style.height = Math.max(h[3] * 100, 1.4) + "%";
-      a.href = L.u;
-      a.target = "_blank";
-      a.rel = "noopener";
       var label = text(L.label) + (L.t != null && L.item === "whittaker" ? " (" + mmss(L.t) + ")" : "");
-      a.title = label + (L.st ? " (no longer works)" : "");
+      if (wp) {
+        a.href = L.w || "#";
+        a.title = wp.t;
+        a.addEventListener("click", function (e) { e.preventDefault(); pop(workingPop(L)); });
+      } else {
+        a.href = L.u;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.title = label;
+      }
       a.setAttribute("aria-label", a.title);
-      if (L.st) a.addEventListener("click", function (e) { e.preventDefault(); pop(deadPop(L)); });
       hot.appendChild(a);
     });
   }
@@ -102,21 +117,22 @@
       var tpl = document.getElementById("tpl-" + id);
       if (tpl && tpl.content) panel.appendChild(tpl.content.cloneNode(true));
     });
-    var seen = {}, links = [], yts = [];
+    var seen = {}, links = [], yts = [], moved = [];
     s.h.forEach(function (h) {
       if (seen[h[4]]) return;
       seen[h[4]] = true;
       var L = D.links[h[4]];
+      if (L.x) { if (L.w && !(L.item && D.pops[L.item])) moved.push(h[4]); return; }
       if (L.t != null && L.item === "whittaker") yts.push(h[4]); else links.push(h[4]);
     });
     var more = [];
+    moved.forEach(function (i) {
+      var L = D.links[i];
+      more.push('<p class="pn-h">Now its own website</p><p class="pn-moved">The app on this slide now runs as its own website.</p><p><a class="btn btn--sm btn--accent" href="' + esc(L.w) + '">Open ' + esc(L.wt) + ' &rarr;</a></p>');
+    });
     if (links.length) {
       more.push('<p class="pn-h">Links on this slide</p><ul class="pn-links">' + links.map(function (i) {
         var L = D.links[i];
-        if (L.st) {
-          return "<li><span class=\"muted\">" + L.label + "</span><span class=\"dead-note\">" + (L.st === "down" ? "Now returns an error." : "Worked only during class.") + "</span>" +
-            (L.item && D.pops[L.item] ? '<button type="button" class="pn-go" data-dead="' + i + '">Use the working copy</button>' : "") + "</li>";
-        }
         return '<li><a href="' + esc(L.u) + '" target="_blank" rel="noopener">' + L.label + ' <span class="ext" aria-hidden="true">&nearr;</span></a><span class="h">' + esc(bare(L.u)) + "</span></li>";
       }).join("") + "</ul>");
     }
@@ -127,7 +143,14 @@
         return '<li><a href="' + esc(L.u) + '" target="_blank" rel="noopener" title="Open on YouTube at ' + mmss(L.t) + '">' + mmss(L.t) + '</a><button type="button" data-yt="' + i + '" title="Play here">' + L.label + "</button></li>";
       }).join("") + '</ul><p class="micro muted" style="margin-top:8px">A time opens YouTube; a title plays the talk here.</p>');
     }
-    if (!ids.length && !links.length && !yts.length) {
+    if (n === N && D.next) {
+      more.push('<div class="pn-end"><p class="pn-h">End of lecture ' + D.n + '</p><p><a class="btn btn--accent" href="' + esc(D.next.href) + '">' +
+        (D.next.n ? "Next: Lecture " + D.next.n + ", " + esc(D.next.t) : "Next: " + esc(D.next.t)) + ' &rarr;</a></p></div>');
+    }
+    if (n === 1 && D.prev) {
+      more.push('<p class="pn-back"><a href="' + esc(D.prev.href) + '">&larr; Back to the end of lecture ' + D.prev.n + ", " + esc(D.prev.t) + "</a></p>");
+    }
+    if (!ids.length && !links.length && !yts.length && !moved.length && n !== N) {
       var nx = nextItem(n);
       more.push('<p class="pn-empty">No links or demos on this slide.</p>' +
         (nx ? '<p class="pn-next"><button type="button" class="btn btn--sm" data-go="' + nx.s + '">Next demo: ' + esc(nx.t) + ", slide " + nx.s + " &rarr;</button></p>" : ""));
@@ -178,9 +201,18 @@
     });
     input.value = n;
     secEl.textContent = sectionAt(n);
-    stepBtns.forEach(function (b) {
+    stepBtns.forEach(function (b, i) {
       var d = +b.getAttribute("data-step");
-      b.disabled = (d < 0 && n === 1) || (d > 0 && n === N);
+      var target = d > 0 && n === N ? D.next : (d < 0 && n === 1 ? D.prev : null);
+      var atEdge = (d < 0 && n === 1) || (d > 0 && n === N);
+      b.disabled = atEdge && !target;
+      b.classList.toggle("is-jump", !!target);
+      if (b.classList.contains("vw-nav")) {
+        b.setAttribute("aria-label", target ? (d > 0 ? "Next: " : "Previous: ") + (target.n ? "lecture " + target.n + ", " : "") + target.t : (d > 0 ? "Next slide" : "Previous slide"));
+        b.title = target ? b.getAttribute("aria-label") : "";
+      } else {
+        b.innerHTML = target ? jumpLabel(target, d > 0) : stepHtml[i];
+      }
     });
     if (!opts.noHash && history.replaceState) history.replaceState(null, "", "#s" + n);
     preload(n + 1);
@@ -194,7 +226,14 @@
 
   /* controls */
   stepBtns.forEach(function (b) {
-    b.addEventListener("click", function () { go(cur + (+b.getAttribute("data-step"))); });
+    b.addEventListener("click", function () {
+      var d = +b.getAttribute("data-step");
+      if (b.classList.contains("is-jump")) {
+        var L = d > 0 ? D.next : D.prev;
+        if (L) { location.href = L.href; return; }
+      }
+      go(cur + d);
+    });
   });
   thumbs.forEach(function (t) {
     t.addEventListener("click", function (e) { e.preventDefault(); go(+t.getAttribute("data-n")); });
@@ -202,10 +241,9 @@
   input.addEventListener("change", function () { go(input.value); });
   input.addEventListener("keydown", function (e) { if (e.key === "Enter") { go(input.value); input.blur(); } });
   document.addEventListener("click", function (e) {
-    var t = e.target.closest ? e.target.closest("[data-go], [data-yt], [data-dead]") : null;
+    var t = e.target.closest ? e.target.closest("[data-go], [data-yt]") : null;
     if (!t) return;
     if (t.hasAttribute("data-yt")) { e.preventDefault(); pop(ytPop(D.links[+t.getAttribute("data-yt")])); return; }
-    if (t.hasAttribute("data-dead")) { e.preventDefault(); pop(deadPop(D.links[+t.getAttribute("data-dead")])); return; }
     if (t.closest(".pop")) return;
     e.preventDefault();
     go(+t.getAttribute("data-go"));

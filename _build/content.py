@@ -3,8 +3,10 @@
 Edit this file and run `python3 _build/build.py` to regenerate every page.
 Strings are trusted HTML (write &amp; for a literal ampersand).
 
-Sources: titles, "Tech" lines, and readings come from the syllabus; section
-names come from each deck's own agenda slide; links come from the slides.
+Sources: titles and readings come from the syllabus; the "tech" and "law" lines
+(what each class covered on each side) were written from the slides, starting
+from the instructor's notes; section names come from each deck's own agenda
+slide; links come from the slides.
 """
 
 COURSE = {
@@ -28,13 +30,15 @@ def R(t, a, s, u="", p="", note=""):
 
 
 # ---------------------------------------------------------------------------
-# Lectures. part/title/nick/tech follow the syllabus headings; desc is a
+# Lectures. part/title/nick follow the syllabus headings; tech/law say what the
+# class covered on each side, from the slides; desc is a
 # short summary of the slides; sections are (name from the deck's agenda
 # slide, first slide). The backup slides at the end of decks 1 and 6 are not published.
 # ---------------------------------------------------------------------------
 CLASSES = [
     dict(
-        n=1, date="2026-08-25", part="Law on law", title="Law on law", nick="", tech="Introduction",
+        n=1, date="2026-08-25", part="Law on law", title="Law on law", nick="", tech="The computing stack in thirty minutes, from hardware and bits to applications; the card game Spoons written as an algorithm",
+        law="Why technical knowledge makes for better legal advice and arguments; how legal and computer-science scholarship differ; kinds of empirical legal papers",
         desc="Course overview; how legal scholarship and computer science scholarship differ; and the computing stack in thirty minutes, from hardware and bits through operating systems, programming languages, networks, APIs, and applications to the people who use them. The stack section ends with the card game Spoons written as an algorithm.",
         sections=[("Housekeeping", 2), ("Why take this course", 13), ("Setting the stage", 22), ("The stack", 40), ("Spoons", 80)],
         readings=[],
@@ -52,16 +56,17 @@ CLASSES = [
         optional=[],
     ),
     dict(
-        n=2, date="2026-09-01", part="CS on law", title="Data/privacy (a)", nick="", tech="the bit; data structures",
+        n=2, date="2026-09-01", part="CS on law", title="Data/privacy (a)", nick="", tech="Bits and data types; a program&rsquo;s pieces (variables, true-or-false values, if-statements); COMPAS as a decision tree and a confusion matrix",
+        law="The law of the horse; disparate impact under Title VII; accountable algorithms; <i>Riley v. California</i> and the Fourth Amendment",
         desc="Easterbrook's &ldquo;law of the horse&rdquo;; data basics in a Python notebook; COMPAS as a decision tree and a confusion matrix; disparate impact; accountable algorithms; and <i>Riley v. California</i>.",
         sections=[("Law of the Horse", 4), ("Data Basics", 11), ("COMPAS", 15), ("Disparate Impact", 37), ("Accountable Algorithms", 45), ("Riley v. CA", 56)],
         readings=[
-            R("Cyberspace and the Law of the Horse", "Frank H. Easterbrook", "1996 U. Chi. Legal F. 207", "https://chicagounbound.uchicago.edu/uclf/vol1996/iss1/7/"),
+            R("Cyberspace and the Law of the Horse", "Frank H. Easterbrook", "1996 U. Chi. Legal F. 207", "https://chicagounbound.uchicago.edu/uclf/vol1996/iss1/7/", p="full paper"),
             R("Introduction to Computation and Programming Using Python: With Application to Computational Modeling and Understanding Data", "John V. Guttag", "MIT Press (3d ed. 2021)", "https://mitpress.mit.edu/9780262542364/introduction-to-computation-and-programming-using-python/", p="9&ndash;47 (skim)"),
-            R("Big Data's Disparate Impact", "Solon Barocas &amp; Andrew D. Selbst", "104 Calif. L. Rev. 671 (2016)", "https://doi.org/10.15779/Z38BG31"),
+            R("Big Data's Disparate Impact", "Solon Barocas &amp; Andrew D. Selbst", "104 Calif. L. Rev. 671 (2016)", "https://doi.org/10.15779/Z38BG31", p="full paper"),
             R("Artificial Intelligence Law", "Margot E. Kaminski, Paul Ohm &amp; Andrew D. Selbst", "Foundation Press (2026)", "https://faculty.westacademic.com/Book/Detail?id=358012", p="35&ndash;57"),
             R("Accountable Algorithms", "Joshua A. Kroll, Joanna Huey, Solon Barocas, Edward W. Felten, Joel R. Reidenberg, David G. Robinson &amp; Harlan Yu", "165 U. Pa. L. Rev. 633 (2017)", "https://pennlawreview.com/2017/02/23/accountable-algorithms/", p="633&ndash;77"),
-            R("Riley v. California", "", "573 U.S. 373 (2014)", "https://www.law.cornell.edu/supremecourt/text/13-132"),
+            R("Riley v. California", "", "573 U.S. 373 (2014)", "https://www.law.cornell.edu/supremecourt/text/13-132", p="full opinion"),
         ],
         material=[], media=[],
         optional=[
@@ -70,13 +75,14 @@ CLASSES = [
         ],
     ),
     dict(
-        n=3, date="2026-09-08", part="CS on law", title="Data/privacy (b)", nick="", tech="DBMS",
+        n=3, date="2026-09-08", part="CS on law", title="Data/privacy (b)", nick="", tech="Databases and SQL; re-identifying &ldquo;anonymous&rdquo; data by joining tables; k-anonymity, synthetic data, secure multi-party computation, and differential privacy",
+        law="Privacy torts; HIPAA and the Video Privacy Protection Act; anonymous data under the GDPR; what counts as personally identifiable information",
         desc="Databases and SQL in a notebook; why storing and sharing data creates privacy problems; legal responses (torts, HIPAA, the VPPA, GDPR access requests, PII 2.0) and technical ones (k-anonymity, synthetic data, secure multi-party computation, differential privacy); and ideas for paper projects.",
         sections=[("DBMS", 3), ("Data Problems", 9), ("Law/Tech Solutions", 23), ("Project Proposal Ideas", 61)],
         readings=[
             R("Weaving Technology and Policy Together to Maintain Confidentiality", "Latanya Sweeney", "25 J.L. Med. &amp; Ethics 98 (1997)", "https://doi.org/10.1111/j.1748-720X.1997.tb01885.x", p="98&ndash;102"),
             R("Privacy and Synthetic Datasets", "Steven M. Bellovin, Preetam K. Dutta &amp; Nathan Reitinger", "22 Stan. Tech. L. Rev. 1 (2019)", "https://law.stanford.edu/publications/privacy-and-synthetic-datasets/", p="9&ndash;21"),
-            R("Broken Promises of Privacy: Responding to the Surprising Failure of Anonymization", "Paul Ohm", "57 UCLA L. Rev. 1701 (2010)", "https://www.uclalawreview.org/broken-promises-of-privacy-responding-to-the-surprising-failure-of-anonymization-2/"),
+            R("Broken Promises of Privacy: Responding to the Surprising Failure of Anonymization", "Paul Ohm", "57 UCLA L. Rev. 1701 (2010)", "https://www.uclalawreview.org/broken-promises-of-privacy-responding-to-the-surprising-failure-of-anonymization-2/", p="full paper"),
             R("Towards Formalizing the GDPR's Notion of Singling Out", "Aloni Cohen &amp; Kobbi Nissim", "117 Proc. Nat'l Acad. Sci. 8344 (2020)", "https://doi.org/10.1073/pnas.1914598117", p="8344&ndash;47"),
             R("The PII Problem: Privacy and a New Concept of Personally Identifiable Information", "Paul M. Schwartz &amp; Daniel J. Solove", "86 N.Y.U. L. Rev. 1814 (2011)", "https://nyulawreview.org/issues/volume-86-number-6/the-pii-problem-privacy-and-a-new-concept-of-personally-identifiable-information/", p="1814&ndash;47"),
         ],
@@ -86,15 +92,16 @@ CLASSES = [
         ],
     ),
     dict(
-        n=4, date="2026-09-15", part="CS on law", title="Internet (a)", nick="", tech="protocol stack, Internet stack (e.g., http)",
+        n=4, date="2026-09-15", part="CS on law", title="Internet (a)", nick="", tech="Protocols: one web page served from a laptop and traced packet by packet in Wireshark (TCP, then HTTP)",
+        law="Section 230: <i>Stratton Oakmont v. Prodigy</i>, the text of &sect;&nbsp;230(c), <i>Roommates.com</i>, and <i>Moody v. NetChoice</i>",
         desc="How data moves over the internet: protocols, and one web page served from a laptop and captured in Wireshark (the handshake, the request, the response). Then Section 230: Prodigy and Stratton Oakmont, the text of &sect;&nbsp;230(c), a class pizza poll, <i>Roommates.com</i>, and <i>Moody v. NetChoice</i>.",
         sections=[("The Internet", 4), ("Section 230", 40), ("Conclusion", 64)],
         readings=[
             R("Computer Networking: A Top-Down Approach", "James F. Kurose &amp; Keith W. Ross", "Pearson (8th ed. 2021)", "https://www.pearson.com/en-us/subject-catalog/p/computer-networking/P200000003334/9780135928615", p="1&ndash;64 (skim)"),
             R("The Future of the Internet&mdash;And How to Stop It", "Jonathan Zittrain", "Yale Univ. Press (2008)", "https://futureoftheinternet.org/download/", p="11&ndash;18, 36&ndash;61"),
-            R("Fair Housing Council of San Fernando Valley v. Roommates.com, LLC", "", "521 F.3d 1157 (9th Cir. 2008) (en banc)", "https://cdn.ca9.uscourts.gov/datastore/opinions/2008/04/02/0456916.pdf"),
-            R("Moody v. NetChoice, LLC", "", "603 U.S. 707 (2024)", "https://www.supremecourt.gov/opinions/23pdf/22-277_d18f.pdf"),
-            R("An Overview of the United States' Section 230 Internet Immunity", "Eric Goldman", "in The Oxford Handbook of Online Intermediary Liability (Giancarlo Frosio ed., 2020)", "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3306737"),
+            R("Fair Housing Council of San Fernando Valley v. Roommates.com, LLC", "", "521 F.3d 1157 (9th Cir. 2008) (en banc)", "https://cdn.ca9.uscourts.gov/datastore/opinions/2008/04/02/0456916.pdf", p="full opinion"),
+            R("Moody v. NetChoice, LLC", "", "603 U.S. 707 (2024)", "https://www.supremecourt.gov/opinions/23pdf/22-277_d18f.pdf", p="full opinion"),
+            R("An Overview of the United States' Section 230 Internet Immunity", "Eric Goldman", "in The Oxford Handbook of Online Intermediary Liability (Giancarlo Frosio ed., 2020)", "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3306737", p="full paper"),
         ],
         material=[], media=[],
         optional=[
@@ -102,16 +109,17 @@ CLASSES = [
         ],
     ),
     dict(
-        n=5, date="2026-09-22", part="CS on law", title="Internet (b)", nick="", tech="tracking, online behavioral analysis, statutory fillers measured",
+        n=5, date="2026-09-22", part="CS on law", title="Internet (b)", nick="", tech="Online tracking: cookies (stateful) and fingerprinting (stateless), measured across a million websites",
+        law="Privacy law as a response to technology: the 1890 right to privacy, HIPAA, privacy self-management (notice and choice), and the GDPR",
         desc="Privacy law as a response to technology: the 1890 right to privacy and the Kodak camera; HIPAA; privacy self-management and the cost of reading privacy policies; online tracking and fingerprinting; and the GDPR, with a store demo that compares a notice-and-choice version with a GDPR version.",
         sections=[("We have a problem", 6), ("HIPAA", 16), ("Privacy Self-Management", 31), ("Online Tracking", 42), ("GDPR", 56), ("Systematization of Knowledge", 69), ("Is it working?", 77)],
         readings=[
             R("Online Tracking: A 1-Million-Site Measurement and Analysis", "Steven Englehardt &amp; Arvind Narayanan", "ACM CCS 2016, at 1388", "https://www.cs.princeton.edu/~arvindn/publications/OpenWPM_1_million_site_tracking_measurement.pdf", p="Introduction; background"),
             R("SoK: Technical Implementation and Human Impact of Internet Privacy Regulations", "Eleanor Birrell, Jay Rodolitz, Angel Ding, Jenna Lee, Emily McReynolds, Jevan Hutson &amp; Ada Lerner", "2024 IEEE Symposium on Security and Privacy 673", "https://digitalcommons.law.uw.edu/faculty-articles/1104/", p="Introduction; discussion"),
             R("Privacy Law: Cases and Materials", "Matthew B. Kugler", "3d ed. (2026), free online", "https://www.privacycasebook.com/", p="1&ndash;9, 359&ndash;82"),
-            R("An American's Guide to the GDPR", "Meg Leta Jones &amp; Margot E. Kaminski", "98 Denv. L. Rev. 93 (2020)", "https://scholar.law.colorado.edu/faculty-articles/1828/"),
-            R("Introduction: Privacy Self-Management and the Consent Dilemma", "Daniel J. Solove", "126 Harv. L. Rev. 1880 (2013)", "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2171018"),
-            R("The New Privacy Law", "Ari Ezra Waldman", "55 U.C. Davis L. Rev. Online 19 (2021)", "https://lawreview.law.ucdavis.edu/archives/55/online/new-privacy-law"),
+            R("An American's Guide to the GDPR", "Meg Leta Jones &amp; Margot E. Kaminski", "98 Denv. L. Rev. 93 (2020)", "https://scholar.law.colorado.edu/faculty-articles/1828/", p="full paper"),
+            R("Introduction: Privacy Self-Management and the Consent Dilemma", "Daniel J. Solove", "126 Harv. L. Rev. 1880 (2013)", "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2171018", p="full paper"),
+            R("The New Privacy Law", "Ari Ezra Waldman", "55 U.C. Davis L. Rev. Online 19 (2021)", "https://lawreview.law.ucdavis.edu/archives/55/online/new-privacy-law", p="full paper"),
         ],
         material=[],
         media=[
@@ -123,13 +131,14 @@ CLASSES = [
         ],
     ),
     dict(
-        n=6, date="2026-09-29", part="CS on law", title="Machine Learning (a)", nick="the &ldquo;wow, this is going great&rdquo; class", tech="neural networks; data pipeline to machine learning",
+        n=6, date="2026-09-29", part="CS on law", title="Machine Learning (a)", nick="the &ldquo;wow, this is going great&rdquo; class", tech="What machine learning is (models, weights, training, overfitting); one problem solved three ways in a group coding lab; a convolutional network that reads handwritten digits",
+        law="Predicting the Supreme Court: formalism and realism, the attitudinal model, and machine-learning forecasts of the Court",
         desc="What machine learning is: a short history of AI; the terms (model, weights, training, benchmarks, overfitting, fine-tuning); a group coding exercise that solves one problem three ways; a convolutional network that reads handwritten digits; and studies that predict Supreme Court decisions.",
         sections=[("What is AI", 7), ("AI Practically", 34), ("Use case (SCOTUS)", 54)],
         readings=[
             R("Artificial Intelligence Is Like a Perpetual Stew", "Nathan Reitinger", "73 Am. U. L. Rev. 1535 (2024)", "https://aulawreview.org/wp-content/uploads/2024/09/Reitinger.to_.Printer.pdf", p="1550&ndash;61"),
             R("Playing with the Data: What Legal Scholars Should Learn About Machine Learning", "David Lehr &amp; Paul Ohm", "51 U.C. Davis L. Rev. 653 (2017)", "https://lawreview.law.ucdavis.edu/sites/g/files/dgvnsk15026/files/media/documents/51-2_Lehr_Ohm.pdf", p="669&ndash;702"),
-            R("A General Approach for Predicting the Behavior of the Supreme Court of the United States", "Daniel Martin Katz, Michael J. Bommarito II &amp; Josh Blackman", "12 PLOS ONE e0174698 (2017)", "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0174698"),
+            R("A General Approach for Predicting the Behavior of the Supreme Court of the United States", "Daniel Martin Katz, Michael J. Bommarito II &amp; Josh Blackman", "12 PLOS ONE e0174698 (2017)", "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0174698", p="full paper"),
             R("The Predictable Court: Lessons from Algorithmic Forecasting", "Edward H. Stiglitz", "Working paper (Apr. 27, 2026)", "https://doi.org/10.2139/ssrn.6660918", p="6&ndash;26"),
         ],
         material=[], media=[],
@@ -140,11 +149,12 @@ CLASSES = [
         ],
     ),
     dict(
-        n=7, date="2026-10-06", part="CS on law", title="Machine Learning (b)", nick="the &ldquo;uh oh&rdquo; class", tech="Internal state machines",
+        n=7, date="2026-10-06", part="CS on law", title="Machine Learning (b)", nick="the &ldquo;uh oh&rdquo; class", tech="Memorization: whether models copy their training data, and how a study of diffusion models measures copying",
+        law="Copyright and machine learning (the Copyright Clause; 17 U.S.C. &sect;&sect; 102 and 106); using AI in legal writing",
         desc="Copyright basics (Article I, Section 8, Clause 8; 17 U.S.C. &sect;&sect; 102 and 106); where copyright problems arise in machine learning; whether models memorize, and how a diffusion-model paper measures copying; and using AI in legal writing.",
         sections=[("Re-cap", 4), ("Copyright", 17), ("ML Problems", 24), ("Writing", 42)],
         readings=[
-            R("Understanding and Mitigating Copying in Diffusion Models", "Gowthami Somepalli, Vasu Singla, Micah Goldblum, Jonas Geiping &amp; Tom Goldstein", "36 NeurIPS 47783 (2023)", "https://arxiv.org/abs/2305.20086"),
+            R("Understanding and Mitigating Copying in Diffusion Models", "Gowthami Somepalli, Vasu Singla, Micah Goldblum, Jonas Geiping &amp; Tom Goldstein", "36 NeurIPS 47783 (2023)", "https://arxiv.org/abs/2305.20086", p="full paper"),
             R("The Files Are in the Computer: On Copyright, Memorization, and Generative AI", "A. Feder Cooper &amp; James Grimmelmann", "100 Chi.-Kent L. Rev. 141 (2025)", "https://scholarship.kentlaw.iit.edu/cklawreview/vol100/iss1/9/", p="156&ndash;99"),
             R("Copyright Law in the Age of AI", "Matthew Sag", "Casebook (2026 ed., v1.2), free online", "https://aicopyright.ai/pdf/Copyright-Law-in-the-Age-of-AI-2026-v1.2.pdf", p="15&ndash;45, 521&ndash;56"),
         ],
@@ -158,12 +168,13 @@ CLASSES = [
         ],
     ),
     dict(
-        n=8, date="2026-10-13", part="CS on law", title="Security (a)", nick="", tech="encryption",
+        n=8, date="2026-10-13", part="CS on law", title="Security (a)", nick="", tech="Encryption: cipher text, threat models, symmetric and public-key encryption, and agreeing on a key in public",
+        law="The going-dark debate, from the 1990s crypto wars and the Clipper chip to <i>Apple v. FBI</i>; compelled decryption under the Fifth Amendment",
         desc="Encryption, in a notebook; the going-dark debate, from the 1990s crypto wars and the Clipper chip to <i>Apple v. FBI</i> and <i>Keys Under Doormats</i>; and compelled decryption under the Fifth Amendment. This class met online.",
         sections=[("Encryption", 6), ("Going Dark", 10), ("Fifth Amendment", 73)],
         readings=[
-            R("Compelled Decryption and the Fifth Amendment: Exploring the Technical Boundaries", "Aloni Cohen &amp; Sunoo Park", "32 Harv. J.L. &amp; Tech. 169 (2018)", "https://jolt.law.harvard.edu/assets/articlePDFs/v32/32HarvJLTech169.pdf"),
-            R("Keys Under Doormats: Mandating Insecurity by Requiring Government Access to All Data and Communications", "Harold Abelson et al.", "1 J. Cybersecurity 69 (2015)", "https://doi.org/10.1093/cybsec/tyv009"),
+            R("Compelled Decryption and the Fifth Amendment: Exploring the Technical Boundaries", "Aloni Cohen &amp; Sunoo Park", "32 Harv. J.L. &amp; Tech. 169 (2018)", "https://jolt.law.harvard.edu/assets/articlePDFs/v32/32HarvJLTech169.pdf", p="full paper"),
+            R("Keys Under Doormats: Mandating Insecurity by Requiring Government Access to All Data and Communications", "Harold Abelson et al.", "1 J. Cybersecurity 69 (2015)", "https://doi.org/10.1093/cybsec/tyv009", p="full paper"),
             R("Protecting Cryptography Against Compelled Self-Incrimination", "Sarah Scheffler &amp; Mayank Varia", "30th USENIX Security Symposium 591 (2021)", "https://www.usenix.org/conference/usenixsecurity21/presentation/scheffler", p="&sect;&sect; 3&ndash;3.2"),
         ],
         material=[],
@@ -177,19 +188,20 @@ CLASSES = [
         ],
     ),
     dict(
-        n=9, date="2026-11-05", part="CS on law", title="Security (b)", nick="", tech="Hacking",
+        n=9, date="2026-11-05", part="CS on law", title="Security (b)", nick="", tech="Hacking: dialing in to a simulated 1986 computer, a stack-smashing buffer overflow step by step, and the Morris worm",
+        law="The Computer Fraud and Abuse Act: trespass to chattels, <i>Van Buren v. United States</i>, robots.txt, and federal prosecutions by year",
         desc="What counts as hacking: a dial-in to a simulated 1986 computer, hacker culture (Phrack, PoC||GTFO), a step-through of a stack-smashing attack, and a class poll. Then the CFAA: trespass to chattels, &ldquo;Reflections on Trusting Trust,&rdquo; the Morris worm, <i>Van Buren</i>, robots.txt, and federal computer-fraud prosecutions by year. (A make-up class, moved from October 20.)",
         sections=[("Hacking (?)", 3), ("Van Buren", 23), ("Where do we go from here", 60)],
         readings=[
-            R("Smashing the Stack for Fun and Profit", "Aleph One", "Phrack, vol. 7, no. 49, file 14 (1996)", "https://phrack.org/issues/49/smashing-the-stack-for-fun-and-profit"),
+            R("Smashing the Stack for Fun and Profit", "Aleph One", "Phrack, vol. 7, no. 49, file 14 (1996)", "https://phrack.org/issues/49/smashing-the-stack-for-fun-and-profit", p="through buffer overflows"),
             R("The Internet Worm Program: An Analysis", "Eugene H. Spafford", "19 ACM SIGCOMM Comput. Commc'n Rev. 17 (1989)", "https://dl.acm.org/doi/10.1145/66093.66095", p="17&ndash;24, 43&ndash;45"),
-            R("Focusing the CFAA in Van Buren", "Orin S. Kerr", "2021 Sup. Ct. Rev. 155 (2022)", "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4018772"),
-            R("Reflections on Trusting Trust", "Ken Thompson", "27 Commc'ns ACM 761 (1984)", "https://doi.org/10.1145/358198.358210"),
+            R("Focusing the CFAA in Van Buren", "Orin S. Kerr", "2021 Sup. Ct. Rev. 155 (2022)", "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4018772", p="full paper"),
+            R("Reflections on Trusting Trust", "Ken Thompson", "27 Commc'ns ACM 761 (1984)", "https://doi.org/10.1145/358198.358210", p="full paper"),
         ],
         material=[], media=[],
         optional=[
             R("Cybercrime's Scope: Interpreting &ldquo;Access&rdquo; and &ldquo;Authorization&rdquo; in Computer Misuse Statutes", "Orin S. Kerr", "78 N.Y.U. L. Rev. 1596 (2003)", "https://nyulawreview.org/issues/volume-78-number-5/cybercrimes-scope-interpreting-access-and-authorization-in-computer-misuse-statutes/"),
-            R("Why Offensive Security Needs Engineering Textbooks: Or, How to Avoid a Replay of &ldquo;Crypto Wars&rdquo; in Security Research", "Sergey Bratus, Iv&aacute;n Arce, Michael E. Locasto &amp; Stefano Zanero", ";login:, Aug. 2014, at 6", "https://www.usenix.org/publications/login/august14/bratus"),
+            R("Why Offensive Security Needs Engineering Textbooks: Or, How to Avoid a Replay of &ldquo;Crypto Wars&rdquo; in Security Research", "Sergey Bratus, Iv&aacute;n Arce, Michael E. Locasto &amp; Stefano Zanero", ";login:, Aug. 2014, at 6", "https://www.usenix.org/publications/login/august14/bratus", p="full paper"),
         ],
     ),
 ]
@@ -217,7 +229,14 @@ for _c in CLASSES:
 HOSTED = "nathan-reitinger.workers.dev"
 SESSIONS_NOTE = ("Open the site and start a class session from the bar at the bottom of the page. Students join with the session&rsquo;s link, "
                  "five-character code, or QR code, and each class gets its own copy. Without a session, everyone shares the public copy, "
-                 "which is emptied every day.")
+                 "which is emptied every day. No instructor login is needed: whoever starts a class session is its instructor.")
+# Instructor access. The user: "some have instructor login, which can be shared with a future instructor if they email me."
+# Only Gandalf's answer key has a shared password (a Cloudflare secret, INSTRUCTOR_PASSWORD); the email address is
+# on the faculty profile and is not repeated on this site.
+CONTACT = "https://www.law.northwestern.edu/faculty/profiles/nathanreitinger/"
+LOGIN_NOTE = ("The answer key (every password, a message that beat each level, and why each defense fails) is behind an instructor password. "
+              "Instructors who want it can email Nathan Reitinger; the address is on the "
+              f"<a href=\"{CONTACT}\" target=\"_blank\" rel=\"noopener\">faculty profile</a>. Once the password is entered, that browser stays unlocked until &ldquo;Lock it again&rdquo;.")
 
 ITEMS = [
     dict(id="peek-inside", kind="notebook", lecture=1, slides=list(range(57, 63)), at=60,
@@ -304,7 +323,8 @@ ITEMS = [
          what="A rebuild of Lakera&rsquo;s 2023 prompt-injection game. A model knows a password, and each level adds a defense against revealing it.",
          teaches="A language model is given a secret, and guardrails try to stop it from revealing it. Each level adds a defense (an instruction, a check of the reply, a second model that screens what goes in and out), and the page shows which defense stopped each attempt. The README says the guardrails do an increasingly better job of hiding the secret, &ldquo;though none of them does a very good job.&rdquo;",
          inclass="Not linked from the slides; it is in the course&rsquo;s week 7 folder. Its README describes it as replacing a class exercise.",
-         ext="https://gandalf.nathan-reitinger.workers.dev", repo="https://github.com/nathanReitinger/gandalf", frame="https://gandalf.nathan-reitinger.workers.dev", shot="gandalf"),
+         ext="https://gandalf.nathan-reitinger.workers.dev", repo="https://github.com/nathanReitinger/gandalf", frame="https://gandalf.nathan-reitinger.workers.dev", shot="gandalf",
+         login=LOGIN_NOTE),
     dict(id="encryption", kind="notebook", lecture=8, slides=[9], at=9,
          title="Encryption", plain="Encryption (notebook)",
          what="A Colab notebook: physical locks and cipher text; why a four-digit PIN can be secure; threat models and principles of security; symmetric and asymmetric encryption; and how two people share a key over a public channel.",
@@ -336,7 +356,7 @@ ITEMS = [
          title="Is it a hack? (class poll)", plain="Is it a hack? (class poll)",
          what="An anonymous yes-or-no poll made for phones. After a warm-up question, each student sees one scenario per screen and answers whether it is hacking. The instructor&rsquo;s dashboard counts the answers as they arrive and groups the scenarios by theme.",
          teaches="Before the lecture turns to <i>Van Buren v. United States</i> and the CFAA, the poll records where the class draws the line between hacking and not hacking, one scenario at a time (slide 22). The results group the scenarios by theme, from &ldquo;really just not&rdquo; and scraping to unauthorized access and malicious intent, and set the class&rsquo;s answers beside how the real cases came out. Slide 59 returns to the results after the case.",
-         inclass="Slide 22 linked the poll and slide 59 the results page, at is-this-hacking.vercel.app, which now returns an error. The poll now runs at the address below.",
+         inclass="Slide 22 linked the poll, and slide 59 its results page. The poll now runs at the address below.",
          classlink="https://is-this-hacking.vercel.app/", sessions=True,
          ext=f"https://is-this-hacking.{HOSTED}", frame=f"https://is-this-hacking.{HOSTED}",
          hosted="hosted/is-this-hacking", shot="is-this-hacking"),
@@ -386,8 +406,8 @@ LINKS = {
     "https://tinyurl.com/4tu2azfr": dict(label="Short link to the DBMS notebook", item="dbms"),
     "https://www.uscourts.gov/statistics-": dict(label="Caseload statistics data tables (U.S. Courts)", href="https://www.uscourts.gov/statistics-reports/caseload-statistics-data-tables"),
     "https://tinyurl.com/3tdjsh8v": dict(label="Short link to the pizza poll", item="pizza", status="class"),
-    "https://selected-crawdad-loved.ngrok-free.app": dict(label="Scheduling form for the class", status="class"),
-    "https://tinyurl.com/yc7ky9uy": dict(label="Short link to the scheduling form", status="class"),
+    "https://selected-crawdad-loved.ngrok-free.app": dict(label="Scheduling form for the class", status="class", working="scheduler"),
+    "https://tinyurl.com/yc7ky9uy": dict(label="Short link to the scheduling form", status="class", working="scheduler"),
     "https://timesmachine.nytimes.com/timesmachine/1899/08/18/102499729.pdf?pdf_redirect=true&ip=0": dict(label="<i>The New York Times</i>, Aug. 18, 1899, p. 7 (TimesMachine; subscription)"),
     "https://www.newspapers.com/clip/85056921/the-chattanooga-news/": dict(label="<i>The Chattanooga News</i>, Apr. 10, 1918, p. 2 (Newspapers.com clipping)"),
     "https://stroller-coastal-earthly.ngrok-free.dev/": dict(label="Address of the class server", status="class", by_lecture={5: "panopti", 6: "ml-lab"}),
@@ -418,6 +438,61 @@ PRESENTATIONS = dict(
     title="Student presentations",
     desc="Classes 10 through 13 were student presentations of their papers, in an academic format: a presentation followed by questions. There are no lecture slides for these sessions.",
 )
+
+# ---------------------------------------------------------------------------
+# Admin: the tool used to run the course. Wording from the Scheduler's README,
+# its Privacy page, and the user ("the app i used to create the schedule for
+# students to present").
+# ---------------------------------------------------------------------------
+SCHEDULER = dict(
+    url="https://scheduler-lottery.vercel.app",
+    repo="https://github.com/scheduler-lottery/scheduler",
+    what=("Fair presentation-day sign-ups. Students rank the days they&rsquo;d prefer, and everyone gets a day as high on their own list as possible. "
+          "When more students want a day than it has seats, a fair random draw decides, not who clicked first. Under the hood it&rsquo;s deferred acceptance "
+          "(the kind of matching school-choice systems use), via the peer-reviewed "
+          "<a href=\"https://github.com/daffidwilde/matching\" target=\"_blank\" rel=\"noopener\"><code>matching</code></a> package."),
+    course=("The schedule for the student presentations in classes 10 through 13 was made with this app: students ranked the four presentation days, "
+            "and the app gave each student a day."),
+    who="Any professor with a school email can use it, with no setup on their end.",
+    data=("From a class list, the site keeps only each student&rsquo;s name and email address. A student&rsquo;s ranking and notes are seen by their instructor, "
+          "and each professor sees only their own sheets. Sign-in is by a one-time code sent by email; there are no passwords."),
+    steps=[
+        "<b>Sign in</b> with a school email (a 6-digit code, no password).",
+        "<b>Create a sign-up sheet</b>: a title, the days, seats per day, and an optional &ldquo;rank by&rdquo; date. Three pretend students come with it, "
+        "so the professor can sign in as a student and try it.",
+        "<b>Bring in the class list</b>: from Canvas with Scheduler Helper, a Chrome extension, or by hand, from Canvas&rsquo;s own file of students or a list "
+        "pasted from anywhere (or an Excel file).",
+        "<b>See it as a student</b> with one click.",
+        "<b>Share the link</b>: a short link and a ready-to-paste Canvas announcement.",
+        "<b>Hear how it&rsquo;s going</b>: emails when half the class has ranked, when 90% have, if a week goes by with nobody ranking, and two days before "
+        "the deadline, each naming who hasn&rsquo;t ranked.",
+        "<b>Close sign-ups and make the schedule</b> with one button. Check it, and move anyone by hand.",
+        "<b>Publish it</b>: each student sees their own day on the class page. Download it for your records.",
+    ],
+    # How it stays up. Checked against the Scheduler's code (vercel.json, maintenance.py, app.py).
+    host=[
+        ("Runs on", "Vercel (free Hobby plan) runs the site. The database is Supabase Postgres (free plan). WorkOS emails the sign-in codes."),
+        ("When nobody uses it", "Supabase&rsquo;s free plan pauses a database after a week with too little activity, and does not say exactly how much is enough. "
+                                "Two things keep the Scheduler&rsquo;s database in use: the app&rsquo;s daily job, which Vercel runs once a day, and a small Cloudflare Worker "
+                                "that opens the Scheduler&rsquo;s health page every hour. Each visit queries the database and records the visit in a table. "
+                                "If the database is paused anyway, Supabase emails its owner roughly a week before, and the owner can restore it from the Supabase "
+                                "dashboard for up to a year."),
+        ("Keep-alive", "The Worker&rsquo;s code and instructions are in this site&rsquo;s repository: "
+                       "<a href=\"https://github.com/nathanReitinger/cs-and-law/tree/main/hosted/scheduler-keepalive\" target=\"_blank\" rel=\"noopener\">hosted/scheduler-keepalive</a>."),
+        ("Status", "<a href=\"https://scheduler-lottery.vercel.app/healthz\" target=\"_blank\" rel=\"noopener\">scheduler-lottery.vercel.app/healthz</a> "
+                   "says whether the database answers and which version of the code is running."),
+    ],
+)
+
+INSTRUCTOR_ACCESS = [  # (site, item id or "", how an instructor gets in)
+    ("Gandalf", "gandalf", "Its answer key is behind an instructor password. Instructors can get the password by emailing Nathan Reitinger; the address is on the "
+                           f"<a href=\"{CONTACT}\" target=\"_blank\" rel=\"noopener\">faculty profile</a>."),
+    ("Pizza poll, Group Python lab, and Is it a hack?", "", "No login. Start a class session from the bar at the bottom of the site: whoever starts a session is its "
+                                                         "instructor, and the bar&rsquo;s <b>Copy instructor link</b> opens it as the instructor on another device. "
+                                                         "In the public copy, which anyone can use, the instructor pages are open to everyone."),
+    ("Panopti", "panopti", "No instructor view: each visitor gets their own copy of the store."),
+    ("Scheduler", "", "Each professor signs in with their own school email and a one-time code; there is no shared login."),
+]
 
 DEADLINES = [
     ("2026-08-25", "First class", ""),

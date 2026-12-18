@@ -1,0 +1,12 @@
+// Keeps the Scheduler's database active; see src/worker.js and README.md.
+{
+  "name": "scheduler-keepalive",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-09-01",
+  // No public address: the Worker only runs on its schedule.
+  "workers_dev": false,
+  "preview_urls": false,
+  // Every hour, at 17 minutes past the hour (UTC).
+  "triggers": { "crons": ["17 * * * *"] },
+  "observability": { "enabled": false }
+}

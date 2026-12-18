@@ -7,12 +7,13 @@ Imported by demos.py. Each page dict: path, title, desc, body, js.
 import html
 import json
 import re
+import sys
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent.parent
-ARR = '<span class="arr" aria-hidden="true">&rarr;</span>'
-EXT = '<span class="ext" aria-hidden="true">&nearr;</span>'
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from shell import ARR, EXT  # noqa: E402,F401  (the arrow icons)
 
 
 def shell(C, D, demo_id, stage, tries, how, built, scripts, acts="", source=""):
@@ -42,7 +43,7 @@ def ball(C, D):
         f'<span class="pb-nav__n">{i}</span><b>{t}</b><small>{sub}</small></button></li>'
         for i, (t, sub) in enumerate(BALL_STEPS, 1))
     slide = lambda n, alt: (f'<figure class="pb-slide"><a href="../../classes/02.html#s{n}"><img src="../../slides/02/{n:03d}.webp" alt="{alt}" width="1920" height="1080" loading="lazy"></a>'
-                            f'<figcaption>Lecture 2, slide {n}. <a href="../../classes/02.html#s{n}">See it in the lecture {ARR}</a></figcaption></figure>')
+                            f'<figcaption>Lecture 2, slide {n}. <a href="../../classes/02.html#s{n}">See it in the lecture</a></figcaption></figure>')
     runner = """<div class="ball" id="pb-runner" hidden>
   <div class="ball-field" id="ball-field" aria-live="polite"></div>
   <p class="ball-cap" id="ball-cap">Press <b>Run</b> to play a round.</p>
@@ -55,7 +56,7 @@ def ball(C, D):
       </div>
       <textarea id="ball-src" class="ball-src" spellcheck="false" autocapitalize="off" aria-label="Python source, editable"></textarea>
       <div class="ball-acts">
-        <button class="btn btn--hl" type="button" id="ball-run" disabled>Run <span class="arr" aria-hidden="true">&rarr;</span></button>
+        <button class="btn btn--accent" type="button" id="ball-run" disabled>Run""" + ARR + """</button>
         <button class="btn btn--ghost" type="button" id="ball-again" hidden>Play another round</button>
         <button class="btn btn--ghost" type="button" id="ball-undo">Undo my edits</button>
         <a class="btn btn--ghost" id="ball-dl" href="../../code/week2/v.py" download>Download</a>
@@ -126,7 +127,7 @@ def ball(C, D):
   <div class="pb-foot">
     <button class="btn btn--sm btn--ghost" type="button" id="pb-prev" disabled>&larr; Back</button>
     <span class="pb-count" id="pb-count" aria-live="polite">Step 1 of {len(BALL_STEPS)}</span>
-    <button class="btn btn--sm btn--accent" type="button" id="pb-next">Next step {ARR}</button>
+    <button class="btn btn--sm btn--accent" type="button" id="pb-next">Next step{ARR}</button>
   </div>
 </section>"""
     how = ('Both programs are the files from class, unchanged. They run here in <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a>, '
@@ -208,10 +209,11 @@ def packets(C, D):
     hdr = "\r\n".join(RESPONSE_HEADERS) + "\r\n\r\n"
     assert len(hdr.encode()) == 186 and len(page.encode()) == 285, (len(hdr.encode()), len(page.encode()))
     cfg = {"packets": PACKETS, "page": page, "headers": hdr}
+    cfg_json = json.dumps(cfg).replace("</", "<\\/")
     stage = f"""<div class="wrap pkt">
   <div class="pkt-ctl">
     <button class="btn btn--sm btn--ghost" type="button" id="pkt-prev" aria-label="Previous packet">&larr; Back</button>
-    <button class="btn btn--sm btn--hl" type="button" id="pkt-next">Next packet {ARR}</button>
+    <button class="btn btn--sm btn--accent" type="button" id="pkt-next">Next packet{ARR}</button>
     <button class="btn btn--sm btn--ghost" type="button" id="pkt-play">Play all</button>
     <button class="btn btn--sm btn--ghost" type="button" id="pkt-all">Show all</button>
     <span class="pkt-ctl__hint muted" id="pkt-hint">The packets from the capture made in class, in order.</span>
@@ -227,7 +229,7 @@ def packets(C, D):
     <div class="pkt-list__scroll"><table><thead><tr><th>No.</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Length</th><th>Info</th></tr></thead><tbody id="pkt-table"></tbody></table></div>
   </details>
 </div>
-<script type="application/json" id="pkt-config">{json.dumps(cfg).replace("</", "<\\/")}</script>"""
+<script type="application/json" id="pkt-config">{cfg_json}</script>"""
     tries = [
         "Click <b>Next packet</b> to go through the capture one packet at a time, or <b>Play all</b>.",
         "Packets 55&ndash;57 are the three-way handshake (SYN, SYN-ACK, ACK).",

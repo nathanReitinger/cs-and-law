@@ -17,7 +17,11 @@
     var state = function (s, t) { if (api.onstate) api.onstate(s, t); };
 
     function boot() {
-      if (!window.Worker) return Promise.reject(new Error("This browser cannot run Python here (no Web Workers)."));
+      if (!window.Worker) {
+        var failed = Promise.reject(new Error("This browser cannot run Python here (no Web Workers)."));
+        failed.catch(function () { state("err", "Python could not load"); });
+        return failed;
+      }
       worker = new Worker(opts.worker);
       worker.onmessage = function (e) {
         var m = e.data, p = pending[m.id];
@@ -31,10 +35,13 @@
       };
       state("boot", "Loading Python");
       booting = send({ type: "init", indexURL: INDEX, packages: opts.packages || [] }, 120000).then(function (m) {
+        // The worker answers "ready" with the Python version. Any other answer means Pyodide did not
+        // load (for example, the network blocks cdn.jsdelivr.net).
+        if (m.type !== "ready" || !m.python) throw new Error(m.error || "Python could not load");
         info = { python: m.python, pyodide: m.pyodide };
         state("ok", "Python " + m.python);
         return info;
-      }, function (err) { state("err", "Python did not load"); throw err; });
+      }).catch(function (err) { state("err", "Python could not load"); throw err; });
       return booting;
     }
 

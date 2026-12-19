@@ -108,7 +108,7 @@ The public copies are emptied every day at 09:00 UTC, and a class session is del
 
 ## Third-party components
 
-- Fonts: Instrument Serif, Geist, and JetBrains Mono, served from this site under the SIL Open Font License (texts in `assets/fonts/`).
+- Fonts: Geist and JetBrains Mono, served from this site under the SIL Open Font License (texts in `assets/fonts/`).
 - Pyodide (MPL 2.0), loaded from jsDelivr by Pass-the-Ball and the Group Python lab.
 
 The classroom apps also use:

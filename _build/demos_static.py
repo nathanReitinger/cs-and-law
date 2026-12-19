@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shell import ARR, EXT  # noqa: E402,F401  (the arrow icons)
+from shell import ARR, EXT  # noqa: E402,F401  (the arrows)
 
 
 def shell(C, D, demo_id, stage, tries, how, built, scripts, acts="", source=""):
@@ -71,7 +71,7 @@ def ball(C, D):
 </div>"""
     stage = f"""<section class="wrap pb-intro">
   <p class="lede">{d['what']}</p>
-  <div class="dinfo__why"><span class="k">What it teaches</span><p>{d['teaches']}</p></div>
+  <div class="why"><p class="why__k">What it teaches</p><p>{d['teaches']}</p></div>
 </section>
 <section class="wrap pb" id="lecture" aria-label="The exercise as presented in lecture 2">
   <div class="pb-head"><p class="label">As in lecture 2</p><h2>The exercise, step by step</h2></div>

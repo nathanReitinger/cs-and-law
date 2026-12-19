@@ -1,10 +1,9 @@
-/* CS&Law: light and dark, the stack drawing, reveal on scroll, the marks for the section being
-   read, and the preview pop-out. */
+/* CS&Law: light and dark, the marks for the part of the page being read, pictures fetched ahead
+   on the home page, and the preview pop-out. */
 (function () {
   "use strict";
   var doc = document.documentElement;
   var KEY = "cslaw-theme";
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var slice = function (list) { return Array.prototype.slice.call(list); };
 
   function esc(s) {
@@ -13,23 +12,25 @@
     });
   }
 
-  /* ---- light / dark */
-  var toggle = document.querySelector(".theme-toggle");
-  function current() { return doc.getAttribute("data-theme") === "dark" ? "dark" : "light"; }
+  /* ---- light / dark: the page sets data-theme in <head> before paint; this flips and stores it */
+  var toggle = document.querySelector(".tgl");
+  var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function current() {
+    var t = doc.getAttribute("data-theme");
+    if (t === "dark" || t === "light") return t;
+    return mq && mq.matches ? "dark" : "light";
+  }
   function sync() { if (toggle) toggle.setAttribute("aria-pressed", current() === "dark" ? "true" : "false"); }
   sync();
   if (toggle) {
     toggle.addEventListener("click", function () {
       var next = current() === "dark" ? "light" : "dark";
-      if (!reduce) doc.classList.add("theming");
       doc.setAttribute("data-theme", next);
       try { localStorage.setItem(KEY, next); } catch (e) { /* private mode */ }
       sync();
-      window.setTimeout(function () { doc.classList.remove("theming"); }, 450);
     });
   }
-  if (window.matchMedia) {
-    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+  if (mq) {
     var follow = function (ev) {
       var saved = null;
       try { saved = localStorage.getItem(KEY); } catch (e) { /* private mode */ }
@@ -48,54 +49,15 @@
     });
   }
 
-  /* ---- the stack drawing: a plate and its callout light up together */
-  var stack = document.querySelector(".stack");
-  if (stack) {
-    var layers = slice(stack.querySelectorAll(".layer"));
-    var hot = function (i) {
-      layers.forEach(function (l) { l.classList.toggle("is-hot", l.getAttribute("data-i") === String(i)); });
-    };
-    var hit = function (t) { return t && t.closest && (t.closest(".pl-top") || t.closest(".lbl")); };
-    stack.addEventListener("pointerover", function (ev) {
-      if (!hit(ev.target)) return;
-      var l = ev.target.closest(".layer");
-      if (l) hot(l.getAttribute("data-i"));
-    });
-    stack.addEventListener("pointerout", function (ev) { if (!hit(ev.relatedTarget)) hot(-1); });
+  /* ---- the student presentations used to be on the home page; old links to them go to the syllabus */
+  if (location.hash === "#presentations" && document.getElementById("lectures") && !document.getElementById("presentations")) {
+    location.replace("syllabus.html#class-10");
   }
 
-  /* ---- reveal on scroll: only blocks that start below the fold wait, and once shown they stay.
-     A block is shown as soon as its top passes the bottom of the window, so a fast scroll or a
-     jump never leaves a hidden block above the reader. */
-  var waiting = [];
-  if (!reduce) {
-    var vh0 = window.innerHeight || 800;
-    slice(document.querySelectorAll(".rv")).forEach(function (b) {
-      if (b.getBoundingClientRect().top > vh0 * 0.94) { b.classList.add("rv-wait"); waiting.push(b); }
-    });
-  }
-  var revealTick = false;
-  var reveal = function () {
-    revealTick = false;
-    if (!waiting.length) return;
-    var edge = window.innerHeight * 0.94;
-    waiting = waiting.filter(function (b) {
-      if (b.getBoundingClientRect().top < edge) { b.classList.remove("rv-wait"); return false; }
-      return true;
-    });
-  };
-  if (waiting.length) {
-    var onRevealScroll = function () { if (!revealTick) { revealTick = true; window.requestAnimationFrame(reveal); } };
-    window.addEventListener("scroll", onRevealScroll, { passive: true });
-    window.addEventListener("resize", onRevealScroll);
-    window.addEventListener("hashchange", function () { window.setTimeout(reveal, 60); });
-    reveal();
-  }
-
-  /* ---- on the home page, once the page has loaded, fetch the pictures below the fold one at a
-     time, so they are ready when the reader gets there (not when saving data) */
+  /* ---- on the home page, once the page has loaded, fetch the demos' pictures one at a time, so
+     they are ready when the reader gets there (not when saving data) */
   var conn = navigator.connection || {};
-  var later = slice(document.querySelectorAll(".layer-sec img[loading=\"lazy\"]"));
+  var later = slice(document.querySelectorAll(".dg img[loading=\"lazy\"]"));
   if (later.length && !conn.saveData && !/2g/.test(conn.effectiveType || "")) {
     var queue = function () {
       var next = function () {
@@ -120,8 +82,8 @@
     else window.addEventListener("load", function () { window.setTimeout(queue, 300); });
   }
 
-  /* ---- marks for the part of the page being read: the lecture in the course band and the
-     header's Lectures tab (home page), and the section in the table of contents (syllabus) */
+  /* ---- marks for the part of the page being read: the header's Lectures link while the index of
+     lectures is on screen (home page), and the section in the table of contents (syllabus) */
   function spy(targets, onChange, line, lastAtEnd) {
     if (!targets.length) return;
     var ticking = false, last;
@@ -146,20 +108,12 @@
     update();
   }
   var lectures = document.getElementById("lectures");
-  var sheets = slice(document.querySelectorAll(".sheet"));
-  if (lectures && sheets.length) {
-    var marks = slice(document.querySelectorAll(".u--class"));
-    var tab = document.querySelector(".tab[href$=\"#lectures\"]");
+  if (lectures && document.querySelector(".ix")) {
+    var tab = document.querySelector(".nav a[href$=\"#lectures\"]");
     spy([lectures], function (id) {
       if (!tab) return;
       if (id && (window.scrollY || 0) > 0) tab.setAttribute("aria-current", "location");
       else tab.removeAttribute("aria-current");
-    }, 0.4);
-    spy(sheets, function (id) {
-      marks.forEach(function (a) {
-        if (id && a.getAttribute("data-target") === id) a.setAttribute("aria-current", "true");
-        else a.removeAttribute("aria-current");
-      });
     }, 0.4);
   }
   var toc = slice(document.querySelectorAll(".syl__toc a[href^=\"#\"]"));
@@ -174,7 +128,7 @@
   }
 
   /* ---- preview pop-out: any element with data-pop='{"t":..,"k":..,"src":..,"open":..}' */
-  var EXT = '<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>';
+  var EXT = '<span class="arr" aria-hidden="true">\u2197</span>';
   var pop = null, lastFocus = null;
   function closePop() { if (pop && pop.open) pop.close(); }
   function openPop(cfg) {
@@ -196,7 +150,7 @@
     var open = cfg.open ? '<a class="btn btn--sm" href="' + esc(cfg.open) + '" target="_blank" rel="noopener">Open in a new tab' + EXT + "</a>" : "";
     pop.innerHTML =
       '<div class="pop__bar"><span class="pop__k">' + esc(cfg.k || "Preview") + '</span><span class="pop__t">' + esc(cfg.t || "") + "</span>" + open +
-      '<button class="btn btn--sm btn--ghost pop__x" type="button">Close <span aria-hidden="true">&times;</span></button></div>' +
+      '<button class="btn btn--sm btn--q pop__x" type="button">Close <span aria-hidden="true">&times;</span></button></div>' +
       (cfg.note ? '<div class="pop__note">' + cfg.note + "</div>" : "") +
       (cfg.src ? '<div class="pop__body"><div class="pop__load">Loading&hellip;</div></div>' : '<div class="pop__text">' + (cfg.text || "") + "</div>");
     pop.querySelector(".pop__x").addEventListener("click", closePop);

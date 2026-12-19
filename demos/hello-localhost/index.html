@@ -9,23 +9,22 @@
 <meta property="og:title" content="Hello, localhost (Wireshark replay) · CS&amp;Law">
 <meta property="og:description" content="A replay of the Wireshark capture from class: a nine-line web page served from a laptop with python3 -m http.server and loaded in a browser, one packet at a time.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://nathanreitinger.github.io/cs-and-law/assets/img/og.png?v=572b88bf">
+<meta property="og:image" content="https://nathanreitinger.github.io/cs-and-law/assets/img/og.png?v=8fd0c82f">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#070a11" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f3f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#090a0e" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="../../assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../assets/fonts/geist-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../assets/css/site.css?v=05ff71c9">
+<link rel="stylesheet" href="../../assets/css/site.css?v=9e57e6db">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('cslaw-theme');}catch(e){}if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)d.setAttribute('data-theme',t);if(/[?&]embed=1/.test(location.search))d.classList.add('is-embed');d.classList.remove('no-js');d.classList.add('js');})();</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="mast"><div class="wrap mast__in">
-  <a class="logo" href="../../" aria-label="CS&amp;Law, home"><svg class="logo__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="lm lm1" d="M12 13.5 22 18.5 12 23.5 2 18.5Z"/><path class="lm" d="M12 7.75 22 12.75 12 17.75 2 12.75Z"/><path class="lm lm3" d="M12 2 22 7 12 12 2 7Z"/></svg><span class="logo__w" aria-hidden="true">CS<span class="logo__amp">&amp;</span>Law</span></a>
-  <nav class="tabs" aria-label="Site"><a class="tab" href="../../syllabus.html">Syllabus</a><a class="tab" href="../../index.html#lectures">Lectures</a><a class="tab" href="../../demos/" aria-current="page">All demos</a><a class="tab" href="../../admin.html">Admin</a></nav>
-  <button class="theme-toggle" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.25"/><path class="theme__half" d="M10 3.75a6.25 6.25 0 0 1 0 12.5z"/></svg></button>
+<header class="top"><div class="wrap top__in">
+  <a class="logo" href="../../" aria-label="CS&amp;Law, home">CS<b>&amp;</b>Law</a>
+  <nav class="nav" aria-label="Site"><a href="../../syllabus.html">Syllabus</a><a href="../../index.html#lectures">Lectures</a><a href="../../demos/" aria-current="page">All demos</a><a href="../../admin.html">Admin</a></nav>
+  <button class="tgl" type="button" aria-label="Switch between light and dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></svg></button>
 </div></header>
 <main id="main">
 <div class="dbar"><div class="wrap dbar__in">
@@ -36,13 +35,13 @@
   <div class="dbar__acts">
     <span class="status is-boot" id="py-status"><i></i><span>Starting</span></span>
     
-    <a class="btn btn--sm btn--ghost dbar__about" href="#about">About this demo<svg class="ico down" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5v10M4.5 9 8 12.5 11.5 9"/></svg></a>
+    <a class="btn btn--q dbar__about" href="#about">About this demo<span class="arr" aria-hidden="true">&darr;</span></a>
   </div>
 </div></div>
 <div class="wrap pkt">
   <div class="pkt-ctl">
     <button class="btn btn--sm btn--ghost" type="button" id="pkt-prev" aria-label="Previous packet">&larr; Back</button>
-    <button class="btn btn--sm btn--accent" type="button" id="pkt-next">Next packet<svg class="ico arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg></button>
+    <button class="btn btn--sm btn--accent" type="button" id="pkt-next">Next packet<span class="arr" aria-hidden="true">&rarr;</span></button>
     <button class="btn btn--sm btn--ghost" type="button" id="pkt-play">Play all</button>
     <button class="btn btn--sm btn--ghost" type="button" id="pkt-all">Show all</button>
     <span class="pkt-ctl__hint muted" id="pkt-hint">The packets from the capture made in class, in order.</span>
@@ -64,9 +63,9 @@
     <p class="label">About this demo</p>
     <h2 id="about-t">Hello, localhost</h2>
     <p class="lede">A replay of the Wireshark capture from class: a nine-line web page served from a laptop with <code>python3 -m http.server</code> and loaded in a browser, one packet at a time.</p>
-    <div class="dinfo__why"><span class="k">What it teaches</span><p>Slides 13&ndash;34 follow one web page from a laptop to a browser: a server started with one command, a TCP connection opened with a three-way handshake, an HTTP request, and the response that carries the page. Each step is a protocol, an agreement about the order and form of messages. Slide 35 then asks what happens in the middle, between the two computers, which leads to the lecture&rsquo;s question of who is responsible for what passes through.</p>
-      <a class="btn btn--sm" href="../../classes/04.html#s16">Lecture 4, slides 13&ndash;34<svg class="ico arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg></a></div>
-    <p class="dinfo__note"><span class="k">In class</span>Slides 13&ndash;34 step through the capture made in class.</p>
+    <div class="why"><p class="why__k">What it teaches</p><p>Slides 13&ndash;34 follow one web page from a laptop to a browser: a server started with one command, a TCP connection opened with a three-way handshake, an HTTP request, and the response that carries the page. Each step is a protocol, an agreement about the order and form of messages. Slide 35 then asks what happens in the middle, between the two computers, which leads to the lecture&rsquo;s question of who is responsible for what passes through.</p>
+      <a class="btn" href="../../classes/04.html#s16">Lecture 4, slides 13&ndash;34<span class="arr" aria-hidden="true">&rarr;</span></a></div>
+    <p class="dinfo__note"><b>In class.</b> Slides 13&ndash;34 step through the capture made in class.</p>
     <h3>Using it</h3><ol class="steps"><li>Click <b>Next packet</b> to go through the capture one packet at a time, or <b>Play all</b>.</li><li>Packets 55&ndash;57 are the three-way handshake (SYN, SYN-ACK, ACK).</li><li>Packet 59 is the browser&rsquo;s HTTP request; packets 61 and 63 are the server&rsquo;s response, in two pieces.</li><li>Packet 63 carries the HTML file; the page it draws is shown next to the bytes.</li><li><b>The capture as Wireshark listed it</b>, below the diagram, shows the same packets as a table.</li></ol>
     <h3>How it runs on this page</h3>
     <div class="prose"><p>This is a replay, not a live capture. The packet list, sizes, timings, and sequence numbers are copied from the Wireshark capture made in class. The response is shown byte for byte: the HTML file is the one served in class (285 bytes), and Python&rsquo;s standard headers come to exactly the 186 bytes the capture records. Of the browser&rsquo;s 455-byte request, only the lines the capture records are shown. Nothing here touches the network.</p></div>
@@ -74,7 +73,6 @@
   <aside class="dinfo__side" aria-label="Details">
     <ul class="kv">
       <li><span>Lecture</span><span><a href="../../classes/04.html">4: Internet (a)</a></span></li>
-      <li><span>Date</span><span>Tuesday, September 15, 2026</span></li>
       <li><span>Slides</span><span><a href="../../classes/04.html#s16">Slides 13&ndash;34</a></span></li>
       
       <li><span>Built with</span><span>A Wireshark capture &middot; HTML &middot; JavaScript</span></li>
@@ -85,18 +83,17 @@
 </section>
 </main>
 <footer class="foot"><div class="wrap">
-  <div class="tblock">
-    <div class="tb tb--id"><a class="logo logo--lg" href="../../" aria-label="CS&amp;Law, home"><svg class="logo__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="lm lm1" d="M12 13.5 22 18.5 12 23.5 2 18.5Z"/><path class="lm" d="M12 7.75 22 12.75 12 17.75 2 12.75Z"/><path class="lm lm3" d="M12 2 22 7 12 12 2 7Z"/></svg><span class="logo__w" aria-hidden="true">CS<span class="logo__amp">&amp;</span>Law</span></a><div class="tb__about">
-      <p><b>Computer Science and the Law</b> (BUSCOM 615), Northwestern Pritzker School of Law, Fall 2026.</p>
-      <p>Course created, designed, and taught by <a href="https://www.law.northwestern.edu/faculty/profiles/nathanreitinger/" target="_blank" rel="noopener">Nathan Reitinger</a>.</p>
-    </div></div>
-    <nav class="tb" aria-label="Lectures"><p class="tb__h">Lectures</p><ul class="tb__l tb__l--lec"><li><a href="../../classes/01.html"><span class="fn">01</span>Law on law</a></li><li><a href="../../classes/02.html"><span class="fn">02</span>Data/privacy (a)</a></li><li><a href="../../classes/03.html"><span class="fn">03</span>Data/privacy (b)</a></li><li><a href="../../classes/04.html"><span class="fn">04</span>Internet (a)</a></li><li><a href="../../classes/05.html"><span class="fn">05</span>Internet (b)</a></li><li><a href="../../classes/06.html"><span class="fn">06</span>Machine Learning (a)</a></li><li><a href="../../classes/07.html"><span class="fn">07</span>Machine Learning (b)</a></li><li><a href="../../classes/08.html"><span class="fn">08</span>Security (a)</a></li><li><a href="../../classes/09.html"><span class="fn">09</span>Security (b)</a></li></ul></nav>
-    <nav class="tb" aria-label="This site"><p class="tb__h">This site</p><ul class="tb__l"><li><a href="../../syllabus.html">Syllabus</a></li><li><a href="../../index.html#lectures">Lectures</a></li><li><a href="../../demos/">All demos</a></li><li><a href="../../admin.html">Admin</a></li><li><a href="https://github.com/nathanReitinger/cs-and-law" target="_blank" rel="noopener"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 .2a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 .2Z"/></svg>Source on GitHub<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></li></ul></nav>
-    <div class="tb"><p class="tb__h">Demo source code</p><ul class="tb__l"><li><a href="https://github.com/nathanReitinger/roommates.com-demo" target="_blank" rel="noopener">Pizza poll<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></li><li><a href="https://github.com/nathanReitinger/privacyWaves" target="_blank" rel="noopener">Panopti<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></li><li><a href="https://github.com/nathanReitinger/ML-basics-groupCoding" target="_blank" rel="noopener">Group Python lab<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></li><li><a href="https://github.com/nathanReitinger/simsim" target="_blank" rel="noopener">simsim<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></li><li><a href="https://github.com/nathanReitinger/gandalf" target="_blank" rel="noopener">Gandalf<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></li><li><a href="https://github.com/nathanReitinger/dialin-1986" target="_blank" rel="noopener">Dial-In 1986<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></li><li><a href="https://github.com/nathanReitinger/smash" target="_blank" rel="noopener">Stack Smash Stepper<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></li><li><a href="https://github.com/nathanReitinger/cs-and-law/tree/main/hosted" target="_blank" rel="noopener">The hosted classroom apps<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></li></ul></div>
-    <div class="tb tb--base"><span>&copy; 2026 Nathan Reitinger</span><span>No analytics or trackers</span><span>Set in Instrument Serif, Geist, and JetBrains Mono</span></div>
+  <div class="foot__in">
+    <p class="foot__id"><b>Computer Science and the Law</b> (BUSCOM 615), Northwestern Pritzker School of Law. Course created, designed, and taught by <a class="ul" href="https://www.law.northwestern.edu/faculty/profiles/nathanreitinger/" target="_blank" rel="noopener">Nathan Reitinger</a>.</p>
+    <nav class="foot__nav" aria-label="This site"><a href="../../syllabus.html">Syllabus</a><a href="../../index.html#lectures">Lectures</a><a href="../../demos/">All demos</a><a href="../../admin.html">Admin</a><a class="ext" href="https://github.com/nathanReitinger/cs-and-law" target="_blank" rel="noopener">Source on GitHub</a></nav>
   </div>
+  <div class="foot__lists">
+    <nav class="foot__list" aria-label="Lectures"><p class="foot__h">Lectures</p><ol class="foot__l foot__l--lec"><li><a href="../../classes/01.html"><span class="nums">1</span>Law on law</a></li><li><a href="../../classes/02.html"><span class="nums">2</span>Data/privacy (a)</a></li><li><a href="../../classes/03.html"><span class="nums">3</span>Data/privacy (b)</a></li><li><a href="../../classes/04.html"><span class="nums">4</span>Internet (a)</a></li><li><a href="../../classes/05.html"><span class="nums">5</span>Internet (b)</a></li><li><a href="../../classes/06.html"><span class="nums">6</span>Machine Learning (a)</a></li><li><a href="../../classes/07.html"><span class="nums">7</span>Machine Learning (b)</a></li><li><a href="../../classes/08.html"><span class="nums">8</span>Security (a)</a></li><li><a href="../../classes/09.html"><span class="nums">9</span>Security (b)</a></li></ol></nav>
+    <div class="foot__list"><p class="foot__h">Demo source code</p><ul class="foot__l"><li><a class="ext" href="https://github.com/nathanReitinger/roommates.com-demo" target="_blank" rel="noopener">Pizza poll</a></li><li><a class="ext" href="https://github.com/nathanReitinger/privacyWaves" target="_blank" rel="noopener">Panopti</a></li><li><a class="ext" href="https://github.com/nathanReitinger/ML-basics-groupCoding" target="_blank" rel="noopener">Group Python lab</a></li><li><a class="ext" href="https://github.com/nathanReitinger/simsim" target="_blank" rel="noopener">simsim</a></li><li><a class="ext" href="https://github.com/nathanReitinger/gandalf" target="_blank" rel="noopener">Gandalf</a></li><li><a class="ext" href="https://github.com/nathanReitinger/dialin-1986" target="_blank" rel="noopener">Dial-In 1986</a></li><li><a class="ext" href="https://github.com/nathanReitinger/smash" target="_blank" rel="noopener">Stack Smash Stepper</a></li><li><a class="ext" href="https://github.com/nathanReitinger/cs-and-law/tree/main/hosted" target="_blank" rel="noopener">The hosted classroom apps</a></li></ul></div>
+  </div>
+  <p class="foot__base"><span>&copy; 2026 Nathan Reitinger</span><span>No analytics or trackers</span><span>Set in Geist and JetBrains Mono</span></p>
 </div></footer>
-<script src="../../assets/js/site.js?v=9471cfe2" defer></script>
+<script src="../../assets/js/site.js?v=a3e6ed67" defer></script>
 <script src="../../assets/js/demo-packets.js?v=4e456f77" defer></script>
 </body>
 </html>

@@ -32,7 +32,8 @@ def R(t, a, s, u="", p="", note=""):
 # ---------------------------------------------------------------------------
 # Lectures. part/title/nick follow the syllabus headings; tech/law say what the
 # class covered on each side, from the slides; desc is a
-# short summary of the slides; sections are (name from the deck's agenda
+# short summary of the slides; note (optional) says where or when the class met
+# and is shown on the syllabus; sections are (name from the deck's agenda
 # slide, first slide). The backup slides at the end of decks 1 and 6 are not published.
 # ---------------------------------------------------------------------------
 CLASSES = [
@@ -170,7 +171,8 @@ CLASSES = [
     dict(
         n=8, date="2026-10-13", part="CS on law", title="Security (a)", nick="", tech="Encryption: cipher text, threat models, symmetric and public-key encryption, and agreeing on a key in public",
         law="The going-dark debate, from the 1990s crypto wars and the Clipper chip to <i>Apple v. FBI</i>; compelled decryption under the Fifth Amendment",
-        desc="Encryption, in a notebook; the going-dark debate, from the 1990s crypto wars and the Clipper chip to <i>Apple v. FBI</i> and <i>Keys Under Doormats</i>; and compelled decryption under the Fifth Amendment. This class met online.",
+        desc="Encryption, in a notebook; the going-dark debate, from the 1990s crypto wars and the Clipper chip to <i>Apple v. FBI</i> and <i>Keys Under Doormats</i>; and compelled decryption under the Fifth Amendment.",
+        note="This class met online.",
         sections=[("Encryption", 6), ("Going Dark", 10), ("Fifth Amendment", 73)],
         readings=[
             R("Compelled Decryption and the Fifth Amendment: Exploring the Technical Boundaries", "Aloni Cohen &amp; Sunoo Park", "32 Harv. J.L. &amp; Tech. 169 (2018)", "https://jolt.law.harvard.edu/assets/articlePDFs/v32/32HarvJLTech169.pdf", p="full paper"),
@@ -190,7 +192,8 @@ CLASSES = [
     dict(
         n=9, date="2026-11-05", part="CS on law", title="Security (b)", nick="", tech="Hacking: dialing in to a simulated 1986 computer, a stack-smashing buffer overflow step by step, and the Morris worm",
         law="The Computer Fraud and Abuse Act: trespass to chattels, <i>Van Buren v. United States</i>, robots.txt, and federal prosecutions by year",
-        desc="What counts as hacking: a dial-in to a simulated 1986 computer, hacker culture (Phrack, PoC||GTFO), a step-through of a stack-smashing attack, and a class poll. Then the CFAA: trespass to chattels, &ldquo;Reflections on Trusting Trust,&rdquo; the Morris worm, <i>Van Buren</i>, robots.txt, and federal computer-fraud prosecutions by year. (A make-up class, moved from October 20.)",
+        desc="What counts as hacking: a dial-in to a simulated 1986 computer, hacker culture (Phrack, PoC||GTFO), a step-through of a stack-smashing attack, and a class poll. Then the CFAA: trespass to chattels, &ldquo;Reflections on Trusting Trust,&rdquo; the Morris worm, <i>Van Buren</i>, robots.txt, and federal computer-fraud prosecutions by year.",
+        note="A make-up class, moved from October 20.",
         sections=[("Hacking (?)", 3), ("Van Buren", 23), ("Where do we go from here", 60)],
         readings=[
             R("Smashing the Stack for Fun and Profit", "Aleph One", "Phrack, vol. 7, no. 49, file 14 (1996)", "https://phrack.org/issues/49/smashing-the-stack-for-fun-and-profit", p="through buffer overflows"),

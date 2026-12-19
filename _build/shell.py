@@ -1,23 +1,15 @@
-"""Shared parts of the pages: the arrow icons, and the demo pages' top bar and
+"""Shared parts of the pages: the arrows, and the demo pages' top bar and
 "About this demo" section.
 
 Used by build.py, demos.py and demos_static.py (the small demos).
 """
-import datetime as _dt
 import re
 
-# Arrows drawn as icons (the fonts have no arrow glyphs). ARR: to another page of this site; EXT: to another site.
-ARR = ('<svg class="ico arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
-       '<path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg>')
-EXT = ('<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
-       '<path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>')
-DOWN = ('<svg class="ico down" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
-        '<path d="M8 2.5v10M4.5 9 8 12.5 11.5 9"/></svg>')
-
-
-def _date(iso):
-    d = _dt.date.fromisoformat(iso)
-    return f"{d.strftime('%A')}, {d.strftime('%B')} {d.day}, {d.year}"
+# Arrows, set as text in Geist (which has the glyphs). ARR: to another page of this site; EXT: to another
+# site; DOWN: further down the same page.
+ARR = '<span class="arr" aria-hidden="true">&rarr;</span>'
+EXT = '<span class="arr" aria-hidden="true">&nearr;</span>'
+DOWN = '<span class="arr" aria-hidden="true">&darr;</span>'
 
 
 def _ranges(nums):
@@ -52,7 +44,7 @@ def bar(C, d, status_id, acts=""):
   <div class="dbar__acts">
     <span class="status is-boot" id="{status_id}"><i></i><span>Starting</span></span>
     {acts}
-    <a class="btn btn--sm btn--ghost dbar__about" href="#about">About this demo{DOWN}</a>
+    <a class="btn btn--q dbar__about" href="#about">About this demo{DOWN}</a>
   </div>
 </div></div>"""
 
@@ -61,7 +53,7 @@ def about(C, d, tries, how, built, source="", extra_kv="", teaches=True):
     c = lecture(C, d)
     n = c["n"]
     steps = "".join(f"<li>{t}</li>" for t in tries)
-    origin = f'<p class="dinfo__note"><span class="k">In class</span>{d["inclass"]}</p>' if d.get("inclass") else ""
+    origin = f'<p class="dinfo__note"><b>In class.</b> {d["inclass"]}</p>' if d.get("inclass") else ""
     cl = ""
     if d.get("classlink"):
         bare = re.sub(r"^https?://", "", d["classlink"]).rstrip("/")
@@ -70,8 +62,8 @@ def about(C, d, tries, how, built, source="", extra_kv="", teaches=True):
     lede = ""
     if teaches:
         lede = (f"""<p class="lede">{d['what']}</p>
-    <div class="dinfo__why"><span class="k">What it teaches</span><p>{d['teaches']}</p>
-      <a class="btn btn--sm" href="../../classes/{n:02d}.html#s{d['at']}">Lecture {n}, {slides_label(d['slides'])}{ARR}</a></div>""")
+    <div class="why"><p class="why__k">What it teaches</p><p>{d['teaches']}</p>
+      <a class="btn" href="../../classes/{n:02d}.html#s{d['at']}">Lecture {n}, {slides_label(d['slides'])}{ARR}</a></div>""")
     using = f'<h3>Using it</h3><ol class="steps">{steps}</ol>' if tries else ""
     return f"""<section class="wrap dinfo" id="about" aria-labelledby="about-t">
   <div class="dinfo__main">
@@ -86,7 +78,6 @@ def about(C, d, tries, how, built, source="", extra_kv="", teaches=True):
   <aside class="dinfo__side" aria-label="Details">
     <ul class="kv">
       <li><span>Lecture</span><span><a href="../../classes/{n:02d}.html">{n}: {c['title']}</a></span></li>
-      <li><span>Date</span><span>{_date(c['date'])}</span></li>
       <li><span>Slides</span><span><a href="../../classes/{n:02d}.html#s{d['at']}">{slides_label(d['slides']).capitalize()}</a></span></li>
       {cl}
       <li><span>Built with</span><span>{built}</span></li>

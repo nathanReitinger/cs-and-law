@@ -9,358 +9,221 @@
 <meta property="og:title" content="CS&amp;Law: Computer Science and the Law">
 <meta property="og:description" content="The syllabus, slides, and demos from Computer Science and the Law, a seminar at Northwestern Pritzker School of Law created and taught by Nathan Reitinger.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://nathanreitinger.github.io/cs-and-law/assets/img/og.png?v=572b88bf">
+<meta property="og:image" content="https://nathanreitinger.github.io/cs-and-law/assets/img/og.png?v=8fd0c82f">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#070a11" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f3f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#090a0e" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/geist-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=05ff71c9">
+<link rel="stylesheet" href="assets/css/site.css?v=9e57e6db">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('cslaw-theme');}catch(e){}if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)d.setAttribute('data-theme',t);if(/[?&]embed=1/.test(location.search))d.classList.add('is-embed');d.classList.remove('no-js');d.classList.add('js');})();</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="mast"><div class="wrap mast__in">
-  <a class="logo" href="./" aria-label="CS&amp;Law, home"><svg class="logo__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="lm lm1" d="M12 13.5 22 18.5 12 23.5 2 18.5Z"/><path class="lm" d="M12 7.75 22 12.75 12 17.75 2 12.75Z"/><path class="lm lm3" d="M12 2 22 7 12 12 2 7Z"/></svg><span class="logo__w" aria-hidden="true">CS<span class="logo__amp">&amp;</span>Law</span></a>
-  <nav class="tabs" aria-label="Site"><a class="tab" href="syllabus.html">Syllabus</a><a class="tab" href="index.html#lectures">Lectures</a><a class="tab" href="demos/">All demos</a><a class="tab" href="admin.html">Admin</a></nav>
-  <button class="theme-toggle" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.25"/><path class="theme__half" d="M10 3.75a6.25 6.25 0 0 1 0 12.5z"/></svg></button>
+<header class="top"><div class="wrap top__in">
+  <a class="logo" href="./" aria-label="CS&amp;Law, home">CS<b>&amp;</b>Law</a>
+  <nav class="nav" aria-label="Site"><a href="syllabus.html">Syllabus</a><a href="index.html#lectures">Lectures</a><a href="demos/">All demos</a><a href="admin.html">Admin</a></nav>
+  <button class="tgl" type="button" aria-label="Switch between light and dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></svg></button>
 </div></header>
 <main id="main">
-<section class="hero" aria-labelledby="hero-title">
-  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" class="hatch-bg"/><path d="M0 0V4" class="hatch-ln"/></pattern></defs></svg>
-  <div class="wrap hero__grid">
-    <div class="hero__text">
-      <p class="hero__meta"><span>BUSCOM 615</span><span>Northwestern Pritzker School of Law</span><span>Fall 2026</span></p>
-      <h1 class="hero__title" id="hero-title"><span class="ln"><span>Computer Science</span></span> <span class="ln"><em>and the Law</em></span></h1>
-      <p class="hero__lead">A seminar for law students. From the course description: it &ldquo;introduces foundational concepts underlying modern computing systems and pairs them with the legal questions they raise.&rdquo;</p>
-      <p class="hero__sub">This site has the syllabus, the slides from the nine lectures with every link that was on them, and the demos used in class. The classroom apps are live websites, the notebooks open in Google Colab, and nothing needs to be installed.</p>
-      <p class="hero__by">Created, designed, and taught by <a href="https://www.law.northwestern.edu/faculty/profiles/nathanreitinger/" target="_blank" rel="noopener">Nathan Reitinger</a>.</p>
-      <div class="hero__acts"><a class="btn btn--accent btn--lg" href="syllabus.html">Syllabus<svg class="ico arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg></a><a class="btn btn--lg" href="classes/01.html">Lecture 1<svg class="ico arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg></a><a class="btn btn--ghost btn--lg" href="demos/">All demos<svg class="ico arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg></a></div>
-    </div>
-    <figure class="stackfig" aria-labelledby="stackcap"><ol class="stack"><li class="layer" style="--i:0" data-i="0"><svg class="plate" viewBox="0 0 240 129" aria-hidden="true" focusable="false"><path class="pl-sl" d="M0 60 L120 120 L120 129 L0 69 Z"/><path class="pl-sr" d="M120 120 L240 60 L240 69 L120 129 Z"/><path class="pl-top" d="M120 0 L240 60 L120 120 L0 60 Z"/><g class="pl-pat" transform="matrix(1.2 0.6 -1.2 0.6 120 0)"><rect x="5" y="71" width="7" height="7"/><rect x="5" y="83" width="7" height="7"/><rect x="71" y="5" width="7" height="7"/><rect x="83" y="5" width="7" height="7"/><rect x="16.5" y="71" width="7" height="7"/><rect x="16.5" y="83" width="7" height="7"/><rect x="71" y="16.5" width="7" height="7"/><rect x="83" y="16.5" width="7" height="7"/><rect x="28" y="71" width="7" height="7"/><rect x="28" y="83" width="7" height="7"/><rect x="71" y="28" width="7" height="7"/><rect x="83" y="28" width="7" height="7"/><rect x="39.5" y="71" width="7" height="7"/><rect x="39.5" y="83" width="7" height="7"/><rect x="71" y="39.5" width="7" height="7"/><rect x="83" y="39.5" width="7" height="7"/><rect x="51" y="71" width="7" height="7"/><rect x="51" y="83" width="7" height="7"/><rect x="71" y="51" width="7" height="7"/><rect x="83" y="51" width="7" height="7"/><rect x="68" y="68" width="26" height="26" class="f2"/><rect x="74" y="74" width="14" height="14"/></g></svg><p class="lbl"><span class="lbl__n">01</span><span class="lbl__name">Hardware</span><span class="lbl__d">transistor, registers, hard disk (solid state), RAM...</span></p></li><li class="layer" style="--i:1" data-i="1"><svg class="plate" viewBox="0 0 240 129" aria-hidden="true" focusable="false"><path class="pl-sl" d="M0 60 L120 120 L120 129 L0 69 Z"/><path class="pl-sr" d="M120 120 L240 60 L240 69 L120 129 Z"/><path class="pl-top" d="M120 0 L240 60 L120 120 L0 60 Z"/><g class="pl-pat" transform="matrix(1.2 0.6 -1.2 0.6 120 0)"><path d="M3 88 H9 V74 H15 V88 H21 V74 H27 V88 H33 V74 H39 V88 H45 V74 H51 V88 H57 V74 H63 V88 H69 V74 H75 V88 H81 V74 H87 V88 H93 V74"/><path d="M88 3 V9 H74 V15 H88 V21 H74 V27 H88 V33 H74 V39 H88 V45 H74 V51 H88 V57 H74 V63 H88"/></g></svg><p class="lbl"><span class="lbl__n">02</span><span class="lbl__name">Electricity</span><span class="lbl__d">0 or 1 <span class="lbl__sep" aria-hidden="true">/</span> logic gates</span></p></li><li class="layer" style="--i:2" data-i="2"><svg class="plate" viewBox="0 0 240 129" aria-hidden="true" focusable="false"><path class="pl-sl" d="M0 60 L120 120 L120 129 L0 69 Z"/><path class="pl-sr" d="M120 120 L240 60 L240 69 L120 129 Z"/><path class="pl-top" d="M120 0 L240 60 L120 120 L0 60 Z"/><g class="pl-pat" transform="matrix(1.2 0.6 -1.2 0.6 120 0)"><rect x="72" y="83" width="17" height="8"/><rect x="72" y="72.4" width="17" height="8" class="f"/><rect x="72" y="61.8" width="17" height="8" class="f"/><rect x="72" y="51.2" width="17" height="8"/><rect x="72" y="40.6" width="17" height="8" class="f"/><rect x="72" y="30" width="17" height="8"/><rect x="72" y="19.4" width="17" height="8"/><rect x="72" y="8.8" width="17" height="8"/><path d="M5 80 V92"/><path d="M9 80 V86"/><path d="M13 80 V86"/><path d="M17 80 V86"/><path d="M21 80 V92"/><path d="M25 80 V86"/><path d="M29 80 V86"/><path d="M33 80 V86"/><path d="M37 80 V92"/><path d="M41 80 V86"/><path d="M45 80 V86"/><path d="M49 80 V86"/><path d="M53 80 V92"/><path d="M57 80 V86"/><path d="M61 80 V86"/><path d="M5 80 H61"/></g></svg><p class="lbl"><span class="lbl__n">03</span><span class="lbl__name">Bit <span class="ar">&#10230;</span> byte <span class="ar">&#10230;</span> kilobyte <span class="ar">&#10230;</span> megabyte <span class="ar">&#10230;</span> gigabyte <span class="ar">&#10230;</span> terabyte <span class="ar">&#10230;</span> petabyte...</span><span class="lbl__d">Ascii <span class="lbl__sep" aria-hidden="true">/</span> 01101000 <span class="ar">&#10230;</span> &ldquo;h&rdquo;</span></p></li><li class="layer" style="--i:3" data-i="3"><svg class="plate" viewBox="0 0 240 129" aria-hidden="true" focusable="false"><path class="pl-sl" d="M0 60 L120 120 L120 129 L0 69 Z"/><path class="pl-sr" d="M120 120 L240 60 L240 69 L120 129 Z"/><path class="pl-top" d="M120 0 L240 60 L120 120 L0 60 Z"/><g class="pl-pat" transform="matrix(1.2 0.6 -1.2 0.6 120 0)"><path d="M5 69 H55"/><path d="M5 75 H37"/><path d="M5 81 H62"/><path d="M5 87 H29"/><path d="M5 93 H47"/><path d="M69 5 V43"/><path d="M75 5 V59"/><path d="M81 5 V33"/><path d="M87 5 V53"/><path d="M93 5 V25"/></g></svg><p class="lbl"><span class="lbl__n">04</span><span class="lbl__name">machine instructions</span><span class="lbl__d">compilers, execution environment (terminal) <span class="lbl__sep" aria-hidden="true">/</span> C: object code, bytecode, ...</span></p></li><li class="layer" style="--i:4" data-i="4"><svg class="plate" viewBox="0 0 240 129" aria-hidden="true" focusable="false"><path class="pl-sl" d="M0 60 L120 120 L120 129 L0 69 Z"/><path class="pl-sr" d="M120 120 L240 60 L240 69 L120 129 Z"/><path class="pl-top" d="M120 0 L240 60 L120 120 L0 60 Z"/><g class="pl-pat" transform="matrix(1.2 0.6 -1.2 0.6 120 0)"><rect x="5" y="70" width="90" height="22"/><path d="M50 70 V92"/><path d="M53 70 V92" class="h"/><path d="M57 70 V92" class="h"/><path d="M61 70 V92" class="h"/><path d="M65 70 V92" class="h"/><path d="M69 70 V92" class="h"/><path d="M73 70 V92" class="h"/><path d="M77 70 V92" class="h"/><path d="M81 70 V92" class="h"/><path d="M85 70 V92" class="h"/><path d="M89 70 V92" class="h"/><path d="M93 70 V92" class="h"/><rect x="70" y="5" width="22" height="56"/><path d="M70 33 H92"/><path d="M70 36 H92" class="h"/><path d="M70 40 H92" class="h"/><path d="M70 44 H92" class="h"/><path d="M70 48 H92" class="h"/><path d="M70 52 H92" class="h"/><path d="M70 56 H92" class="h"/></g></svg><p class="lbl"><span class="lbl__n">05</span><span class="lbl__name">OS architecture</span><span class="lbl__d">userland v. kernel <span class="lbl__sep" aria-hidden="true">/</span> Linus</span></p></li><li class="layer" style="--i:5" data-i="5"><svg class="plate" viewBox="0 0 240 129" aria-hidden="true" focusable="false"><path class="pl-sl" d="M0 60 L120 120 L120 129 L0 69 Z"/><path class="pl-sr" d="M120 120 L240 60 L240 69 L120 129 Z"/><path class="pl-top" d="M120 0 L240 60 L120 120 L0 60 Z"/><g class="pl-pat" transform="matrix(1.2 0.6 -1.2 0.6 120 0)"><rect x="73" y="77" width="16" height="14"/><rect x="73" y="55" width="16" height="14"/><rect x="73" y="33" width="16" height="14"/><rect x="73" y="11" width="16" height="14"/><path d="M81 77 V69"/><path d="M81 55 V47"/><path d="M81 33 V25"/><path d="M5 81 H60" class="dash"/><path d="M5 87 H40" class="dash"/></g></svg><p class="lbl"><span class="lbl__n">06</span><span class="lbl__name">programming language</span><span class="lbl__d">HTML...LaTeX...CSS??? <span class="lbl__sep" aria-hidden="true">/</span> C <span class="ar">&#10230;</span> Library <span class="ar">&#10230;</span> Python <span class="ar">&#10230;</span> Ruby ... (AI?)</span></p></li><li class="layer" style="--i:6" data-i="6"><svg class="plate" viewBox="0 0 240 129" aria-hidden="true" focusable="false"><path class="pl-sl" d="M0 60 L120 120 L120 129 L0 69 Z"/><path class="pl-sr" d="M120 120 L240 60 L240 69 L120 129 Z"/><path class="pl-top" d="M120 0 L240 60 L120 120 L0 60 Z"/><g class="pl-pat" transform="matrix(1.2 0.6 -1.2 0.6 120 0)"><path d="M7 82 L21 73 L35 88 L49 75 L63 86"/><path d="M80 8 L90 22 L74 36 L88 50 L76 62"/><path d="M21 73 L49 75"/><path d="M90 22 L88 50"/><path d="M63 86 L80 80 L76 62"/><circle cx="7" cy="82" r="2.6" class="node"/><circle cx="21" cy="73" r="2.6" class="node"/><circle cx="35" cy="88" r="2.6" class="node"/><circle cx="49" cy="75" r="2.6" class="node"/><circle cx="63" cy="86" r="2.6" class="node"/><circle cx="80" cy="8" r="2.6" class="node"/><circle cx="90" cy="22" r="2.6" class="node"/><circle cx="74" cy="36" r="2.6" class="node"/><circle cx="88" cy="50" r="2.6" class="node"/><circle cx="76" cy="62" r="2.6" class="node"/><circle cx="80" cy="80" r="2.6" class="node"/></g></svg><p class="lbl"><span class="lbl__n">07</span><span class="lbl__name">networking / middleware</span><span class="lbl__d">Internet protocols <span class="lbl__sep" aria-hidden="true">/</span> database management systems</span></p></li><li class="layer" style="--i:7" data-i="7"><svg class="plate" viewBox="0 0 240 129" aria-hidden="true" focusable="false"><path class="pl-sl" d="M0 60 L120 120 L120 129 L0 69 Z"/><path class="pl-sr" d="M120 120 L240 60 L240 69 L120 129 Z"/><path class="pl-top" d="M120 0 L240 60 L120 120 L0 60 Z"/><g class="pl-pat" transform="matrix(1.2 0.6 -1.2 0.6 120 0)"><rect x="5" y="72" width="18" height="18"/><rect x="43" y="72" width="18" height="18"/><path d="M23 78 H41 M37 75.5 L41 78 L37 80.5"/><path d="M43 85 H25 M29 82.5 L25 85 L29 87.5"/><rect x="72" y="5" width="18" height="18"/><rect x="72" y="43" width="18" height="18"/><path d="M78 23 V41 M75.5 37 L78 41 L80.5 37"/><path d="M85 43 V25 M82.5 29 L85 25 L87.5 29"/></g></svg><p class="lbl"><span class="lbl__n">08</span><span class="lbl__name">Application Programming Interface (API)</span><span class="lbl__d">cURL, brew, wget, openAI, contentClassification <span class="lbl__sep" aria-hidden="true">/</span> API Keys</span></p></li><li class="layer" style="--i:8" data-i="8"><svg class="plate" viewBox="0 0 240 129" aria-hidden="true" focusable="false"><path class="pl-sl" d="M0 60 L120 120 L120 129 L0 69 Z"/><path class="pl-sr" d="M120 120 L240 60 L240 69 L120 129 Z"/><path class="pl-top" d="M120 0 L240 60 L120 120 L0 60 Z"/><g class="pl-pat" transform="matrix(1.2 0.6 -1.2 0.6 120 0)"><rect x="4" y="68" width="24" height="25"/><path d="M4 73 H28"/><rect x="33" y="68" width="24" height="25"/><path d="M33 73 H57"/><rect x="62" y="68" width="30" height="25"/><path d="M62 73 H92"/><rect x="68" y="4" width="25" height="24"/><path d="M68 9 H93"/><rect x="68" y="33" width="25" height="24"/><path d="M68 38 H93"/></g></svg><p class="lbl"><span class="lbl__n">09</span><span class="lbl__name">applications</span><span class="lbl__d">Photoshop, Word <span class="lbl__sep" aria-hidden="true">/</span> GUI</span></p></li><li class="layer" style="--i:9" data-i="9"><svg class="plate" viewBox="0 0 240 129" aria-hidden="true" focusable="false"><path class="pl-sl" d="M0 60 L120 120 L120 129 L0 69 Z"/><path class="pl-sr" d="M120 120 L240 60 L240 69 L120 129 Z"/><path class="pl-top" d="M120 0 L240 60 L120 120 L0 60 Z"/><g class="pl-pat" transform="matrix(1.2 0.6 -1.2 0.6 120 0)"><circle cx="12.5" cy="12.5" r="1.1" class="f"/><circle cx="12.5" cy="25" r="1.1" class="f"/><circle cx="12.5" cy="37.5" r="1.1" class="f"/><circle cx="12.5" cy="50" r="1.1" class="f"/><circle cx="12.5" cy="62.5" r="1.1" class="f"/><circle cx="12.5" cy="75" r="1.1" class="f"/><circle cx="12.5" cy="87.5" r="1.1" class="f"/><circle cx="25" cy="12.5" r="1.1" class="f"/><circle cx="25" cy="25" r="1.1" class="f"/><circle cx="25" cy="37.5" r="1.1" class="f"/><circle cx="25" cy="50" r="1.1" class="f"/><circle cx="25" cy="62.5" r="1.1" class="f"/><circle cx="25" cy="75" r="1.1" class="f"/><circle cx="25" cy="87.5" r="1.1" class="f"/><circle cx="37.5" cy="12.5" r="1.1" class="f"/><circle cx="37.5" cy="25" r="1.1" class="f"/><circle cx="37.5" cy="37.5" r="1.1" class="f"/><circle cx="37.5" cy="50" r="1.1" class="f"/><circle cx="37.5" cy="62.5" r="1.1" class="f"/><circle cx="37.5" cy="75" r="1.1" class="f"/><circle cx="37.5" cy="87.5" r="1.1" class="f"/><circle cx="50" cy="12.5" r="1.1" class="f"/><circle cx="50" cy="25" r="1.1" class="f"/><circle cx="50" cy="37.5" r="1.1" class="f"/><circle cx="50" cy="50" r="1.1" class="f"/><circle cx="50" cy="62.5" r="1.1" class="f"/><circle cx="50" cy="75" r="1.1" class="f"/><circle cx="50" cy="87.5" r="1.1" class="f"/><circle cx="62.5" cy="12.5" r="1.1" class="f"/><circle cx="62.5" cy="25" r="1.1" class="f"/><circle cx="62.5" cy="37.5" r="1.1" class="f"/><circle cx="62.5" cy="50" r="1.1" class="f"/><circle cx="62.5" cy="62.5" r="1.1" class="f"/><circle cx="62.5" cy="75" r="1.1" class="f"/><circle cx="62.5" cy="87.5" r="1.1" class="f"/><circle cx="75" cy="12.5" r="1.1" class="f"/><circle cx="75" cy="25" r="1.1" class="f"/><circle cx="75" cy="37.5" r="1.1" class="f"/><circle cx="75" cy="50" r="1.1" class="f"/><circle cx="75" cy="62.5" r="1.1" class="f"/><circle cx="75" cy="75" r="1.1" class="f"/><circle cx="75" cy="87.5" r="1.1" class="f"/><circle cx="87.5" cy="12.5" r="1.1" class="f"/><circle cx="87.5" cy="25" r="1.1" class="f"/><circle cx="87.5" cy="37.5" r="1.1" class="f"/><circle cx="87.5" cy="50" r="1.1" class="f"/><circle cx="87.5" cy="62.5" r="1.1" class="f"/><circle cx="87.5" cy="75" r="1.1" class="f"/><circle cx="87.5" cy="87.5" r="1.1" class="f"/><circle cx="50" cy="50" r="16"/><circle cx="50" cy="50" r="30" class="dash"/></g></svg><p class="lbl"><span class="lbl__n">10</span><span class="lbl__name">users</span><span class="lbl__d">HCI</span></p></li></ol></figure>
-    <dl class="stats"><div class="stat"><dt>lectures</dt><dd>9</dd></div><div class="stat"><dt>slides</dt><dd>665</dd></div><div class="stat"><dt>demos</dt><dd>14</dd></div><div class="stat"><dt>live websites</dt><dd>8</dd></div><div class="stat"><dt>Colab notebooks</dt><dd>4</dd></div></dl>
-    <div class="stackcap" id="stackcap"><span class="stackcap__t">The stack</span><span class="stackcap__d">The computing stack in thirty minutes, from hardware and bits to applications</span><a class="stackcap__a" href="classes/01.html#s40">Lecture 1, slides 40&ndash;79<svg class="ico arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg></a></div>
+<section class="hero" id="course" aria-labelledby="hero-title">
+  <div class="wrap cols">
+    <h1 class="hero__t" id="hero-title"><span>Computer Science</span> <span>and the Law</span></h1>
+    <p class="hero__p hero__p--a">A seminar for law students. From the course description: it &ldquo;introduces foundational concepts underlying modern computing systems and pairs them with the legal questions they raise.&rdquo;</p>
+    <p class="hero__p hero__p--b">This site has the syllabus, the slides from the nine lectures with every link that was on them, and the demos used in class. <span class="hero__by">Created, designed, and taught by <a class="ul" href="https://www.law.northwestern.edu/faculty/profiles/nathanreitinger/" target="_blank" rel="noopener">Nathan Reitinger</a>.</span></p>
   </div>
 </section>
-<section class="index" aria-label="The nine lectures"><div class="wrap"><ol class="strip"><li class="strip__i" style="--k:0"><a href="classes/01.html"><span class="strip__meta"><b>01</b><time datetime="2026-08-25">Aug 25</time></span><span class="strip__img"><img src="slides/01/t/001.webp" alt="" width="384" height="216" decoding="async"></span><span class="strip__t">Law on law</span></a></li><li class="strip__i" style="--k:1"><a href="classes/02.html"><span class="strip__meta"><b>02</b><time datetime="2026-09-01">Sep 1</time></span><span class="strip__img"><img src="slides/02/t/001.webp" alt="" width="384" height="216" decoding="async"></span><span class="strip__t">Data/privacy (a)</span></a></li><li class="strip__i" style="--k:2"><a href="classes/03.html"><span class="strip__meta"><b>03</b><time datetime="2026-09-08">Sep 8</time></span><span class="strip__img"><img src="slides/03/t/001.webp" alt="" width="384" height="216" decoding="async"></span><span class="strip__t">Data/privacy (b)</span></a></li><li class="strip__i" style="--k:3"><a href="classes/04.html"><span class="strip__meta"><b>04</b><time datetime="2026-09-15">Sep 15</time></span><span class="strip__img"><img src="slides/04/t/001.webp" alt="" width="384" height="216" decoding="async"></span><span class="strip__t">Internet (a)</span></a></li><li class="strip__i" style="--k:4"><a href="classes/05.html"><span class="strip__meta"><b>05</b><time datetime="2026-09-22">Sep 22</time></span><span class="strip__img"><img src="slides/05/t/001.webp" alt="" width="384" height="216" decoding="async"></span><span class="strip__t">Internet (b)</span></a></li><li class="strip__i" style="--k:5"><a href="classes/06.html"><span class="strip__meta"><b>06</b><time datetime="2026-09-29">Sep 29</time></span><span class="strip__img"><img src="slides/06/t/001.webp" alt="" width="384" height="216" decoding="async"></span><span class="strip__t">Machine Learning (a)</span></a></li><li class="strip__i" style="--k:6"><a href="classes/07.html"><span class="strip__meta"><b>07</b><time datetime="2026-10-06">Oct 6</time></span><span class="strip__img"><img src="slides/07/t/001.webp" alt="" width="384" height="216" decoding="async"></span><span class="strip__t">Machine Learning (b)</span></a></li><li class="strip__i" style="--k:7"><a href="classes/08.html"><span class="strip__meta"><b>08</b><time datetime="2026-10-13">Oct 13</time></span><span class="strip__img"><img src="slides/08/t/001.webp" alt="" width="384" height="216" decoding="async"></span><span class="strip__t">Security (a)</span></a></li><li class="strip__i" style="--k:8"><a href="classes/09.html"><span class="strip__meta"><b>09</b><time datetime="2026-11-05">Nov 5</time></span><span class="strip__img"><img src="slides/09/t/001.webp" alt="" width="384" height="216" decoding="async"></span><span class="strip__t">Security (b)</span></a></li></ol></div></section>
-<section class="layer-sec" id="course" aria-labelledby="course-h"><div class="wrap">
-  <header class="lhead"><span class="lhead__idx" aria-hidden="true">01</span><div class="lhead__main"><h2 class="lhead__t" id="course-h">Course description</h2></div><a class="lhead__link" href="syllabus.html">Syllabus<svg class="ico arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg></a></header>
-  <div class="course">
-    <div class="course__abs"><p class="course__lead">Artificial intelligence, blockchain, quantum computing, cloud infrastructure, and cryptographic systems are no longer peripheral to legal practice; they are rapidly redefining it. From algorithmic liability and platform governance to encryption policy and decentralized finance, many of the most consequential legal questions today turn on how these technologies actually function. This seminar is designed to equip students to engage those questions with precision. Rather than treating technology as a black box, the course introduces foundational concepts underlying modern computing systems and pairs them with the legal questions they raise.</p><p>The course proceeds in two stages. First, students develop a working understanding of core computational primitives&mdash;sufficient to move beyond analogy and critically assess technical claims. Second, students apply that understanding to legal problems arising in emerging areas of practice, including liability, regulation, and privacy. The objective of the seminar is not to train engineers, but to prepare lawyers to operate effectively in contexts where technical detail and legal judgment are increasingly intertwined. The seminar culminates in a substantial research paper satisfying the writing requirement. No prior background in computer science is expected, though students should be willing to engage with computational concepts and empirical methods.</p></div>
-    <section class="objs rv" aria-labelledby="objs-h">
-      <h3 class="objs__h" id="objs-h">Learning objectives</h3>
-      <p class="objs__intro">By the end of the seminar, students should be able to:</p>
-      <ol class="objs__l"><li><span class="obj__n" aria-hidden="true">01</span><h4 class="obj__t">Understand computing beyond the black box</h4><p class="obj__d">Competently, with a conversational awareness of a swath of technologies in relation to their legal implications.</p></li><li><span class="obj__n" aria-hidden="true">02</span><h4 class="obj__t">Develop situational awareness</h4><p class="obj__d">Of the burgeoning legal issues facing newer technologies that are not in vogue yet.</p></li><li><span class="obj__n" aria-hidden="true">03</span><h4 class="obj__t">Become computation-literate</h4><p class="obj__d">Able to explain computing systems simply, along with their legally relevant implications.</p></li><li><span class="obj__n" aria-hidden="true">04</span><h4 class="obj__t">Apply legal principles aptly</h4><p class="obj__d">To problems that computing inspires.</p></li></ol>
-    </section>
+<section id="lectures" aria-labelledby="lectures-h">
+  <div class="wrap">
+    <h2 class="vh" id="lectures-h">Lectures</h2>
+    <p class="ix-head" aria-hidden="true"><span>Tech</span><span>Law</span></p>
+    <ol class="ix"><li class="ix__row" id="lecture-1"><article class="row" aria-labelledby="l1-t">
+  <h3 class="row__t" id="l1-t"><a href="classes/01.html"><span class="vh">Lecture 1: </span>Law on law<span class="row__go" aria-hidden="true">&rarr;</span></a></h3>
+  <p class="row__meta">82 slides &middot; 1 demo</p>
+  <span class="row__n" aria-hidden="true">01</span>
+  <dl class="row__dl"><div><dt>Tech</dt><dd><span class="lead">The computing stack in thirty minutes</span><span class="vh">,</span> <span class="rest">from hardware and bits to applications; the card game Spoons written as an algorithm</span></dd></div><div><dt>Law</dt><dd><span class="lead">Why technical knowledge makes for better legal advice and arguments</span><span class="vh">;</span> <span class="rest">how legal and computer-science scholarship differ; kinds of empirical legal papers</span></dd></div></dl>
+</article></li><li class="ix__row" id="lecture-2"><article class="row" aria-labelledby="l2-t">
+  <h3 class="row__t" id="l2-t"><a href="classes/02.html"><span class="vh">Lecture 2: </span>Data/privacy (a)<span class="row__go" aria-hidden="true">&rarr;</span></a></h3>
+  <p class="row__meta">63 slides &middot; 2 demos</p>
+  <span class="row__n" aria-hidden="true">02</span>
+  <dl class="row__dl"><div><dt>Tech</dt><dd><span class="lead">Bits and data types</span><span class="vh">;</span> <span class="rest">a program&rsquo;s pieces (variables, true-or-false values, if-statements); COMPAS as a decision tree and a confusion matrix</span></dd></div><div><dt>Law</dt><dd><span class="lead">The law of the horse</span><span class="vh">;</span> <span class="rest">disparate impact under Title VII; accountable algorithms; <i>Riley v. California</i> and the Fourth Amendment</span></dd></div></dl>
+</article></li><li class="ix__row" id="lecture-3"><article class="row" aria-labelledby="l3-t">
+  <h3 class="row__t" id="l3-t"><a href="classes/03.html"><span class="vh">Lecture 3: </span>Data/privacy (b)<span class="row__go" aria-hidden="true">&rarr;</span></a></h3>
+  <p class="row__meta">72 slides &middot; 1 demo</p>
+  <span class="row__n" aria-hidden="true">03</span>
+  <dl class="row__dl"><div><dt>Tech</dt><dd><span class="lead">Databases and SQL</span><span class="vh">;</span> <span class="rest">re-identifying &ldquo;anonymous&rdquo; data by joining tables; k-anonymity, synthetic data, secure multi-party computation, and differential privacy</span></dd></div><div><dt>Law</dt><dd><span class="lead">Privacy torts</span><span class="vh">;</span> <span class="rest">HIPAA and the Video Privacy Protection Act; anonymous data under the GDPR; what counts as personally identifiable information</span></dd></div></dl>
+</article></li><li class="ix__row" id="lecture-4"><article class="row" aria-labelledby="l4-t">
+  <h3 class="row__t" id="l4-t"><a href="classes/04.html"><span class="vh">Lecture 4: </span>Internet (a)<span class="row__go" aria-hidden="true">&rarr;</span></a></h3>
+  <p class="row__meta">65 slides &middot; 2 demos</p>
+  <span class="row__n" aria-hidden="true">04</span>
+  <dl class="row__dl"><div><dt>Tech</dt><dd><span class="lead">Protocols</span><span class="vh">:</span> <span class="rest">one web page served from a laptop and traced packet by packet in Wireshark (TCP, then HTTP)</span></dd></div><div><dt>Law</dt><dd><span class="lead">Section 230</span><span class="vh">:</span> <span class="rest"><i>Stratton Oakmont v. Prodigy</i>, the text of &sect;&nbsp;230(c), <i>Roommates.com</i>, and <i>Moody v. NetChoice</i></span></dd></div></dl>
+</article></li><li class="ix__row" id="lecture-5"><article class="row" aria-labelledby="l5-t">
+  <h3 class="row__t" id="l5-t"><a href="classes/05.html"><span class="vh">Lecture 5: </span>Internet (b)<span class="row__go" aria-hidden="true">&rarr;</span></a></h3>
+  <p class="row__meta">85 slides &middot; 1 demo</p>
+  <span class="row__n" aria-hidden="true">05</span>
+  <dl class="row__dl"><div><dt>Tech</dt><dd><span class="lead">Online tracking</span><span class="vh">:</span> <span class="rest">cookies (stateful) and fingerprinting (stateless), measured across a million websites</span></dd></div><div><dt>Law</dt><dd><span class="lead">Privacy law as a response to technology</span><span class="vh">:</span> <span class="rest">the 1890 right to privacy, HIPAA, privacy self-management (notice and choice), and the GDPR</span></dd></div></dl>
+</article></li><li class="ix__row" id="lecture-6"><article class="row" aria-labelledby="l6-t">
+  <h3 class="row__t" id="l6-t"><a href="classes/06.html"><span class="vh">Lecture 6: </span>Machine Learning (a) <span class="row__nick">&middot; the &ldquo;wow, this is going great&rdquo; class</span><span class="row__go" aria-hidden="true">&rarr;</span></a></h3>
+  <p class="row__meta">67 slides &middot; 1 demo</p>
+  <span class="row__n" aria-hidden="true">06</span>
+  <dl class="row__dl"><div><dt>Tech</dt><dd><span class="lead">What machine learning is</span> <span class="rest">(models, weights, training, overfitting); one problem solved three ways in a group coding lab; a convolutional network that reads handwritten digits</span></dd></div><div><dt>Law</dt><dd><span class="lead">Predicting the Supreme Court</span><span class="vh">:</span> <span class="rest">formalism and realism, the attitudinal model, and machine-learning forecasts of the Court</span></dd></div></dl>
+</article></li><li class="ix__row" id="lecture-7"><article class="row" aria-labelledby="l7-t">
+  <h3 class="row__t" id="l7-t"><a href="classes/07.html"><span class="vh">Lecture 7: </span>Machine Learning (b) <span class="row__nick">&middot; the &ldquo;uh oh&rdquo; class</span><span class="row__go" aria-hidden="true">&rarr;</span></a></h3>
+  <p class="row__meta">56 slides &middot; 2 demos</p>
+  <span class="row__n" aria-hidden="true">07</span>
+  <dl class="row__dl"><div><dt>Tech</dt><dd><span class="lead">Memorization</span><span class="vh">:</span> <span class="rest">whether models copy their training data, and how a study of diffusion models measures copying</span></dd></div><div><dt>Law</dt><dd><span class="lead">Copyright and machine learning</span> <span class="rest">(the Copyright Clause; 17 U.S.C. &sect;&sect; 102 and 106); using AI in legal writing</span></dd></div></dl>
+</article></li><li class="ix__row" id="lecture-8"><article class="row" aria-labelledby="l8-t">
+  <h3 class="row__t" id="l8-t"><a href="classes/08.html"><span class="vh">Lecture 8: </span>Security (a)<span class="row__go" aria-hidden="true">&rarr;</span></a></h3>
+  <p class="row__meta">103 slides &middot; 1 demo</p>
+  <span class="row__n" aria-hidden="true">08</span>
+  <dl class="row__dl"><div><dt>Tech</dt><dd><span class="lead">Encryption</span><span class="vh">:</span> <span class="rest">cipher text, threat models, symmetric and public-key encryption, and agreeing on a key in public</span></dd></div><div><dt>Law</dt><dd><span class="lead">The going-dark debate</span><span class="vh">,</span> <span class="rest">from the 1990s crypto wars and the Clipper chip to <i>Apple v. FBI</i>; compelled decryption under the Fifth Amendment</span></dd></div></dl>
+</article></li><li class="ix__row" id="lecture-9"><article class="row" aria-labelledby="l9-t">
+  <h3 class="row__t" id="l9-t"><a href="classes/09.html"><span class="vh">Lecture 9: </span>Security (b)<span class="row__go" aria-hidden="true">&rarr;</span></a></h3>
+  <p class="row__meta">72 slides &middot; 3 demos</p>
+  <span class="row__n" aria-hidden="true">09</span>
+  <dl class="row__dl"><div><dt>Tech</dt><dd><span class="lead">Hacking</span><span class="vh">:</span> <span class="rest">dialing in to a simulated 1986 computer, a stack-smashing buffer overflow step by step, and the Morris worm</span></dd></div><div><dt>Law</dt><dd><span class="lead">The Computer Fraud and Abuse Act</span><span class="vh">:</span> <span class="rest">trespass to chattels, <i>Van Buren v. United States</i>, robots.txt, and federal prosecutions by year</span></dd></div></dl>
+</article></li></ol>
+    <p class="ix-note">Each lecture page steps through the slides one at a time. The demos and links appear next to the slide where they were used.</p>
   </div>
-  <div class="factbox rv">
-    <dl class="facts"><div class="fact"><dt>Course</dt><dd>Computer Science and the Law (BUSCOM 615)</dd></div><div class="fact"><dt>School</dt><dd>Northwestern Pritzker School of Law</dd></div><div class="fact"><dt>Term</dt><dd>Fall 2026, Tuesdays, 9:10&ndash;11:00 a.m.</dd></div><div class="fact"><dt>Format</dt><dd>Seminar: nine lectures, then four sessions of student presentations</dd></div><div class="fact"><dt>Grading</dt><dd>Paper 70% &middot; Presentation 15% &middot; Participation 15%</dd></div><div class="fact"><dt>Instructor</dt><dd><a href="https://www.law.northwestern.edu/faculty/profiles/nathanreitinger/" target="_blank" rel="noopener">Nathan Reitinger<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></dd></div></dl>
-    <a class="more" href="syllabus.html"><span>The full syllabus: the paper, schedule, readings, and policies</span><svg class="ico arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg></a>
+</section>
+<section class="sec" id="demos" aria-labelledby="demos-h">
+  <div class="wrap">
+    <header class="sec__h">
+      <h2 id="demos-h">The demos used in class</h2>
+      <p><b>14 demos &middot; 8 live websites &middot; 4 Colab notebooks</b> The classroom apps are live websites, the notebooks open in Google Colab, and nothing needs to be installed.</p>
+    </header>
+    <div class="sec__body">
+      <ul class="dg"><li class="dc glass">
+  <div class="dc__pic dc__pic--slide"><img src="slides/01/t/060.webp" alt="" width="384" height="216" loading="lazy" decoding="async"></div>
+  <div class="dc__body">
+    <p class="dc__k"><img class="colab" src="assets/img/colab.svg" alt="" width="22" height="14">Notebook &middot; Colab</p>
+    <h3 class="dc__t"><a href="https://colab.research.google.com/github/nathanReitinger/cs-and-law/blob/main/notebooks/01-peek-inside.ipynb" target="_blank" rel="noopener" class="ext">Peek inside <code>print("hi")</code></a></h3>
+    <p class="dc__d">One line of Python, taken down the stack: source code, bytes, bits, and instructions.</p>
+    <p class="dc__foot"><a class="dc__w" href="classes/01.html#s60">Lecture 1, slides 57&ndash;62</a></p>
   </div>
-</div></section>
-<section class="layer-sec" id="lectures" aria-labelledby="lectures-h"><div class="wrap">
-  <header class="lhead"><span class="lhead__idx" aria-hidden="true">02</span><div class="lhead__main"><h2 class="lhead__t" id="lectures-h">Lectures</h2><p class="lhead__note">Slides, links, and demos for each class</p></div><p class="lhead__aside">Each lecture page steps through the slides one at a time. The demos and links appear next to the slide where they were used.</p></header>
-  <nav class="units rv" aria-label="Classes" style="--cols:13"><span class="u u--part u--law" style="grid-column:1/2;grid-row:1/3;--o:1">Law on law</span><span class="u u--part" style="grid-column:2/10;grid-row:1;--o:3">CS on law</span><span class="u u--unit u--data" style="grid-column:2/4;grid-row:2;--o:99">Data/privacy</span><span class="u u--unit u--net" style="grid-column:4/6;grid-row:2;--o:99">Internet</span><span class="u u--unit u--ml" style="grid-column:6/8;grid-row:2;--o:99">Machine Learning</span><span class="u u--unit u--sec" style="grid-column:8/10;grid-row:2;--o:99">Security</span><span class="u u--part u--pres" style="grid-column:10/14;grid-row:1;--o:5">Paper &amp; presentation</span><span class="u u--unit u--pres" style="grid-column:10/14;grid-row:2;--o:99">Student presentations</span><a class="u u--class u--law u--solo" href="#lecture-1" style="grid-column:1;grid-row:3;--o:2" data-target="lecture-1"><b>01</b><time datetime="2026-08-25">Aug 25</time></a><a class="u u--class u--data" href="#lecture-2" style="grid-column:2;grid-row:3;--o:4" data-target="lecture-2"><b>02</b><time datetime="2026-09-01">Sep 1</time></a><a class="u u--class u--data" href="#lecture-3" style="grid-column:3;grid-row:3;--o:4" data-target="lecture-3"><b>03</b><time datetime="2026-09-08">Sep 8</time></a><a class="u u--class u--net" href="#lecture-4" style="grid-column:4;grid-row:3;--o:4" data-target="lecture-4"><b>04</b><time datetime="2026-09-15">Sep 15</time></a><a class="u u--class u--net" href="#lecture-5" style="grid-column:5;grid-row:3;--o:4" data-target="lecture-5"><b>05</b><time datetime="2026-09-22">Sep 22</time></a><a class="u u--class u--ml" href="#lecture-6" style="grid-column:6;grid-row:3;--o:4" data-target="lecture-6"><b>06</b><time datetime="2026-09-29">Sep 29</time></a><a class="u u--class u--ml" href="#lecture-7" style="grid-column:7;grid-row:3;--o:4" data-target="lecture-7"><b>07</b><time datetime="2026-10-06">Oct 6</time></a><a class="u u--class u--sec" href="#lecture-8" style="grid-column:8;grid-row:3;--o:4" data-target="lecture-8"><b>08</b><time datetime="2026-10-13">Oct 13</time></a><a class="u u--class u--sec" href="#lecture-9" style="grid-column:9;grid-row:3;--o:4" data-target="lecture-9"><b>09</b><time datetime="2026-11-05">Nov 5</time></a><a class="u u--class u--pres" href="#presentations" style="grid-column:10;grid-row:3;--o:6" data-target="presentations"><b>10</b><time datetime="2026-10-27">Oct 27</time></a><a class="u u--class u--pres" href="#presentations" style="grid-column:11;grid-row:3;--o:6" data-target="presentations"><b>11</b><time datetime="2026-11-10">Nov 10</time></a><a class="u u--class u--pres" href="#presentations" style="grid-column:12;grid-row:3;--o:6" data-target="presentations"><b>12</b><time datetime="2026-11-17">Nov 17</time></a><a class="u u--class u--pres" href="#presentations" style="grid-column:13;grid-row:3;--o:6" data-target="presentations"><b>13</b><time datetime="2026-11-24">Nov 24</time></a></nav>
-  <ol class="sheets"><li class="sheet u--law rv" id="lecture-1">
-  <article class="sheet__in" aria-labelledby="l1-t">
-    <div class="sheet__bar"><span class="sheet__n" aria-hidden="true">01</span><time class="sheet__date" datetime="2026-08-25">Tuesday, August 25, 2026</time><span class="sheet__part">Law on law</span></div>
-    <div class="sheet__body">
-      <div class="sheet__main">
-        <h3 class="sheet__title" id="l1-t"><a href="classes/01.html"><span class="vh">Lecture 1: </span>Law on law</a></h3>
-        
-        <dl class="tl"><div class="tl__row tl__row--tech"><dt><span class="tl__mark" aria-hidden="true"></span>Tech</dt><dd>The computing stack in thirty minutes, from hardware and bits to applications; the card game Spoons written as an algorithm</dd></div><div class="tl__row tl__row--law"><dt><span class="tl__mark" aria-hidden="true">&sect;</span>Law</dt><dd>Why technical knowledge makes for better legal advice and arguments; how legal and computer-science scholarship differ; kinds of empirical legal papers</dd></div></dl>
-        <p class="sheet__desc">Course overview; how legal scholarship and computer science scholarship differ; and the computing stack in thirty minutes, from hardware and bits through operating systems, programming languages, networks, APIs, and applications to the people who use them. The stack section ends with the card game Spoons written as an algorithm.</p>
-      </div>
-      <div class="sheet__media">
-        <a class="sheet__img" href="classes/01.html" tabindex="-1" aria-hidden="true"><img src="slides/01/t/001.webp" srcset="slides/01/t/001.webp 384w, slides/01/001.webp 1920w" sizes="(min-width: 1241px) 384px, (min-width: 1041px) 340px, (min-width: 761px) 300px, calc(100vw - 74px)" width="384" height="216" loading="lazy" decoding="async" alt=""></a>
-        <div class="dim" style="--w:79.6%"><span>82 slides</span></div>
-      </div>
-      <ul class="ichips"><li><a class="ichip ichip--notebook" href="classes/01.html#s60"><span class="ichip__k">Notebook</span><span class="ichip__n">Peek inside print("hi")</span></a></li><li><a class="ichip ichip--activity" href="classes/01.html#s75"><span class="ichip__k">Activity</span><span class="ichip__n">Edit a web page in the browser</span></a></li><li><a class="ichip ichip--activity" href="classes/01.html#s80"><span class="ichip__k">Activity</span><span class="ichip__n">Spoons, as an algorithm</span></a></li></ul>
+</li><li class="dc glass">
+  <div class="dc__pic dc__pic--slide"><img src="slides/02/t/013.webp" alt="" width="384" height="216" loading="lazy" decoding="async"></div>
+  <div class="dc__body">
+    <p class="dc__k"><img class="colab" src="assets/img/colab.svg" alt="" width="22" height="14">Notebook &middot; Colab</p>
+    <h3 class="dc__t"><a href="https://colab.research.google.com/drive/18Y2O1fqZEeNZWStJpNscy-ez6nZQ81KQ?usp=sharing" target="_blank" rel="noopener" class="ext">Data Basics</a></h3>
+    <p class="dc__d">The pieces of a program (types, variables, if-statements) that the COMPAS section builds on.</p>
+    <p class="dc__foot"><a class="dc__w" href="classes/02.html#s13">Lecture 2, slide 13</a></p>
+  </div>
+</li><li class="dc glass">
+  <div class="dc__pic"><img src="assets/img/shots/pass-the-ball.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></div>
+  <div class="dc__body">
+    <p class="dc__k">Demo &middot; on this site</p>
+    <h3 class="dc__t"><a href="demos/pass-the-ball/">Pass-the-Ball</a></h3>
+    <p class="dc__d">A program that is fair by its own checks, and whether the game was discriminatory anyway.</p>
+    <p class="dc__foot"><a class="dc__w" href="classes/02.html#s14">Lecture 2, slides 14 and 50&ndash;53</a><button class="dc__pv" type="button" data-pop="{&quot;t&quot;:&quot;Pass-the-Ball&quot;,&quot;k&quot;:&quot;Demo&quot;,&quot;src&quot;:&quot;demos/pass-the-ball/?embed=1&quot;,&quot;open&quot;:&quot;demos/pass-the-ball/&quot;}" aria-label="Preview Pass-the-Ball">Preview</button></p>
+  </div>
+</li><li class="dc glass">
+  <div class="dc__pic dc__pic--slide"><img src="slides/03/t/007.webp" alt="" width="384" height="216" loading="lazy" decoding="async"></div>
+  <div class="dc__body">
+    <p class="dc__k"><img class="colab" src="assets/img/colab.svg" alt="" width="22" height="14">Notebook &middot; Colab</p>
+    <h3 class="dc__t"><a href="https://colab.research.google.com/drive/1pU8LvI8VoyaepEmPottVHWQZr53QzOrJ?usp=sharing" target="_blank" rel="noopener" class="ext">DBMS</a></h3>
+    <p class="dc__d">Querying a database with SQL, and how a join re-identifies an &ldquo;anonymous&rdquo; survey.</p>
+    <p class="dc__foot"><a class="dc__w" href="classes/03.html#s7">Lecture 3, slides 7 and 22</a></p>
+  </div>
+</li><li class="dc glass">
+  <div class="dc__pic"><img src="assets/img/shots/hello-localhost.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></div>
+  <div class="dc__body">
+    <p class="dc__k">Demo &middot; on this site</p>
+    <h3 class="dc__t"><a href="demos/hello-localhost/">Hello, localhost</a></h3>
+    <p class="dc__d">One page load, packet by packet: the handshake, the request, and the response.</p>
+    <p class="dc__foot"><a class="dc__w" href="classes/04.html#s16">Lecture 4, slides 13&ndash;34</a><button class="dc__pv" type="button" data-pop="{&quot;t&quot;:&quot;Hello, localhost (Wireshark replay)&quot;,&quot;k&quot;:&quot;Demo&quot;,&quot;src&quot;:&quot;demos/hello-localhost/?embed=1&quot;,&quot;open&quot;:&quot;demos/hello-localhost/&quot;}" aria-label="Preview Hello, localhost (Wireshark replay)">Preview</button></p>
+  </div>
+</li><li class="dc glass">
+  <div class="dc__pic"><img src="assets/img/shots/pizza.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></div>
+  <div class="dc__body">
+    <p class="dc__k">Live site</p>
+    <h3 class="dc__t"><a href="https://pizza-poll.nathan-reitinger.workers.dev" target="_blank" rel="noopener" class="ext">Pizza poll</a></h3>
+    <p class="dc__d">Four versions of one poll, each tied to a Section 230 holding about platform design.</p>
+    <p class="dc__foot"><a class="dc__w" href="classes/04.html#s55">Lecture 4, slide 55</a><button class="dc__pv" type="button" data-pop="{&quot;t&quot;:&quot;Pizza poll (Section 230)&quot;,&quot;k&quot;:&quot;Live site&quot;,&quot;src&quot;:&quot;https://pizza-poll.nathan-reitinger.workers.dev&quot;,&quot;open&quot;:&quot;https://pizza-poll.nathan-reitinger.workers.dev&quot;}" aria-label="Preview Pizza poll (Section 230)">Preview</button></p>
+  </div>
+</li><li class="dc glass">
+  <div class="dc__pic"><img src="assets/img/shots/panopti.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></div>
+  <div class="dc__body">
+    <p class="dc__k">Live site</p>
+    <h3 class="dc__t"><a href="https://panopti.nathan-reitinger.workers.dev" target="_blank" rel="noopener" class="ext">Panopti</a></h3>
+    <p class="dc__d">One store, two waves of privacy law: notice and choice, then GDPR rights.</p>
+    <p class="dc__foot"><a class="dc__w" href="classes/05.html#s63">Lecture 5, slides 63&ndash;68</a><button class="dc__pv" type="button" data-pop="{&quot;t&quot;:&quot;Panopti (GDPR demo)&quot;,&quot;k&quot;:&quot;Live site&quot;,&quot;src&quot;:&quot;https://panopti.nathan-reitinger.workers.dev&quot;,&quot;open&quot;:&quot;https://panopti.nathan-reitinger.workers.dev&quot;}" aria-label="Preview Panopti (GDPR demo)">Preview</button></p>
+  </div>
+</li><li class="dc glass">
+  <div class="dc__pic"><img src="assets/img/shots/ml-lab.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></div>
+  <div class="dc__body">
+    <p class="dc__k">Live site</p>
+    <h3 class="dc__t"><a href="https://python-lab.nathan-reitinger.workers.dev" target="_blank" rel="noopener" class="ext">Group Python lab</a></h3>
+    <p class="dc__d">One problem solved three ways: a table, a neuron set by hand, and a neuron that learns.</p>
+    <p class="dc__foot"><a class="dc__w" href="classes/06.html#s38">Lecture 6, slides 38&ndash;43</a><button class="dc__pv" type="button" data-pop="{&quot;t&quot;:&quot;Group Python lab&quot;,&quot;k&quot;:&quot;Live site&quot;,&quot;src&quot;:&quot;https://python-lab.nathan-reitinger.workers.dev&quot;,&quot;open&quot;:&quot;https://python-lab.nathan-reitinger.workers.dev&quot;}" aria-label="Preview Group Python lab">Preview</button></p>
+  </div>
+</li><li class="dc glass">
+  <div class="dc__pic"><img src="assets/img/shots/simsim.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></div>
+  <div class="dc__body">
+    <p class="dc__k">Live site</p>
+    <h3 class="dc__t"><a href="https://nathanreitinger.github.io/simsim/" target="_blank" rel="noopener" class="ext">simsim</a></h3>
+    <p class="dc__d">Ways to tell whether one image copies another without a person looking at them.</p>
+    <p class="dc__foot"><a class="dc__w" href="classes/07.html#also">Lecture 7, week 7 folder</a><button class="dc__pv" type="button" data-pop="{&quot;t&quot;:&quot;simsim (image similarity)&quot;,&quot;k&quot;:&quot;Live site&quot;,&quot;src&quot;:&quot;https://nathanreitinger.github.io/simsim/&quot;,&quot;open&quot;:&quot;https://nathanreitinger.github.io/simsim/&quot;}" aria-label="Preview simsim (image similarity)">Preview</button></p>
+  </div>
+</li><li class="dc glass">
+  <div class="dc__pic"><img src="assets/img/shots/gandalf.jpg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+  <div class="dc__body">
+    <p class="dc__k">Live site</p>
+    <h3 class="dc__t"><a href="https://gandalf.nathan-reitinger.workers.dev" target="_blank" rel="noopener" class="ext">Gandalf</a></h3>
+    <p class="dc__d">A model keeps a secret behind guardrails, and players try to get it out.</p>
+    <p class="dc__foot"><a class="dc__w" href="classes/07.html#also">Lecture 7, week 7 folder</a><button class="dc__pv" type="button" data-pop="{&quot;t&quot;:&quot;Gandalf (prompt injection)&quot;,&quot;k&quot;:&quot;Live site&quot;,&quot;src&quot;:&quot;https://gandalf.nathan-reitinger.workers.dev&quot;,&quot;open&quot;:&quot;https://gandalf.nathan-reitinger.workers.dev&quot;}" aria-label="Preview Gandalf (prompt injection)">Preview</button></p>
+  </div>
+</li><li class="dc glass">
+  <div class="dc__pic dc__pic--slide"><img src="slides/08/t/009.webp" alt="" width="384" height="216" loading="lazy" decoding="async"></div>
+  <div class="dc__body">
+    <p class="dc__k"><img class="colab" src="assets/img/colab.svg" alt="" width="22" height="14">Notebook &middot; Colab</p>
+    <h3 class="dc__t"><a href="https://colab.research.google.com/drive/1tniWGcrrxqIcBOLw0FdOmnI3Jw_VCZDL#scrollTo=RX8pwJxtY1rr" target="_blank" rel="noopener" class="ext">Encryption</a></h3>
+    <p class="dc__d">How encryption works, before the going-dark debate and the Fifth Amendment.</p>
+    <p class="dc__foot"><a class="dc__w" href="classes/08.html#s9">Lecture 8, slide 9</a></p>
+  </div>
+</li><li class="dc glass">
+  <div class="dc__pic"><img src="assets/img/shots/dialin-1986.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></div>
+  <div class="dc__body">
+    <p class="dc__k">Live site</p>
+    <h3 class="dc__t"><a href="https://nathanreitinger.github.io/dialin-1986/" target="_blank" rel="noopener" class="ext">Dial-In 1986</a></h3>
+    <p class="dc__d">What getting into a computer looked like in 1986, the year of the CFAA.</p>
+    <p class="dc__foot"><a class="dc__w" href="classes/09.html#s4">Lecture 9, slide 4</a><button class="dc__pv" type="button" data-pop="{&quot;t&quot;:&quot;Dial-In 1986&quot;,&quot;k&quot;:&quot;Live site&quot;,&quot;src&quot;:&quot;https://nathanreitinger.github.io/dialin-1986/&quot;,&quot;open&quot;:&quot;https://nathanreitinger.github.io/dialin-1986/&quot;}" aria-label="Preview Dial-In 1986">Preview</button></p>
+  </div>
+</li><li class="dc glass">
+  <div class="dc__pic"><img src="assets/img/shots/smash.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></div>
+  <div class="dc__body">
+    <p class="dc__k">Live site</p>
+    <h3 class="dc__t"><a href="https://nathanreitinger.github.io/smash/" target="_blank" rel="noopener" class="ext">Stack Smash Stepper</a></h3>
+    <p class="dc__d">A buffer overflow, step by step, before asking whether it is hacking under the CFAA.</p>
+    <p class="dc__foot"><a class="dc__w" href="classes/09.html#s18">Lecture 9, slides 17&ndash;21</a><button class="dc__pv" type="button" data-pop="{&quot;t&quot;:&quot;Stack Smash Stepper&quot;,&quot;k&quot;:&quot;Live site&quot;,&quot;src&quot;:&quot;https://nathanreitinger.github.io/smash/&quot;,&quot;open&quot;:&quot;https://nathanreitinger.github.io/smash/&quot;}" aria-label="Preview Stack Smash Stepper">Preview</button></p>
+  </div>
+</li><li class="dc glass">
+  <div class="dc__pic"><img src="assets/img/shots/is-this-hacking.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></div>
+  <div class="dc__body">
+    <p class="dc__k">Live site</p>
+    <h3 class="dc__t"><a href="https://is-this-hacking.nathan-reitinger.workers.dev" target="_blank" rel="noopener" class="ext">Is it a hack? (class poll)</a></h3>
+    <p class="dc__d">Where the class draws the line on hacking, scenario by scenario, before <i>Van Buren</i>.</p>
+    <p class="dc__foot"><a class="dc__w" href="classes/09.html#s22">Lecture 9, slides 22 and 59</a><button class="dc__pv" type="button" data-pop="{&quot;t&quot;:&quot;Is it a hack? (class poll)&quot;,&quot;k&quot;:&quot;Live site&quot;,&quot;src&quot;:&quot;https://is-this-hacking.nathan-reitinger.workers.dev&quot;,&quot;open&quot;:&quot;https://is-this-hacking.nathan-reitinger.workers.dev&quot;}" aria-label="Preview Is it a hack? (class poll)">Preview</button></p>
+  </div>
+</li>
+        <li class="dc dc--more"><a href="demos/">All demos, with what each teaches and how it was used <span aria-hidden="true">&rarr;</span></a></li>
+      </ul>
     </div>
-  </article>
-</li><li class="sheet u--data rv" id="lecture-2">
-  <article class="sheet__in" aria-labelledby="l2-t">
-    <div class="sheet__bar"><span class="sheet__n" aria-hidden="true">02</span><time class="sheet__date" datetime="2026-09-01">Tuesday, September 1, 2026</time><span class="sheet__part">CS on law</span></div>
-    <div class="sheet__body">
-      <div class="sheet__main">
-        <h3 class="sheet__title" id="l2-t"><a href="classes/02.html"><span class="vh">Lecture 2: </span>Data/privacy (a)</a></h3>
-        
-        <dl class="tl"><div class="tl__row tl__row--tech"><dt><span class="tl__mark" aria-hidden="true"></span>Tech</dt><dd>Bits and data types; a program&rsquo;s pieces (variables, true-or-false values, if-statements); COMPAS as a decision tree and a confusion matrix</dd></div><div class="tl__row tl__row--law"><dt><span class="tl__mark" aria-hidden="true">&sect;</span>Law</dt><dd>The law of the horse; disparate impact under Title VII; accountable algorithms; <i>Riley v. California</i> and the Fourth Amendment</dd></div></dl>
-        <p class="sheet__desc">Easterbrook's &ldquo;law of the horse&rdquo;; data basics in a Python notebook; COMPAS as a decision tree and a confusion matrix; disparate impact; accountable algorithms; and <i>Riley v. California</i>.</p>
-      </div>
-      <div class="sheet__media">
-        <a class="sheet__img" href="classes/02.html" tabindex="-1" aria-hidden="true"><img src="slides/02/t/001.webp" srcset="slides/02/t/001.webp 384w, slides/02/001.webp 1920w" sizes="(min-width: 1241px) 384px, (min-width: 1041px) 340px, (min-width: 761px) 300px, calc(100vw - 74px)" width="384" height="216" loading="lazy" decoding="async" alt=""></a>
-        <div class="dim" style="--w:61.2%"><span>63 slides</span></div>
-      </div>
-      <ul class="ichips"><li><a class="ichip ichip--notebook" href="classes/02.html#s13"><span class="ichip__k">Notebook</span><span class="ichip__n">Data Basics (notebook)</span></a></li><li><a class="ichip ichip--demo" href="classes/02.html#s14"><span class="ichip__k">Demo</span><span class="ichip__n">Pass-the-Ball</span></a></li></ul>
-    </div>
-  </article>
-</li><li class="sheet u--data rv" id="lecture-3">
-  <article class="sheet__in" aria-labelledby="l3-t">
-    <div class="sheet__bar"><span class="sheet__n" aria-hidden="true">03</span><time class="sheet__date" datetime="2026-09-08">Tuesday, September 8, 2026</time><span class="sheet__part">CS on law</span></div>
-    <div class="sheet__body">
-      <div class="sheet__main">
-        <h3 class="sheet__title" id="l3-t"><a href="classes/03.html"><span class="vh">Lecture 3: </span>Data/privacy (b)</a></h3>
-        
-        <dl class="tl"><div class="tl__row tl__row--tech"><dt><span class="tl__mark" aria-hidden="true"></span>Tech</dt><dd>Databases and SQL; re-identifying &ldquo;anonymous&rdquo; data by joining tables; k-anonymity, synthetic data, secure multi-party computation, and differential privacy</dd></div><div class="tl__row tl__row--law"><dt><span class="tl__mark" aria-hidden="true">&sect;</span>Law</dt><dd>Privacy torts; HIPAA and the Video Privacy Protection Act; anonymous data under the GDPR; what counts as personally identifiable information</dd></div></dl>
-        <p class="sheet__desc">Databases and SQL in a notebook; why storing and sharing data creates privacy problems; legal responses (torts, HIPAA, the VPPA, GDPR access requests, PII 2.0) and technical ones (k-anonymity, synthetic data, secure multi-party computation, differential privacy); and ideas for paper projects.</p>
-      </div>
-      <div class="sheet__media">
-        <a class="sheet__img" href="classes/03.html" tabindex="-1" aria-hidden="true"><img src="slides/03/t/001.webp" srcset="slides/03/t/001.webp 384w, slides/03/001.webp 1920w" sizes="(min-width: 1241px) 384px, (min-width: 1041px) 340px, (min-width: 761px) 300px, calc(100vw - 74px)" width="384" height="216" loading="lazy" decoding="async" alt=""></a>
-        <div class="dim" style="--w:69.9%"><span>72 slides</span></div>
-      </div>
-      <ul class="ichips"><li><a class="ichip ichip--notebook" href="classes/03.html#s7"><span class="ichip__k">Notebook</span><span class="ichip__n">DBMS (notebook)</span></a></li></ul>
-    </div>
-  </article>
-</li><li class="sheet u--net rv" id="lecture-4">
-  <article class="sheet__in" aria-labelledby="l4-t">
-    <div class="sheet__bar"><span class="sheet__n" aria-hidden="true">04</span><time class="sheet__date" datetime="2026-09-15">Tuesday, September 15, 2026</time><span class="sheet__part">CS on law</span></div>
-    <div class="sheet__body">
-      <div class="sheet__main">
-        <h3 class="sheet__title" id="l4-t"><a href="classes/04.html"><span class="vh">Lecture 4: </span>Internet (a)</a></h3>
-        
-        <dl class="tl"><div class="tl__row tl__row--tech"><dt><span class="tl__mark" aria-hidden="true"></span>Tech</dt><dd>Protocols: one web page served from a laptop and traced packet by packet in Wireshark (TCP, then HTTP)</dd></div><div class="tl__row tl__row--law"><dt><span class="tl__mark" aria-hidden="true">&sect;</span>Law</dt><dd>Section 230: <i>Stratton Oakmont v. Prodigy</i>, the text of &sect;&nbsp;230(c), <i>Roommates.com</i>, and <i>Moody v. NetChoice</i></dd></div></dl>
-        <p class="sheet__desc">How data moves over the internet: protocols, and one web page served from a laptop and captured in Wireshark (the handshake, the request, the response). Then Section 230: Prodigy and Stratton Oakmont, the text of &sect;&nbsp;230(c), a class pizza poll, <i>Roommates.com</i>, and <i>Moody v. NetChoice</i>.</p>
-      </div>
-      <div class="sheet__media">
-        <a class="sheet__img" href="classes/04.html" tabindex="-1" aria-hidden="true"><img src="slides/04/t/001.webp" srcset="slides/04/t/001.webp 384w, slides/04/001.webp 1920w" sizes="(min-width: 1241px) 384px, (min-width: 1041px) 340px, (min-width: 761px) 300px, calc(100vw - 74px)" width="384" height="216" loading="lazy" decoding="async" alt=""></a>
-        <div class="dim" style="--w:63.1%"><span>65 slides</span></div>
-      </div>
-      <ul class="ichips"><li><a class="ichip ichip--demo" href="classes/04.html#s16"><span class="ichip__k">Demo</span><span class="ichip__n">Hello, localhost (Wireshark replay)</span></a></li><li><a class="ichip ichip--site" href="classes/04.html#s55"><span class="ichip__k">Live site</span><span class="ichip__n">Pizza poll (Section 230)</span></a></li><li><a class="ichip ichip--archive" href="classes/04.html#s57"><span class="ichip__k">Archive</span><span class="ichip__n">Roommates.com (Wayback Machine)</span></a></li></ul>
-    </div>
-  </article>
-</li><li class="sheet u--net rv" id="lecture-5">
-  <article class="sheet__in" aria-labelledby="l5-t">
-    <div class="sheet__bar"><span class="sheet__n" aria-hidden="true">05</span><time class="sheet__date" datetime="2026-09-22">Tuesday, September 22, 2026</time><span class="sheet__part">CS on law</span></div>
-    <div class="sheet__body">
-      <div class="sheet__main">
-        <h3 class="sheet__title" id="l5-t"><a href="classes/05.html"><span class="vh">Lecture 5: </span>Internet (b)</a></h3>
-        
-        <dl class="tl"><div class="tl__row tl__row--tech"><dt><span class="tl__mark" aria-hidden="true"></span>Tech</dt><dd>Online tracking: cookies (stateful) and fingerprinting (stateless), measured across a million websites</dd></div><div class="tl__row tl__row--law"><dt><span class="tl__mark" aria-hidden="true">&sect;</span>Law</dt><dd>Privacy law as a response to technology: the 1890 right to privacy, HIPAA, privacy self-management (notice and choice), and the GDPR</dd></div></dl>
-        <p class="sheet__desc">Privacy law as a response to technology: the 1890 right to privacy and the Kodak camera; HIPAA; privacy self-management and the cost of reading privacy policies; online tracking and fingerprinting; and the GDPR, with a store demo that compares a notice-and-choice version with a GDPR version.</p>
-      </div>
-      <div class="sheet__media">
-        <a class="sheet__img" href="classes/05.html" tabindex="-1" aria-hidden="true"><img src="slides/05/t/001.webp" srcset="slides/05/t/001.webp 384w, slides/05/001.webp 1920w" sizes="(min-width: 1241px) 384px, (min-width: 1041px) 340px, (min-width: 761px) 300px, calc(100vw - 74px)" width="384" height="216" loading="lazy" decoding="async" alt=""></a>
-        <div class="dim" style="--w:82.5%"><span>85 slides</span></div>
-      </div>
-      <ul class="ichips"><li><a class="ichip ichip--site" href="classes/05.html#s63"><span class="ichip__k">Live site</span><span class="ichip__n">Panopti (GDPR demo)</span></a></li></ul>
-    </div>
-  </article>
-</li><li class="sheet u--ml rv" id="lecture-6">
-  <article class="sheet__in" aria-labelledby="l6-t">
-    <div class="sheet__bar"><span class="sheet__n" aria-hidden="true">06</span><time class="sheet__date" datetime="2026-09-29">Tuesday, September 29, 2026</time><span class="sheet__part">CS on law</span></div>
-    <div class="sheet__body">
-      <div class="sheet__main">
-        <h3 class="sheet__title" id="l6-t"><a href="classes/06.html"><span class="vh">Lecture 6: </span>Machine Learning (a)</a></h3>
-        <p class="sheet__nick">the &ldquo;wow, this is going great&rdquo; class</p>
-        <dl class="tl"><div class="tl__row tl__row--tech"><dt><span class="tl__mark" aria-hidden="true"></span>Tech</dt><dd>What machine learning is (models, weights, training, overfitting); one problem solved three ways in a group coding lab; a convolutional network that reads handwritten digits</dd></div><div class="tl__row tl__row--law"><dt><span class="tl__mark" aria-hidden="true">&sect;</span>Law</dt><dd>Predicting the Supreme Court: formalism and realism, the attitudinal model, and machine-learning forecasts of the Court</dd></div></dl>
-        <p class="sheet__desc">What machine learning is: a short history of AI; the terms (model, weights, training, benchmarks, overfitting, fine-tuning); a group coding exercise that solves one problem three ways; a convolutional network that reads handwritten digits; and studies that predict Supreme Court decisions.</p>
-      </div>
-      <div class="sheet__media">
-        <a class="sheet__img" href="classes/06.html" tabindex="-1" aria-hidden="true"><img src="slides/06/t/001.webp" srcset="slides/06/t/001.webp 384w, slides/06/001.webp 1920w" sizes="(min-width: 1241px) 384px, (min-width: 1041px) 340px, (min-width: 761px) 300px, calc(100vw - 74px)" width="384" height="216" loading="lazy" decoding="async" alt=""></a>
-        <div class="dim" style="--w:65.0%"><span>67 slides</span></div>
-      </div>
-      <ul class="ichips"><li><a class="ichip ichip--site" href="classes/06.html#s38"><span class="ichip__k">Live site</span><span class="ichip__n">Group Python lab</span></a></li></ul>
-    </div>
-  </article>
-</li><li class="sheet u--ml rv" id="lecture-7">
-  <article class="sheet__in" aria-labelledby="l7-t">
-    <div class="sheet__bar"><span class="sheet__n" aria-hidden="true">07</span><time class="sheet__date" datetime="2026-10-06">Tuesday, October 6, 2026</time><span class="sheet__part">CS on law</span></div>
-    <div class="sheet__body">
-      <div class="sheet__main">
-        <h3 class="sheet__title" id="l7-t"><a href="classes/07.html"><span class="vh">Lecture 7: </span>Machine Learning (b)</a></h3>
-        <p class="sheet__nick">the &ldquo;uh oh&rdquo; class</p>
-        <dl class="tl"><div class="tl__row tl__row--tech"><dt><span class="tl__mark" aria-hidden="true"></span>Tech</dt><dd>Memorization: whether models copy their training data, and how a study of diffusion models measures copying</dd></div><div class="tl__row tl__row--law"><dt><span class="tl__mark" aria-hidden="true">&sect;</span>Law</dt><dd>Copyright and machine learning (the Copyright Clause; 17 U.S.C. &sect;&sect; 102 and 106); using AI in legal writing</dd></div></dl>
-        <p class="sheet__desc">Copyright basics (Article I, Section 8, Clause 8; 17 U.S.C. &sect;&sect; 102 and 106); where copyright problems arise in machine learning; whether models memorize, and how a diffusion-model paper measures copying; and using AI in legal writing.</p>
-      </div>
-      <div class="sheet__media">
-        <a class="sheet__img" href="classes/07.html" tabindex="-1" aria-hidden="true"><img src="slides/07/t/001.webp" srcset="slides/07/t/001.webp 384w, slides/07/001.webp 1920w" sizes="(min-width: 1241px) 384px, (min-width: 1041px) 340px, (min-width: 761px) 300px, calc(100vw - 74px)" width="384" height="216" loading="lazy" decoding="async" alt=""></a>
-        <div class="dim" style="--w:54.4%"><span>56 slides</span></div>
-      </div>
-      <ul class="ichips"><li><a class="ichip ichip--site" href="classes/07.html#also"><span class="ichip__k">Live site</span><span class="ichip__n">simsim (image similarity)</span></a></li><li><a class="ichip ichip--site" href="classes/07.html#also"><span class="ichip__k">Live site</span><span class="ichip__n">Gandalf (prompt injection)</span></a></li></ul>
-    </div>
-  </article>
-</li><li class="sheet u--sec rv" id="lecture-8">
-  <article class="sheet__in" aria-labelledby="l8-t">
-    <div class="sheet__bar"><span class="sheet__n" aria-hidden="true">08</span><time class="sheet__date" datetime="2026-10-13">Tuesday, October 13, 2026</time><span class="sheet__part">CS on law</span></div>
-    <div class="sheet__body">
-      <div class="sheet__main">
-        <h3 class="sheet__title" id="l8-t"><a href="classes/08.html"><span class="vh">Lecture 8: </span>Security (a)</a></h3>
-        
-        <dl class="tl"><div class="tl__row tl__row--tech"><dt><span class="tl__mark" aria-hidden="true"></span>Tech</dt><dd>Encryption: cipher text, threat models, symmetric and public-key encryption, and agreeing on a key in public</dd></div><div class="tl__row tl__row--law"><dt><span class="tl__mark" aria-hidden="true">&sect;</span>Law</dt><dd>The going-dark debate, from the 1990s crypto wars and the Clipper chip to <i>Apple v. FBI</i>; compelled decryption under the Fifth Amendment</dd></div></dl>
-        <p class="sheet__desc">Encryption, in a notebook; the going-dark debate, from the 1990s crypto wars and the Clipper chip to <i>Apple v. FBI</i> and <i>Keys Under Doormats</i>; and compelled decryption under the Fifth Amendment. This class met online.</p>
-      </div>
-      <div class="sheet__media">
-        <a class="sheet__img" href="classes/08.html" tabindex="-1" aria-hidden="true"><img src="slides/08/t/001.webp" srcset="slides/08/t/001.webp 384w, slides/08/001.webp 1920w" sizes="(min-width: 1241px) 384px, (min-width: 1041px) 340px, (min-width: 761px) 300px, calc(100vw - 74px)" width="384" height="216" loading="lazy" decoding="async" alt=""></a>
-        <div class="dim" style="--w:100.0%"><span>103 slides</span></div>
-      </div>
-      <ul class="ichips"><li><a class="ichip ichip--notebook" href="classes/08.html#s9"><span class="ichip__k">Notebook</span><span class="ichip__n">Encryption (notebook)</span></a></li><li><a class="ichip ichip--video" href="classes/08.html#s20"><span class="ichip__k">Video</span><span class="ichip__n">Meredith Whittaker, NDSS 2024 keynote</span></a></li></ul>
-    </div>
-  </article>
-</li><li class="sheet u--sec rv" id="lecture-9">
-  <article class="sheet__in" aria-labelledby="l9-t">
-    <div class="sheet__bar"><span class="sheet__n" aria-hidden="true">09</span><time class="sheet__date" datetime="2026-11-05">Thursday, November 5, 2026</time><span class="sheet__part">CS on law</span></div>
-    <div class="sheet__body">
-      <div class="sheet__main">
-        <h3 class="sheet__title" id="l9-t"><a href="classes/09.html"><span class="vh">Lecture 9: </span>Security (b)</a></h3>
-        
-        <dl class="tl"><div class="tl__row tl__row--tech"><dt><span class="tl__mark" aria-hidden="true"></span>Tech</dt><dd>Hacking: dialing in to a simulated 1986 computer, a stack-smashing buffer overflow step by step, and the Morris worm</dd></div><div class="tl__row tl__row--law"><dt><span class="tl__mark" aria-hidden="true">&sect;</span>Law</dt><dd>The Computer Fraud and Abuse Act: trespass to chattels, <i>Van Buren v. United States</i>, robots.txt, and federal prosecutions by year</dd></div></dl>
-        <p class="sheet__desc">What counts as hacking: a dial-in to a simulated 1986 computer, hacker culture (Phrack, PoC||GTFO), a step-through of a stack-smashing attack, and a class poll. Then the CFAA: trespass to chattels, &ldquo;Reflections on Trusting Trust,&rdquo; the Morris worm, <i>Van Buren</i>, robots.txt, and federal computer-fraud prosecutions by year. (A make-up class, moved from October 20.)</p>
-      </div>
-      <div class="sheet__media">
-        <a class="sheet__img" href="classes/09.html" tabindex="-1" aria-hidden="true"><img src="slides/09/t/001.webp" srcset="slides/09/t/001.webp 384w, slides/09/001.webp 1920w" sizes="(min-width: 1241px) 384px, (min-width: 1041px) 340px, (min-width: 761px) 300px, calc(100vw - 74px)" width="384" height="216" loading="lazy" decoding="async" alt=""></a>
-        <div class="dim" style="--w:69.9%"><span>72 slides</span></div>
-      </div>
-      <ul class="ichips"><li><a class="ichip ichip--site" href="classes/09.html#s4"><span class="ichip__k">Live site</span><span class="ichip__n">Dial-In 1986</span></a></li><li><a class="ichip ichip--site" href="classes/09.html#s18"><span class="ichip__k">Live site</span><span class="ichip__n">Stack Smash Stepper</span></a></li><li><a class="ichip ichip--site" href="classes/09.html#s22"><span class="ichip__k">Live site</span><span class="ichip__n">Is it a hack? (class poll)</span></a></li></ul>
-    </div>
-  </article>
-</li><li class="sheet sheet--pres u--pres rv" id="presentations">
-  <article class="sheet__in" aria-labelledby="pres-t">
-    <div class="sheet__bar"><span class="sheet__n" aria-hidden="true">10&ndash;13</span><span class="sheet__date">Oct 27, Nov 10, Nov 17, Nov 24</span><span class="sheet__part">Paper &amp; presentation</span></div>
-    <div class="sheet__body">
-      <div class="sheet__main">
-        <h3 class="sheet__title" id="pres-t">Student presentations</h3>
-        <p class="sheet__desc sheet__desc--lg">Classes 10 through 13 were student presentations of their papers, in an academic format: a presentation followed by questions. There are no lecture slides for these sessions.</p>
-        <ol class="sessions" aria-label="Classes"><li><b>10</b><time datetime="2026-10-27">Oct 27</time></li><li><b>11</b><time datetime="2026-11-10">Nov 10</time></li><li><b>12</b><time datetime="2026-11-17">Nov 17</time></li><li><b>13</b><time datetime="2026-11-24">Nov 24</time></li></ol>
-        <a class="lhead__link" href="admin.html#scheduler">Scheduler: how the presentation days were assigned<svg class="ico arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg></a>
-      </div>
-      <div class="sheet__media"><a class="sheet__img sheet__img--shot" href="admin.html#scheduler" tabindex="-1" aria-hidden="true"><img src="assets/img/shots/scheduler.jpg" width="800" height="690" loading="lazy" decoding="async" alt=""></a></div>
-    </div>
-  </article>
-</li></ol>
-</div></section>
-<section class="layer-sec" id="demos" aria-labelledby="demos-h"><div class="wrap">
-  <header class="lhead"><span class="lhead__idx" aria-hidden="true">03</span><div class="lhead__main"><h2 class="lhead__t" id="demos-h">The demos used in class</h2><p class="lhead__note">14 demos <span aria-hidden="true">&middot;</span> 8 live websites <span aria-hidden="true">&middot;</span> 4 Colab notebooks</p></div><p class="lhead__aside">Each line says what the demo teaches. Open one directly, preview it here, or see it next to the slide where it was used.</p></header>
-  <ul class="tiles"><li class="tile tile--slide rv" style="--c:0">
-  <div class="tile__pic"><img src="slides/01/t/060.webp" alt="" width="384" height="216" loading="lazy" decoding="async"></div>
-  <div class="tile__body">
-    <div class="tile__top"><span class="tag tag--notebook">Notebook</span></div>
-    <h3 class="tile__t"><a href="https://colab.research.google.com/github/nathanReitinger/cs-and-law/blob/main/notebooks/01-peek-inside.ipynb" target="_blank" rel="noopener">Peek inside <code>print("hi")</code><svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></h3>
-    <p class="tile__d">One line of Python, taken down the stack: source code, bytes, bits, and instructions.</p>
-    <p class="tile__where"><a href="classes/01.html#s60">Lecture 1, slides 57&ndash;62</a></p>
   </div>
-</li><li class="tile tile--slide rv" style="--c:1">
-  <div class="tile__pic"><img src="slides/02/t/013.webp" alt="" width="384" height="216" loading="lazy" decoding="async"></div>
-  <div class="tile__body">
-    <div class="tile__top"><span class="tag tag--notebook">Notebook</span></div>
-    <h3 class="tile__t"><a href="https://colab.research.google.com/drive/18Y2O1fqZEeNZWStJpNscy-ez6nZQ81KQ?usp=sharing" target="_blank" rel="noopener">Data Basics<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></h3>
-    <p class="tile__d">The pieces of a program (types, variables, if-statements) that the COMPAS section builds on.</p>
-    <p class="tile__where"><a href="classes/02.html#s13">Lecture 2, slide 13</a></p>
-  </div>
-</li><li class="tile rv" style="--c:2">
-  <div class="tile__pic"><img src="assets/img/shots/pass-the-ball.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></div>
-  <div class="tile__body">
-    <div class="tile__top"><span class="tag tag--demo">Demo</span><button class="tile__pv" type="button" data-pop="{&quot;t&quot;:&quot;Pass-the-Ball&quot;,&quot;k&quot;:&quot;Demo&quot;,&quot;src&quot;:&quot;demos/pass-the-ball/?embed=1&quot;,&quot;open&quot;:&quot;demos/pass-the-ball/&quot;}" aria-label="Preview Pass-the-Ball">Preview</button></div>
-    <h3 class="tile__t"><a href="demos/pass-the-ball/">Pass-the-Ball<svg class="ico arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg></a></h3>
-    <p class="tile__d">A program that is fair by its own checks, and whether the game was discriminatory anyway.</p>
-    <p class="tile__where"><a href="classes/02.html#s14">Lecture 2, slides 14 and 50&ndash;53</a></p>
-  </div>
-</li><li class="tile tile--slide rv" style="--c:3">
-  <div class="tile__pic"><img src="slides/03/t/007.webp" alt="" width="384" height="216" loading="lazy" decoding="async"></div>
-  <div class="tile__body">
-    <div class="tile__top"><span class="tag tag--notebook">Notebook</span></div>
-    <h3 class="tile__t"><a href="https://colab.research.google.com/drive/1pU8LvI8VoyaepEmPottVHWQZr53QzOrJ?usp=sharing" target="_blank" rel="noopener">DBMS<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></h3>
-    <p class="tile__d">Querying a database with SQL, and how a join re-identifies an &ldquo;anonymous&rdquo; survey.</p>
-    <p class="tile__where"><a href="classes/03.html#s7">Lecture 3, slides 7 and 22</a></p>
-  </div>
-</li><li class="tile rv" style="--c:0">
-  <div class="tile__pic"><img src="assets/img/shots/hello-localhost.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></div>
-  <div class="tile__body">
-    <div class="tile__top"><span class="tag tag--demo">Demo</span><button class="tile__pv" type="button" data-pop="{&quot;t&quot;:&quot;Hello, localhost (Wireshark replay)&quot;,&quot;k&quot;:&quot;Demo&quot;,&quot;src&quot;:&quot;demos/hello-localhost/?embed=1&quot;,&quot;open&quot;:&quot;demos/hello-localhost/&quot;}" aria-label="Preview Hello, localhost (Wireshark replay)">Preview</button></div>
-    <h3 class="tile__t"><a href="demos/hello-localhost/">Hello, localhost<svg class="ico arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg></a></h3>
-    <p class="tile__d">One page load, packet by packet: the handshake, the request, and the response.</p>
-    <p class="tile__where"><a href="classes/04.html#s16">Lecture 4, slides 13&ndash;34</a></p>
-  </div>
-</li><li class="tile rv" style="--c:1">
-  <div class="tile__pic"><img src="assets/img/shots/pizza.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></div>
-  <div class="tile__body">
-    <div class="tile__top"><span class="tag tag--site">Live site</span><button class="tile__pv" type="button" data-pop="{&quot;t&quot;:&quot;Pizza poll (Section 230)&quot;,&quot;k&quot;:&quot;Live site&quot;,&quot;src&quot;:&quot;https://pizza-poll.nathan-reitinger.workers.dev&quot;,&quot;open&quot;:&quot;https://pizza-poll.nathan-reitinger.workers.dev&quot;}" aria-label="Preview Pizza poll (Section 230)">Preview</button></div>
-    <h3 class="tile__t"><a href="https://pizza-poll.nathan-reitinger.workers.dev" target="_blank" rel="noopener">Pizza poll<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></h3>
-    <p class="tile__d">Four versions of one poll, each tied to a Section 230 holding about platform design.</p>
-    <p class="tile__where"><a href="classes/04.html#s55">Lecture 4, slide 55</a></p>
-  </div>
-</li><li class="tile rv" style="--c:2">
-  <div class="tile__pic"><img src="assets/img/shots/panopti.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></div>
-  <div class="tile__body">
-    <div class="tile__top"><span class="tag tag--site">Live site</span><button class="tile__pv" type="button" data-pop="{&quot;t&quot;:&quot;Panopti (GDPR demo)&quot;,&quot;k&quot;:&quot;Live site&quot;,&quot;src&quot;:&quot;https://panopti.nathan-reitinger.workers.dev&quot;,&quot;open&quot;:&quot;https://panopti.nathan-reitinger.workers.dev&quot;}" aria-label="Preview Panopti (GDPR demo)">Preview</button></div>
-    <h3 class="tile__t"><a href="https://panopti.nathan-reitinger.workers.dev" target="_blank" rel="noopener">Panopti<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></h3>
-    <p class="tile__d">One store, two waves of privacy law: notice and choice, then GDPR rights.</p>
-    <p class="tile__where"><a href="classes/05.html#s63">Lecture 5, slides 63&ndash;68</a></p>
-  </div>
-</li><li class="tile rv" style="--c:3">
-  <div class="tile__pic"><img src="assets/img/shots/ml-lab.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></div>
-  <div class="tile__body">
-    <div class="tile__top"><span class="tag tag--site">Live site</span><button class="tile__pv" type="button" data-pop="{&quot;t&quot;:&quot;Group Python lab&quot;,&quot;k&quot;:&quot;Live site&quot;,&quot;src&quot;:&quot;https://python-lab.nathan-reitinger.workers.dev&quot;,&quot;open&quot;:&quot;https://python-lab.nathan-reitinger.workers.dev&quot;}" aria-label="Preview Group Python lab">Preview</button></div>
-    <h3 class="tile__t"><a href="https://python-lab.nathan-reitinger.workers.dev" target="_blank" rel="noopener">Group Python lab<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></h3>
-    <p class="tile__d">One problem solved three ways: a table, a neuron set by hand, and a neuron that learns.</p>
-    <p class="tile__where"><a href="classes/06.html#s38">Lecture 6, slides 38&ndash;43</a></p>
-  </div>
-</li><li class="tile rv" style="--c:0">
-  <div class="tile__pic"><img src="assets/img/shots/simsim.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></div>
-  <div class="tile__body">
-    <div class="tile__top"><span class="tag tag--site">Live site</span><button class="tile__pv" type="button" data-pop="{&quot;t&quot;:&quot;simsim (image similarity)&quot;,&quot;k&quot;:&quot;Live site&quot;,&quot;src&quot;:&quot;https://nathanreitinger.github.io/simsim/&quot;,&quot;open&quot;:&quot;https://nathanreitinger.github.io/simsim/&quot;}" aria-label="Preview simsim (image similarity)">Preview</button></div>
-    <h3 class="tile__t"><a href="https://nathanreitinger.github.io/simsim/" target="_blank" rel="noopener">simsim<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></h3>
-    <p class="tile__d">Ways to tell whether one image copies another without a person looking at them.</p>
-    <p class="tile__where"><a href="classes/07.html#also">Lecture 7, week 7 folder</a></p>
-  </div>
-</li><li class="tile rv" style="--c:1">
-  <div class="tile__pic"><img src="assets/img/shots/gandalf.jpg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
-  <div class="tile__body">
-    <div class="tile__top"><span class="tag tag--site">Live site</span><button class="tile__pv" type="button" data-pop="{&quot;t&quot;:&quot;Gandalf (prompt injection)&quot;,&quot;k&quot;:&quot;Live site&quot;,&quot;src&quot;:&quot;https://gandalf.nathan-reitinger.workers.dev&quot;,&quot;open&quot;:&quot;https://gandalf.nathan-reitinger.workers.dev&quot;}" aria-label="Preview Gandalf (prompt injection)">Preview</button></div>
-    <h3 class="tile__t"><a href="https://gandalf.nathan-reitinger.workers.dev" target="_blank" rel="noopener">Gandalf<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></h3>
-    <p class="tile__d">A model keeps a secret behind guardrails, and players try to get it out.</p>
-    <p class="tile__where"><a href="classes/07.html#also">Lecture 7, week 7 folder</a></p>
-  </div>
-</li><li class="tile tile--slide rv" style="--c:2">
-  <div class="tile__pic"><img src="slides/08/t/009.webp" alt="" width="384" height="216" loading="lazy" decoding="async"></div>
-  <div class="tile__body">
-    <div class="tile__top"><span class="tag tag--notebook">Notebook</span></div>
-    <h3 class="tile__t"><a href="https://colab.research.google.com/drive/1tniWGcrrxqIcBOLw0FdOmnI3Jw_VCZDL#scrollTo=RX8pwJxtY1rr" target="_blank" rel="noopener">Encryption<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></h3>
-    <p class="tile__d">How encryption works, before the going-dark debate and the Fifth Amendment.</p>
-    <p class="tile__where"><a href="classes/08.html#s9">Lecture 8, slide 9</a></p>
-  </div>
-</li><li class="tile rv" style="--c:3">
-  <div class="tile__pic"><img src="assets/img/shots/dialin-1986.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></div>
-  <div class="tile__body">
-    <div class="tile__top"><span class="tag tag--site">Live site</span><button class="tile__pv" type="button" data-pop="{&quot;t&quot;:&quot;Dial-In 1986&quot;,&quot;k&quot;:&quot;Live site&quot;,&quot;src&quot;:&quot;https://nathanreitinger.github.io/dialin-1986/&quot;,&quot;open&quot;:&quot;https://nathanreitinger.github.io/dialin-1986/&quot;}" aria-label="Preview Dial-In 1986">Preview</button></div>
-    <h3 class="tile__t"><a href="https://nathanreitinger.github.io/dialin-1986/" target="_blank" rel="noopener">Dial-In 1986<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></h3>
-    <p class="tile__d">What getting into a computer looked like in 1986, the year of the CFAA.</p>
-    <p class="tile__where"><a href="classes/09.html#s4">Lecture 9, slide 4</a></p>
-  </div>
-</li><li class="tile tile--wide rv" style="--c:0">
-  <div class="tile__pic"><img src="assets/img/shots/smash.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></div>
-  <div class="tile__body">
-    <div class="tile__top"><span class="tag tag--site">Live site</span><button class="tile__pv" type="button" data-pop="{&quot;t&quot;:&quot;Stack Smash Stepper&quot;,&quot;k&quot;:&quot;Live site&quot;,&quot;src&quot;:&quot;https://nathanreitinger.github.io/smash/&quot;,&quot;open&quot;:&quot;https://nathanreitinger.github.io/smash/&quot;}" aria-label="Preview Stack Smash Stepper">Preview</button></div>
-    <h3 class="tile__t"><a href="https://nathanreitinger.github.io/smash/" target="_blank" rel="noopener">Stack Smash Stepper<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></h3>
-    <p class="tile__d">A buffer overflow, step by step, before asking whether it is hacking under the CFAA.</p>
-    <p class="tile__where"><a href="classes/09.html#s18">Lecture 9, slides 17&ndash;21</a></p>
-  </div>
-</li><li class="tile tile--wide rv" style="--c:1">
-  <div class="tile__pic"><img src="assets/img/shots/is-this-hacking.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></div>
-  <div class="tile__body">
-    <div class="tile__top"><span class="tag tag--site">Live site</span><button class="tile__pv" type="button" data-pop="{&quot;t&quot;:&quot;Is it a hack? (class poll)&quot;,&quot;k&quot;:&quot;Live site&quot;,&quot;src&quot;:&quot;https://is-this-hacking.nathan-reitinger.workers.dev&quot;,&quot;open&quot;:&quot;https://is-this-hacking.nathan-reitinger.workers.dev&quot;}" aria-label="Preview Is it a hack? (class poll)">Preview</button></div>
-    <h3 class="tile__t"><a href="https://is-this-hacking.nathan-reitinger.workers.dev" target="_blank" rel="noopener">Is it a hack? (class poll)<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></h3>
-    <p class="tile__d">Where the class draws the line on hacking, scenario by scenario, before <i>Van Buren</i>.</p>
-    <p class="tile__where"><a href="classes/09.html#s22">Lecture 9, slides 22 and 59</a></p>
-  </div>
-</li></ul>
-  <a class="more more--wide" href="demos/"><span>All demos, with what each teaches and how it was used</span><svg class="ico arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg></a>
-</div></section>
+</section>
 </main>
 <footer class="foot"><div class="wrap">
-  <div class="tblock">
-    <div class="tb tb--id"><a class="logo logo--lg" href="./" aria-label="CS&amp;Law, home"><svg class="logo__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="lm lm1" d="M12 13.5 22 18.5 12 23.5 2 18.5Z"/><path class="lm" d="M12 7.75 22 12.75 12 17.75 2 12.75Z"/><path class="lm lm3" d="M12 2 22 7 12 12 2 7Z"/></svg><span class="logo__w" aria-hidden="true">CS<span class="logo__amp">&amp;</span>Law</span></a><div class="tb__about">
-      <p><b>Computer Science and the Law</b> (BUSCOM 615), Northwestern Pritzker School of Law, Fall 2026.</p>
-      <p>Course created, designed, and taught by <a href="https://www.law.northwestern.edu/faculty/profiles/nathanreitinger/" target="_blank" rel="noopener">Nathan Reitinger</a>.</p>
-    </div></div>
-    <nav class="tb" aria-label="Lectures"><p class="tb__h">Lectures</p><ul class="tb__l tb__l--lec"><li><a href="classes/01.html"><span class="fn">01</span>Law on law</a></li><li><a href="classes/02.html"><span class="fn">02</span>Data/privacy (a)</a></li><li><a href="classes/03.html"><span class="fn">03</span>Data/privacy (b)</a></li><li><a href="classes/04.html"><span class="fn">04</span>Internet (a)</a></li><li><a href="classes/05.html"><span class="fn">05</span>Internet (b)</a></li><li><a href="classes/06.html"><span class="fn">06</span>Machine Learning (a)</a></li><li><a href="classes/07.html"><span class="fn">07</span>Machine Learning (b)</a></li><li><a href="classes/08.html"><span class="fn">08</span>Security (a)</a></li><li><a href="classes/09.html"><span class="fn">09</span>Security (b)</a></li></ul></nav>
-    <nav class="tb" aria-label="This site"><p class="tb__h">This site</p><ul class="tb__l"><li><a href="syllabus.html">Syllabus</a></li><li><a href="index.html#lectures">Lectures</a></li><li><a href="demos/">All demos</a></li><li><a href="admin.html">Admin</a></li><li><a href="https://github.com/nathanReitinger/cs-and-law" target="_blank" rel="noopener"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 .2a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 .2Z"/></svg>Source on GitHub<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></li></ul></nav>
-    <div class="tb"><p class="tb__h">Demo source code</p><ul class="tb__l"><li><a href="https://github.com/nathanReitinger/roommates.com-demo" target="_blank" rel="noopener">Pizza poll<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></li><li><a href="https://github.com/nathanReitinger/privacyWaves" target="_blank" rel="noopener">Panopti<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></li><li><a href="https://github.com/nathanReitinger/ML-basics-groupCoding" target="_blank" rel="noopener">Group Python lab<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></li><li><a href="https://github.com/nathanReitinger/simsim" target="_blank" rel="noopener">simsim<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></li><li><a href="https://github.com/nathanReitinger/gandalf" target="_blank" rel="noopener">Gandalf<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></li><li><a href="https://github.com/nathanReitinger/dialin-1986" target="_blank" rel="noopener">Dial-In 1986<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></li><li><a href="https://github.com/nathanReitinger/smash" target="_blank" rel="noopener">Stack Smash Stepper<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></li><li><a href="https://github.com/nathanReitinger/cs-and-law/tree/main/hosted" target="_blank" rel="noopener">The hosted classroom apps<svg class="ico ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a></li></ul></div>
-    <div class="tb tb--base"><span>&copy; 2026 Nathan Reitinger</span><span>No analytics or trackers</span><span>Set in Instrument Serif, Geist, and JetBrains Mono</span></div>
+  <div class="foot__in">
+    <p class="foot__id"><b>Computer Science and the Law</b> (BUSCOM 615), Northwestern Pritzker School of Law. Course created, designed, and taught by <a class="ul" href="https://www.law.northwestern.edu/faculty/profiles/nathanreitinger/" target="_blank" rel="noopener">Nathan Reitinger</a>.</p>
+    <nav class="foot__nav" aria-label="This site"><a href="syllabus.html">Syllabus</a><a href="index.html#lectures">Lectures</a><a href="demos/">All demos</a><a href="admin.html">Admin</a><a class="ext" href="https://github.com/nathanReitinger/cs-and-law" target="_blank" rel="noopener">Source on GitHub</a></nav>
   </div>
+  <div class="foot__lists">
+    <nav class="foot__list" aria-label="Lectures"><p class="foot__h">Lectures</p><ol class="foot__l foot__l--lec"><li><a href="classes/01.html"><span class="nums">1</span>Law on law</a></li><li><a href="classes/02.html"><span class="nums">2</span>Data/privacy (a)</a></li><li><a href="classes/03.html"><span class="nums">3</span>Data/privacy (b)</a></li><li><a href="classes/04.html"><span class="nums">4</span>Internet (a)</a></li><li><a href="classes/05.html"><span class="nums">5</span>Internet (b)</a></li><li><a href="classes/06.html"><span class="nums">6</span>Machine Learning (a)</a></li><li><a href="classes/07.html"><span class="nums">7</span>Machine Learning (b)</a></li><li><a href="classes/08.html"><span class="nums">8</span>Security (a)</a></li><li><a href="classes/09.html"><span class="nums">9</span>Security (b)</a></li></ol></nav>
+    <div class="foot__list"><p class="foot__h">Demo source code</p><ul class="foot__l"><li><a class="ext" href="https://github.com/nathanReitinger/roommates.com-demo" target="_blank" rel="noopener">Pizza poll</a></li><li><a class="ext" href="https://github.com/nathanReitinger/privacyWaves" target="_blank" rel="noopener">Panopti</a></li><li><a class="ext" href="https://github.com/nathanReitinger/ML-basics-groupCoding" target="_blank" rel="noopener">Group Python lab</a></li><li><a class="ext" href="https://github.com/nathanReitinger/simsim" target="_blank" rel="noopener">simsim</a></li><li><a class="ext" href="https://github.com/nathanReitinger/gandalf" target="_blank" rel="noopener">Gandalf</a></li><li><a class="ext" href="https://github.com/nathanReitinger/dialin-1986" target="_blank" rel="noopener">Dial-In 1986</a></li><li><a class="ext" href="https://github.com/nathanReitinger/smash" target="_blank" rel="noopener">Stack Smash Stepper</a></li><li><a class="ext" href="https://github.com/nathanReitinger/cs-and-law/tree/main/hosted" target="_blank" rel="noopener">The hosted classroom apps</a></li></ul></div>
+  </div>
+  <p class="foot__base"><span>&copy; 2026 Nathan Reitinger</span><span>No analytics or trackers</span><span>Set in Geist and JetBrains Mono</span></p>
 </div></footer>
-<script src="assets/js/site.js?v=9471cfe2" defer></script>
+<script src="assets/js/site.js?v=a3e6ed67" defer></script>
 </body>
 </html>

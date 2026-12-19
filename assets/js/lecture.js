@@ -14,15 +14,20 @@
   var secEl = document.getElementById("vw-sec");
   var stage = document.getElementById("vw-stage");
   var fullBtn = document.getElementById("vw-full");
+  var omitEl = document.getElementById("vw-omit");
   var thumbs = Array.prototype.slice.call(strip.querySelectorAll(".th"));
-  var chips = Array.prototype.slice.call(root.querySelectorAll(".vw-chips .chip"));
+  var groups = Array.prototype.slice.call(strip.querySelectorAll(".fs-g"));
+  var secBtns = Array.prototype.slice.call(document.querySelectorAll(".secs__b"));
+  var secList = document.querySelector(".secs__l");
   var stepBtns = Array.prototype.slice.call(root.querySelectorAll("[data-step]"));
-  var chipBar = root.querySelector(".vw-top");
   var stepHtml = stepBtns.map(function (b) { return b.innerHTML; });
+  var omit = {};
+  (D.omit || []).forEach(function (n) { omit[n] = true; });
+  var ARROW_R = ' <span aria-hidden="true">&rarr;</span>', ARROW_L = '<span aria-hidden="true">&larr;</span> ';
   function jumpLabel(L, forward) {
     if (!L) return "";
-    if (forward) return L.n ? "Lecture " + L.n + " &rarr;" : "Presentations &rarr;";
-    return "&larr; Lecture " + L.n;
+    if (forward) return (L.n ? "Lecture " + L.n : "Presentations") + ARROW_R;
+    return ARROW_L + "Lecture " + L.n;
   }
 
   function esc(s) { return window.CSLaw ? window.CSLaw.esc(s) : String(s); }
@@ -73,6 +78,7 @@
 
   function renderHot(n) {
     hot.innerHTML = "";
+    if (omit[n]) return;
     D.slides[n - 1].h.forEach(function (h) {
       var L = D.links[h[4]];
       var wp = L.x ? workingPop(L) : null;
@@ -110,7 +116,7 @@
 
   function renderPanel(n) {
     var s = D.slides[n - 1];
-    var out = ['<div class="pn-head"><span class="pn-n">Slide ' + n + " <small>of " + N + '</small></span><span class="pn-sec">' + esc(sectionAt(n)) + "</span></div>"];
+    var out = ['<div class="pn-head"><span>Slide <b>' + n + "</b> of " + N + "</span><span>" + esc(sectionAt(n)) + "</span></div>"];
     panel.innerHTML = out.join("");
     var ids = D.items[String(n)] || [];
     ids.forEach(function (id) {
@@ -128,32 +134,32 @@
     var more = [];
     moved.forEach(function (i) {
       var L = D.links[i];
-      more.push('<p class="pn-h">Now its own website</p><p class="pn-moved">The app on this slide now runs as its own website.</p><p><a class="btn btn--sm btn--accent" href="' + esc(L.w) + '">Open ' + esc(L.wt) + ' &rarr;</a></p>');
+      more.push('<div class="pn-links"><p class="pn-h">Now its own website</p><p class="pn-moved">The app on this slide now runs as its own website.</p><p><a class="btn btn--sm btn--accent" href="' + esc(L.w) + '">Open ' + esc(L.wt) + ARROW_R + "</a></p></div>");
     });
     if (links.length) {
-      more.push('<p class="pn-h">Links on this slide</p><ul class="pn-links">' + links.map(function (i) {
+      more.push('<div class="pn-links"><p class="pn-h">Links on this slide</p><ul>' + links.map(function (i) {
         var L = D.links[i];
-        return '<li><a href="' + esc(L.u) + '" target="_blank" rel="noopener">' + L.label + ' <span class="ext" aria-hidden="true">&nearr;</span></a><span class="h">' + esc(bare(L.u)) + "</span></li>";
-      }).join("") + "</ul>");
+        return '<li><a class="ul ext" href="' + esc(L.u) + '" target="_blank" rel="noopener">' + L.label + "</a><small>" + esc(bare(L.u)) + "</small></li>";
+      }).join("") + "</ul></div>");
     }
     if (yts.length) {
       yts.sort(function (a, b) { return D.links[a].t - D.links[b].t; });
-      more.push('<p class="pn-h">Points in the talk linked from this slide</p><ul class="pn-yt">' + yts.map(function (i) {
+      more.push('<div class="pn-links pn-yt"><p class="pn-h">Points in the talk linked from this slide</p><ul>' + yts.map(function (i) {
         var L = D.links[i];
-        return '<li><a href="' + esc(L.u) + '" target="_blank" rel="noopener" title="Open on YouTube at ' + mmss(L.t) + '">' + mmss(L.t) + '</a><button type="button" data-yt="' + i + '" title="Play here">' + L.label + "</button></li>";
-      }).join("") + '</ul><p class="micro muted" style="margin-top:8px">A time opens YouTube; a title plays the talk here.</p>');
+        return '<li><a class="ul" href="' + esc(L.u) + '" target="_blank" rel="noopener" title="Open on YouTube at ' + mmss(L.t) + '">' + mmss(L.t) + '</a><button type="button" data-yt="' + i + '" title="Play here">' + L.label + "</button></li>";
+      }).join("") + '</ul><p class="pn-tip">A time opens YouTube; a title plays the talk here.</p></div>');
     }
     if (n === N && D.next) {
       more.push('<div class="pn-end"><p class="pn-h">End of lecture ' + D.n + '</p><p><a class="btn btn--accent" href="' + esc(D.next.href) + '">' +
-        (D.next.n ? "Next: Lecture " + D.next.n + ", " + esc(D.next.t) : "Next: " + esc(D.next.t)) + ' &rarr;</a></p></div>');
+        (D.next.n ? "Next: Lecture " + D.next.n + ", " + esc(D.next.t) : "Next: " + esc(D.next.t)) + ARROW_R + "</a></p></div>");
     }
     if (n === 1 && D.prev) {
-      more.push('<p class="pn-back"><a href="' + esc(D.prev.href) + '">&larr; Back to the end of lecture ' + D.prev.n + ", " + esc(D.prev.t) + "</a></p>");
+      more.push('<p class="pn-back"><a class="ul" href="' + esc(D.prev.href) + '">' + ARROW_L + "Back to the end of lecture " + D.prev.n + ", " + esc(D.prev.t) + "</a></p>");
     }
     if (!ids.length && !links.length && !yts.length && !moved.length && n !== N) {
       var nx = nextItem(n);
       more.push('<p class="pn-empty">No links or demos on this slide.</p>' +
-        (nx ? '<p class="pn-next"><button type="button" class="btn btn--sm" data-go="' + nx.s + '">Next demo: ' + esc(nx.t) + ", slide " + nx.s + " &rarr;</button></p>" : ""));
+        (nx ? '<p class="pn-next"><button type="button" class="btn btn--sm" data-go="' + nx.s + '">Next demo: ' + esc(nx.t) + ", slide " + nx.s + ARROW_R + "</button></p>" : ""));
     }
     if (more.length) panel.insertAdjacentHTML("beforeend", more.join(""));
     panel.scrollTop = 0;
@@ -161,17 +167,18 @@
 
   function scrollWithin(box, el, jump) {
     if (!box || !el) return;
-    var item = el.parentNode, how = jump ? "instant" : "smooth";
-    if (box.scrollHeight > box.clientHeight + 2) {
-      box.scrollTo({ top: item.offsetTop - box.clientHeight / 2 + item.offsetHeight / 2, behavior: how });
-    } else if (box.scrollWidth > box.clientWidth + 2) {
-      box.scrollTo({ left: item.offsetLeft - box.clientWidth / 2 + item.offsetWidth / 2, behavior: how });
+    var how = jump ? "instant" : "smooth";
+    var b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (box.scrollWidth > box.clientWidth + 2) {
+      box.scrollTo({ left: box.scrollLeft + (r.left + r.width / 2) - (b.left + b.width / 2), behavior: how });
+    } else if (box.scrollHeight > box.clientHeight + 2) {
+      box.scrollTo({ top: box.scrollTop + (r.top + r.height / 2) - (b.top + b.height / 2), behavior: how });
     }
   }
 
   var preloaded = {};
   function preload(n) {
-    if (n < 1 || n > N || preloaded[n]) return;
+    if (n < 1 || n > N || preloaded[n] || omit[n]) return;
     preloaded[n] = true;
     var im = new Image();
     im.src = src(n);
@@ -182,8 +189,17 @@
     n = Math.max(1, Math.min(N, parseInt(n, 10) || 1));
     if (n === cur && !opts.force) return;
     cur = n;
-    img.src = src(n);
-    img.alt = D.slides[n - 1].a || "Slide " + n;
+    if (omit[n]) {
+      img.removeAttribute("src");
+      img.alt = "";
+      img.hidden = true;
+      if (omitEl) omitEl.hidden = false;
+    } else {
+      img.hidden = false;
+      if (omitEl) omitEl.hidden = true;
+      img.src = src(n);
+      img.alt = D.slides[n - 1].a || "Slide " + n;
+    }
     renderHot(n);
     renderPanel(n);
     thumbs.forEach(function (t, i) {
@@ -193,11 +209,18 @@
     });
     scrollWithin(strip, thumbs[n - 1], opts.force);
     var si = sectionIndex(n);
-    chips.forEach(function (c, i) {
-      c.classList.toggle("is-cur", i === si);
-      if (i === si && chipBar && chipBar.scrollWidth > chipBar.clientWidth) {
-        chipBar.scrollTo({ left: c.offsetLeft - chipBar.clientWidth / 2 + c.offsetWidth / 2, behavior: opts.force ? "instant" : "smooth" });
-      }
+    secBtns.forEach(function (c, i) {
+      if (i === si) {
+        if (c.getAttribute("aria-current") !== "true") {
+          c.setAttribute("aria-current", "true");
+          if (secList && secList.scrollWidth > secList.clientWidth + 2) scrollWithin(secList, c, opts.force);
+        }
+      } else c.removeAttribute("aria-current");
+    });
+    var gi = sectionIndex(n) + (groups.length > D.sections.length ? 1 : 0);
+    groups.forEach(function (g, i) {
+      var p = g.firstElementChild;
+      if (p) p.classList.toggle("is-on", i === gi);
     });
     input.value = n;
     secEl.textContent = sectionAt(n);
@@ -207,9 +230,8 @@
       var atEdge = (d < 0 && n === 1) || (d > 0 && n === N);
       b.disabled = atEdge && !target;
       b.classList.toggle("is-jump", !!target);
-      if (b.classList.contains("vw-nav")) {
-        b.setAttribute("aria-label", target ? (d > 0 ? "Next: " : "Previous: ") + (target.n ? "lecture " + target.n + ", " : "") + target.t : (d > 0 ? "Next slide" : "Previous slide"));
-        b.title = target ? b.getAttribute("aria-label") : "";
+      if (b.classList.contains("vw-hit")) {
+        b.title = target ? (d > 0 ? "Next: " : "Previous: ") + (target.n ? "lecture " + target.n + ", " : "") + target.t : "";
       } else {
         b.innerHTML = target ? jumpLabel(target, d > 0) : stepHtml[i];
       }

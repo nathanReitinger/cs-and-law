@@ -566,25 +566,38 @@ del _pkg
       writeTo(term, "\u2500\u2500 " + parts.join("   ") + "\n", "rule");
     }
 
-    var editor = CodeMirror.fromTextArea(opts.textarea, {
-      mode: "python",
-      lineNumbers: true,
-      indentUnit: 4,
-      tabSize: 4,
-      indentWithTabs: false,
-      matchBrackets: true,
-      autoCloseBrackets: true,
-      lineWrapping: false,
-      extraKeys: {
-        "Ctrl-Enter": function () { run(); },
-        "Cmd-Enter": function () { run(); },
-        Tab: function (cm) {
-          if (cm.somethingSelected()) cm.execCommand("indentMore");
-          else cm.replaceSelection("    ", "end");
-        },
-        "Shift-Tab": function (cm) { cm.execCommand("indentLess"); }
+    var editor = null;
+    if (window.CodeMirror) {
+      editor = CodeMirror.fromTextArea(opts.textarea, {
+        mode: "python",
+        lineNumbers: true,
+        indentUnit: 4,
+        tabSize: 4,
+        indentWithTabs: false,
+        matchBrackets: true,
+        autoCloseBrackets: true,
+        lineWrapping: false,
+        extraKeys: {
+          "Ctrl-Enter": function () { run(); },
+          "Cmd-Enter": function () { run(); },
+          Tab: function (cm) {
+            if (cm.somethingSelected()) cm.execCommand("indentMore");
+            else cm.replaceSelection("    ", "end");
+          },
+          "Shift-Tab": function (cm) { cm.execCommand("indentLess"); }
+        }
+      });
+      if (!styled(editor)) {
+        editor.toTextArea();
+        editor = null;
       }
-    });
+    }
+    // Hosted copy: CodeMirror comes from cdnjs. Without it (or without its
+    // stylesheet) the code goes in the plain text box instead.
+    if (!editor) {
+      editor = plainEditor(opts.textarea);
+      meta("The code editor did not load, so this is a plain text box. Everything else works as usual.");
+    }
 
     /* ---------------------------------------------------------------
        boot
@@ -831,6 +844,83 @@ del _pkg
         editor.scrollTo(scroll.left, scroll.top);
       }
     };
+  }
+
+  /* ------------------------------------------------------------------
+     hosted copy: the editor when CodeMirror did not load
+     ------------------------------------------------------------------ */
+
+  /* CodeMirror's stylesheet makes its scroller scroll; without the
+     stylesheet the editor is unusable even though the script ran. */
+  function styled(cm) {
+    try {
+      var scroller = cm.getWrapperElement().querySelector(".CodeMirror-scroll");
+      return !!scroller && getComputedStyle(scroller).overflowY === "scroll";
+    } catch (ignored) {
+      return true;
+    }
+  }
+
+  /* The page's own <textarea>, answering the few CodeMirror calls the lab
+     and the demo view make (getValue, setValue, on("change"), focus,
+     refresh, getScrollInfo, scrollTo), so Run, autosave and live editing
+     work without CodeMirror. Tab indents by four spaces, as it does in
+     CodeMirror. */
+  function plainEditor(textarea) {
+    var handlers = [];
+    var api = null;
+
+    textarea.classList.add("plain-editor");
+    textarea.setAttribute("wrap", "off");
+    textarea.setAttribute("spellcheck", "false");
+    textarea.setAttribute("autocapitalize", "off");
+    textarea.setAttribute("autocomplete", "off");
+    textarea.setAttribute("aria-label", "Code");
+
+    function changed(origin) {
+      for (var i = 0; i < handlers.length; i++) handlers[i](api, { origin: origin });
+    }
+
+    textarea.addEventListener("input", function () { changed("+input"); });
+    textarea.addEventListener("keydown", function (e) {
+      if (e.key !== "Tab" || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+      e.preventDefault();
+      var done = false;
+      try { done = document.execCommand("insertText", false, "    "); } catch (ignored) {}
+      if (!done) {
+        textarea.setRangeText("    ", textarea.selectionStart, textarea.selectionEnd, "end");
+        textarea.dispatchEvent(new Event("input"));
+      }
+    });
+
+    api = {
+      plain: true,
+      textarea: textarea,
+      getValue: function () { return textarea.value; },
+      setValue: function (value, origin) {
+        var top = textarea.scrollTop;
+        var left = textarea.scrollLeft;
+        textarea.value = value;
+        textarea.scrollTop = top;
+        textarea.scrollLeft = left;
+        changed(origin || "setValue");
+      },
+      on: function (type, fn) {
+        if (type === "change") handlers.push(fn);
+      },
+      off: function (type, fn) {
+        var i = handlers.indexOf(fn);
+        if (type === "change" && i >= 0) handlers.splice(i, 1);
+      },
+      focus: function () { textarea.focus(); },
+      refresh: function () {},
+      getScrollInfo: function () { return { left: textarea.scrollLeft, top: textarea.scrollTop }; },
+      scrollTo: function (left, top) {
+        textarea.scrollLeft = left;
+        textarea.scrollTop = top;
+      }
+    };
+    return api;
   }
 
   /* ------------------------------------------------------------------

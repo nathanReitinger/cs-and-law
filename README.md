@@ -33,9 +33,11 @@ In class, the pizza poll, Panopti, the Group Python lab, and the class poll were
 | Group Python lab | 6 | https://python-lab.nathan-reitinger.workers.dev | `hosted/python-lab` | [ML-basics-groupCoding](https://github.com/nathanReitinger/ML-basics-groupCoding) | Yes |
 | Is it a hack? (class poll) | 9 | https://is-this-hacking.nathan-reitinger.workers.dev | `hosted/is-this-hacking` | — | Yes |
 
-**Class sessions.** The pizza poll, the Group Python lab, and the class poll have class sessions. The instructor opens the site, presses **Start a class session** in the bar at the bottom of the page, and shares the session's link, five-character code, or QR code with the class. Each session is a separate copy of the app, and the person who started it gets the instructor view. Without a session, everyone shares the public copy, which is emptied every day at 09:00 UTC. A class session is deleted 30 days after it was last used. Panopti gives each visitor a separate copy.
+**Class sessions.** The pizza poll, the Group Python lab, and the class poll have class sessions. The instructor opens the site, presses **Start a class session** in the bar at the bottom of the page, and shares the session's link, five-character code, or QR code with the class. Each session is a separate copy of the app, and the person who started it gets the instructor view. Without a session, everyone shares the public copy, which is emptied every day at 09:00 UTC. A class session is deleted a year after it was last used, or when its instructor deletes it from the bar. Panopti gives each visitor a separate copy.
 
-`hosted/_shared/` holds the session code the three apps share (`rooms.js`) and the session bar (`public/_session/bar.js`). Each app's folder has a README that lists what changed from the version used in class and how to deploy it. Deploying needs a Cloudflare account; the free plan is enough. For example:
+**Pages left open.** A page nobody uses stops refreshing: after 30 minutes without mouse movement, a click, a key press, a mouse-wheel scroll, or a touch, or after 2 minutes in a hidden tab, it waits until someone uses it again. The four apps share Cloudflare's free daily allowance (100,000 requests) with each other, so a forgotten tab must not use it up. If the browser has since moved to another class session in another tab, or the session has ended or been emptied, a page left open shows a notice with a Reload button and saves nothing more.
+
+`hosted/_shared/` holds the session code the three apps share (`rooms.js`), the session bar (`public/_session/bar.js`), and the QR code encoder the bar uses (`public/_session/qr.js`). Each app's folder has a README that lists what changed from the version used in class and how to deploy it. Deploying needs a Cloudflare account; the free plan is enough. For example:
 
 ```bash
 cd hosted/pizza-poll
@@ -104,7 +106,7 @@ The classroom apps store what their pages send them, in Cloudflare Durable Objec
 - **Class poll:** the answers, each tied to a random participant id kept in a cookie. It stores no names and no IP addresses.
 - **Panopti:** what its page collects about the visitor, which is what the demo is about: device details, clicks, cursor and scroll measurements, searches, the cart, checkout fields, the IP address, and Cloudflare's estimate of where that address is. All of it is deleted 7 days after the visitor's last visit, or at once when the visitor uses the erasure right.
 
-The public copies are emptied every day at 09:00 UTC, and a class session is deleted 30 days after it was last used. Request logs (Workers observability) are off for all four apps. The rate limits count requests per IP address in Cloudflare's rate limiter; apart from Panopti's visitor records, the apps do not store addresses. The cookies are the class-session cookies (`room`, `rk`), the lab's group name, the class poll's participant id (`hq_pid`), and Panopti's visitor id (`panopti_visitor`). The pizza poll, Panopti, and the lab load fonts from Google Fonts, and the apps load scripts from jsDelivr and cdnjs (listed below); those services receive the visitor's IP address.
+The public copies are emptied every day at 09:00 UTC, and a class session is deleted a year after it was last used, or at once when its instructor deletes it. Request logs (Workers observability) are off for all four apps. The rate limits count requests per IP address in Cloudflare's rate limiter; apart from Panopti's visitor records, the apps do not store addresses. The cookies are the class-session cookies (`room`, `rk`), the lab's group name, the class poll's participant id (`hq_pid`), and Panopti's visitor id (`panopti_visitor`). The pizza poll, Panopti, and the lab load fonts from Google Fonts, and the apps load scripts from jsDelivr and cdnjs (listed below); those services receive the visitor's IP address.
 
 ## Third-party components
 
@@ -113,7 +115,7 @@ The public copies are emptied every day at 09:00 UTC, and a class session is del
 
 The classroom apps also use:
 
-- qrcode-generator 1.4.4 (MIT), loaded from jsDelivr by the session bar.
+- qrcode 1.5.4 (lib/core) and dijkstrajs 1.0.3 (MIT), bundled in `hosted/_shared/public/_session/qr.js` for the session bar's QR codes.
 - KaTeX 0.16.9 (MIT), loaded from jsDelivr by the pizza poll.
 - jsPDF 4.2.1 (MIT), loaded from jsDelivr by Panopti when a visitor asks for the access pack.
 - CodeMirror 5.65.16 (MIT), loaded from cdnjs by the Group Python lab.

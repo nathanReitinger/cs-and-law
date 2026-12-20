@@ -7,27 +7,51 @@
   "use strict";
 
   var boot = JSON.parse(document.getElementById("boot").textContent);
-  var questions = boot.questions || [];
-  var N = questions.length;
-  var FRAME = boot.frame || "Is it hacking?";
-  var WARMUP_LABEL = boot.warmupLabel || "";
-  var WARMUP_NEXT = boot.warmupNext || "";  // below the last warm-up: what every question after it asks
+  var questions, N, FRAME, WARMUP_LABEL, WARMUP_NEXT, scenarioNo, S, lastWarmup;
   var ADVANCE_MS = 650;
-  var scenarioNo = {};
-  var S = 0;
-  var lastWarmup = -1;
-  questions.forEach(function (q, i) {
-    if (q.kind !== "warmup") scenarioNo[q.id] = ++S;
-    else lastWarmup = i;
-  });
+  // Hosted copy: the questions can change while the page is open (see
+  // "keeping up with changes" below), so everything that depends on them is
+  // set here, from the boot data or from a newer list.
+  function useQuestions(b) {
+    questions = b.questions || [];
+    N = questions.length;
+    FRAME = b.frame || "Is it hacking?";
+    WARMUP_LABEL = b.warmupLabel || "";
+    WARMUP_NEXT = b.warmupNext || "";  // below the last warm-up: what every question after it asks
+    scenarioNo = {};
+    S = 0;
+    lastWarmup = -1;
+    questions.forEach(function (q, i) {
+      if (q.kind !== "warmup") scenarioNo[q.id] = ++S;
+      else lastWarmup = i;
+    });
+  }
+  useQuestions(boot);
+  var qv = boot.qv || ""; // which version of the questions this page shows
 
   var state = {
     answers: {},
+    saved: {}, // what the server has stored, as far as this page knows
     view: -1, // -1 welcome, 0..N-1 a question, N the review screen
     preview: false,
     accepting: !!boot.accepting,
+    blocked: false, // this browser isn't keeping the poll's cookies, so nothing can be saved
     pending: new Map()
   };
+
+  // Hosted copy: the session bar (/_session/bar.js) holds this page's GET
+  // requests while nobody is using it (no input for 30 minutes, or hidden
+  // for 2), and stops the page once its room was emptied, its class session
+  // ended, or this browser moved to another room. Saves are PUTs and POSTs,
+  // which it doesn't hold, so their retries wait here.
+  var bar = window.cslSession;
+  function idle() { return !!(bar && bar.idle()); }
+  function stopped() { return !!(bar && bar.stopped()); }
+  var waiting = []; // what to do once someone is using the page again
+  function whenActive(fn) {
+    if (!idle()) { fn(); return; }
+    if (waiting.indexOf(fn) === -1) waiting.push(fn);
+  }
 
   var app = document.getElementById("app");
   var stage = document.getElementById("stage");
@@ -76,19 +100,28 @@
     for (var i = 0; i < N; i++) if (!state.answers[questions[i].id]) return i;
     return N;
   }
+  function indexOfId(id) {
+    for (var i = 0; i < N; i++) if (questions[i].id === id) return i;
+    return -1;
+  }
 
   function api(method, url, body) {
-    return fetch(url, {
+    var opts = {
       method: method,
       headers: { "Content-Type": "application/json", "X-Requested-With": "hq" },
       body: body === undefined ? undefined : JSON.stringify(body),
       credentials: "same-origin",
       cache: "no-store"
-    }).then(function (res) {
+    };
+    // Hosted copy: a save that hangs gives up after 20 seconds and is tried
+    // again. (The session bar gives GET requests 30 seconds.)
+    if (method !== "GET" && typeof AbortSignal !== "undefined" && AbortSignal.timeout) opts.signal = AbortSignal.timeout(20000);
+    return fetch(url, opts).then(function (res) {
       return res.json().catch(function () { return null; }).then(function (data) {
         if (!res.ok) {
           var err = new Error((data && data.message) || res.statusText);
           err.status = res.status;
+          err.data = data;
           throw err;
         }
         return data;
@@ -99,10 +132,17 @@
   // ---------------------------------------------------------------- session
 
   var session = null;
+  var sessionTimer = 0;
+  var sessionWait = 0;
+  var checkedIn = false;
   function startSession() {
+    clearTimeout(sessionTimer);
     session = api("POST", "/api/session").then(function (r) {
+      sessionWait = 0;
       var server = r.answers || {};
+      state.saved = {};
       Object.keys(server).forEach(function (id) {
+        state.saved[id] = server[id];
         if (!state.pending.has(id)) state.answers[id] = server[id];
       });
       state.preview = !!r.preview;
@@ -112,21 +152,44 @@
       updateWelcome();
       updateChrome();
       if (state.view >= N) show(N, { force: true, still: true });
+      // Hosted copy: the page set the participant cookie as it loaded. If
+      // its first check-in still came without it, this browser isn't keeping
+      // the poll's cookies.
+      if (!checkedIn) {
+        checkedIn = true;
+        if (r.cookie === false && !boot.cookie) cookiesBlocked();
+      }
+      noteVersion(r.qv);
+      waitChecks();
       return r;
     }, function (err) {
       showBanner("offline", "Can’t reach the site right now. Your answers will save once the connection is back.");
       session = null;
-      setTimeout(function () { if (!session) startSession(); }, 4000);
+      // Hosted copy: tries again after 4 seconds, then 8, 16, and so on up
+      // to a minute, and not while nobody is using the page.
+      sessionWait = Math.min(60000, sessionWait ? sessionWait * 2 : 4000);
+      clearTimeout(sessionTimer);
+      sessionTimer = setTimeout(function () { whenActive(retrySession); }, sessionWait);
       throw err;
     });
     return session;
   }
+  function retrySession() {
+    if (!session && !state.blocked) startSession().catch(function () {});
+  }
 
   // ----------------------------------------------------------------- saving
+  // Hosted copy: "Saved" shows only once the server has stored every waiting
+  // answer. An answer it refuses is taken back, and the status says so. A
+  // save that fails is tried again after 3 seconds, then 6, 12, and so on up
+  // to a minute, and not while nobody is using the page.
 
   var flushing = false;
   var retryTimer = 0;
+  var retryWait = 0;
+  var renewed = false; // a 401 got this page a new participant cookie, and no save has worked since
   var savedTimer = 0;
+  var stopTimer = 0;
 
   function setStatus(kind, text) {
     clearTimeout(savedTimer);
@@ -141,45 +204,108 @@
     state.pending.set(id, value);
     setStatus("saving", "Saving…");
     flush();
+    watchStopped();
+  }
+
+  // A page whose class session ended or was emptied, or whose browser moved
+  // to another room in another tab, sends nothing more: the session bar
+  // shows a notice, and the save never comes back. While a save is on its
+  // way, this looks every 2 seconds, and once the bar has stopped the page,
+  // takes back the answers that weren't saved.
+  function watchStopped() {
+    clearTimeout(stopTimer);
+    stopTimer = setTimeout(function () {
+      if (stopped()) dropUnsaved();
+      else if (flushing) watchStopped();
+    }, 2000);
+  }
+  function dropUnsaved() {
+    state.pending.forEach(function (v, id) { takeBack(id); });
+    state.pending.clear();
+    clearTimeout(retryTimer);
+    updateChrome();
+    setStatus("closed", "Not saved");
+  }
+
+  // An answer the server refused: show what it has stored instead.
+  function takeBack(id) {
+    if (state.saved[id]) state.answers[id] = state.saved[id];
+    else delete state.answers[id];
   }
 
   function flush() {
-    if (flushing) return;
+    if (flushing || state.blocked || !state.pending.size) return;
+    if (stopped()) {
+      dropUnsaved();
+      return;
+    }
+    if (idle()) {
+      setStatus("offline", "Not saved yet");
+      whenActive(flush);
+      return;
+    }
     flushing = true;
     clearTimeout(retryTimer);
-    var renewed = false;
+    var refused = false;
     var ready = session || startSession();
 
     function step() {
+      if (state.blocked) { flushing = false; return; }
       if (!state.pending.size) {
         flushing = false;
-        setStatus("saved", state.preview ? "Preview, not counted" : "Saved");
+        retryWait = 0;
+        if (refused) setStatus("closed", "Not saved");
+        else setStatus("saved", state.preview ? "Preview, not counted" : "Saved");
         return;
       }
       var entry = state.pending.entries().next().value;
       var id = entry[0];
       var value = entry[1];
-      api("PUT", "/api/answers/" + encodeURIComponent(id), { answer: value }).then(function () {
+      api("PUT", "/api/answers/" + encodeURIComponent(id), { answer: value }).then(function (r) {
+        renewed = false;
+        if (value) state.saved[id] = value;
+        else delete state.saved[id];
         if (state.pending.get(id) === value) state.pending.delete(id);
+        noteServer(r);
         step();
       }, function (err) {
         if (err.status === 403) {
+          // Answers are closed, so none of the waiting answers was saved.
+          state.pending.forEach(function (v, qid) { takeBack(qid); });
           state.pending.clear();
-          state.accepting = false;
           flushing = false;
-          refreshBanner();
-          updateDock();
+          retryWait = 0;
+          setAccepting(false);
+          updateChrome();
           setStatus("closed", "Answers are closed");
+          noteServer(err.data);
           return;
         }
         if (err.status === 404 || err.status === 400) {
+          // Refused. A 404 means the question was taken out after this page
+          // loaded, so the page gets the current questions.
           state.pending.delete(id);
+          takeBack(id);
+          refused = true;
+          if (err.status === 404) {
+            noteChange("A question you answered was taken out of the poll, so that answer wasn’t saved. The page now shows the current questions.");
+            if (err.data && err.data.qv) noteServer(err.data);
+            else checkServer();
+          }
+          updateChrome();
           step();
           return;
         }
-        if (err.status === 401 && !renewed) {
-          renewed = true;
-          startSession().then(step, retryLater);
+        if (err.status === 401) {
+          if (!renewed) {
+            renewed = true;
+            startSession().then(step, retryLater);
+            return;
+          }
+          // Still no participant cookie, just after the site set one: this
+          // browser isn't keeping the poll's cookies.
+          flushing = false;
+          cookiesBlocked();
           return;
         }
         retryLater();
@@ -188,11 +314,140 @@
 
     function retryLater() {
       flushing = false;
+      if (state.blocked) return;
+      retryWait = Math.min(60000, retryWait ? retryWait * 2 : 3000);
       setStatus("offline", "Not saved yet. Retrying…");
-      retryTimer = setTimeout(flush, 3000);
+      clearTimeout(retryTimer);
+      retryTimer = setTimeout(flush, retryWait);
     }
 
     ready.then(step, retryLater);
+  }
+
+  // Hosted copy: this browser isn't keeping the poll's cookies (Safari inside
+  // the course site's frame does this, and so does a browser with cookies
+  // turned off), so the server can't keep this student's answers together
+  // and none can be saved. The page stops sending them, and says what to do.
+  function cookiesBlocked() {
+    if (state.blocked) return;
+    state.blocked = true;
+    clearTimeout(retryTimer);
+    clearTimeout(sessionTimer);
+    clearTimeout(waitTimer);
+    state.pending.forEach(function (v, id) { takeBack(id); });
+    state.pending.clear();
+    var framed = window.self !== window.top;
+    showBanner("cookies", framed
+      ? "Answers can’t be saved inside this page, because the browser isn’t keeping the poll’s cookies here. " +
+        '<a href="' + esc(location.href.split("#")[0]) + '" target="_blank" rel="noopener">Open the poll in its own tab</a> to answer.'
+      : "Answers can’t be saved, because this browser isn’t keeping this site’s cookies. Allow cookies for this site, then reload the page.");
+    setStatus("closed", "Not saved");
+    updateWelcome();
+    updateChrome();
+    if (state.view >= N) show(N, { force: true, still: true });
+  }
+
+  // ------------------------------------------------- keeping up with changes
+  // Hosted copy. The server's replies say whether answers are open and which
+  // version of the questions is current. When that version isn't this
+  // page's, the page fetches the current questions (/api/student) and shows
+  // them in place. It also checks when someone comes back to it after a
+  // while, and every 30 seconds while answers are closed or there are no
+  // questions yet. These checks are GET requests, so the session bar holds
+  // them while nobody is using the page.
+
+  function noteServer(r) {
+    if (!r) return;
+    if (typeof r.accepting === "boolean" && r.accepting !== state.accepting) setAccepting(r.accepting);
+    noteVersion(r.qv);
+  }
+
+  var askedFor = ""; // a newer version already being fetched
+  function noteVersion(v) {
+    if (!v || v === qv || v === askedFor) return;
+    askedFor = v;
+    checkServer();
+  }
+
+  function setAccepting(on) {
+    state.accepting = on;
+    refreshBanner();
+    updateDock();
+    updateWelcome();
+    if (state.view >= N) show(N, { force: true, still: true });
+    waitChecks();
+  }
+
+  var checking = false;
+  var checkAgain = false; // asked for while a check was on its way: one more when it's back
+  function checkServer() {
+    if (state.blocked) return;
+    if (checking) { checkAgain = true; return; }
+    checking = true;
+    checkAgain = false;
+    api("GET", "/api/student?qv=" + encodeURIComponent(qv)).then(function (r) {
+      if (r.questions && r.qv !== qv) useNewQuestions(r);
+      if (!!r.preview !== state.preview) {
+        state.preview = !!r.preview;
+        refreshBanner();
+      }
+      if (typeof r.accepting === "boolean" && r.accepting !== state.accepting) setAccepting(r.accepting);
+    }, function () {}).then(function () {
+      checking = false;
+      askedFor = "";
+      if (checkAgain) checkServer();
+    });
+  }
+
+  // Shows a newer list of questions. The student stays on the question they
+  // were on, wherever it is now; if it was taken out, they get the one that
+  // took its place.
+  function useNewQuestions(r) {
+    var onId = state.view >= 0 && state.view < N ? questions[state.view].id : null;
+    var atEnd = state.view >= N;
+    useQuestions(r);
+    qv = r.qv;
+    var v = -1;
+    if (atEnd) {
+      v = N;
+    } else if (onId !== null) {
+      v = indexOfId(onId);
+      if (v === -1) v = Math.min(state.view, N);
+    }
+    if (!banners.changed) noteChange("The questions changed while this page was open. It now shows the current ones.");
+    updateMeta();
+    updateWelcome();
+    if (v === -1) {
+      updateChrome();
+    } else {
+      var target = location.pathname + location.search + hashFor(v);
+      if (location.pathname + location.search + location.hash !== target) history.replaceState(null, "", target);
+      show(v, { force: true, still: true });
+    }
+    if (N && !session && !state.blocked) startSession().catch(function () {});
+    waitChecks();
+  }
+
+  // The line under Start, as the server writes it when the page loads.
+  function updateMeta() {
+    var meta = welcome.querySelector(".meta");
+    if (!meta) return;
+    var minutes = Math.max(1, Math.ceil((N * 12) / 60));
+    meta.textContent = (N > S ? "A warm-up, then " : "") + S + " scenario" + (S !== 1 ? "s" : "") +
+      " · about " + minutes + " minute" + (minutes !== 1 ? "s" : "") + " · answers save as you go";
+  }
+
+  // While answers are closed, or there are no questions yet, a check every
+  // 30 seconds, so the page opens up when the instructor does. (On the last
+  // screen, the results check does this.)
+  var waitTimer = 0;
+  function waitChecks() {
+    clearTimeout(waitTimer);
+    if (state.blocked || (state.accepting && N)) return;
+    waitTimer = setTimeout(function () {
+      if (!document.hidden && state.view !== N && !checking) checkServer();
+      waitChecks();
+    }, 30000);
   }
 
   // --------------------------------------------------------------- routing
@@ -247,11 +502,13 @@
     var scenariosAnswered = questions.filter(function (q) { return !isWarmup(q) && state.answers[q.id]; }).length;
     var skipped = N - answered;
     var heading = answered === N ? "That’s everything." : "You answered " + answered + " of " + N + ".";
-    var note = state.preview
-      ? "This was a preview, so none of it was counted."
-      : state.accepting
-        ? "Your answers are saved. You can change any of them until your instructor closes the poll."
-        : "Your answers are saved, and the poll is now closed.";
+    var note = state.blocked
+      ? "None of your answers could be saved, because this browser isn’t keeping the poll’s cookies."
+      : state.preview
+        ? "This was a preview, so none of it was counted."
+        : state.accepting
+          ? "Your answers are saved. You can change any of them until your instructor closes the poll."
+          : "Your answers are saved, and the poll is now closed.";
     function scenarios(n) { return n + " scenario" + (n === 1 ? "" : "s"); }
     var tally = scenariosAnswered
       ? '<p class="tally-line">You called <span class="circled tally-num">' + yes + "</span> of the " +
@@ -307,7 +564,8 @@
       } else if (!incoming.isConnected) {
         stage.appendChild(incoming);
       }
-      window.scrollTo(0, 0);
+      // Hosted copy: a view redrawn in place (still) keeps the scroll position.
+      if (!still) window.scrollTo(0, 0);
       if (animate) {
         incoming.animate(
           [{ opacity: 0, transform: "translateY(" + 12 * dir + "px)" }, { opacity: 1, transform: "none" }],
@@ -412,7 +670,7 @@
     else dock.removeAttribute("data-chosen");
     choicesEl.querySelectorAll(".choice").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.getAttribute("data-value") === a));
-      b.disabled = !state.accepting;
+      b.disabled = !state.accepting || state.blocked;
     });
     var last = v === N - 1;
     nextBtn.innerHTML = (last ? (a ? "Finish" : "Skip to the end") : a ? "Next" : "Skip") + ' <span aria-hidden="true">→</span>';
@@ -431,9 +689,19 @@
   }
 
   function updateWelcome() {
-    if (!N) return;
-    var answered = answeredCount();
     var label = beginBtn.querySelector(".begin-label");
+    // Hosted copy: the questions can come or go while the page is open.
+    var arrow = beginBtn.querySelector(".arrow");
+    beginBtn.disabled = !N;
+    if (!N) {
+      if (arrow) arrow.remove();
+      label.textContent = "No questions yet";
+      resumeEl.hidden = true;
+      welcomeReset.hidden = true;
+      return;
+    }
+    if (!arrow) beginBtn.insertAdjacentHTML("beforeend", '<span class="arrow" aria-hidden="true">&rarr;</span>');
+    var answered = answeredCount();
     if (answered === 0) {
       label.textContent = "Start";
       resumeEl.hidden = true;
@@ -481,16 +749,33 @@
     });
   }
 
+  // Hosted copy: a page the session bar has stopped sends nothing more, and
+  // a request it stops never comes back, so the dialog says nothing was
+  // cleared instead of waiting.
+  function notCleared() {
+    resetError.hidden = false;
+    resetError.textContent = "This page is out of date, so your answers weren’t cleared. Reload the page.";
+    resetYes.disabled = true;
+    resetYes.textContent = "Yes, start over";
+  }
+
   function startOver() {
     clearTimeout(advanceTimer);
+    if (stopped()) { notCleared(); return; }
     resetYes.disabled = true;
     resetYes.textContent = "Clearing…";
+    var watch = setInterval(function () {
+      if (stopped()) { clearInterval(watch); notCleared(); }
+    }, 500);
     whenSaved().then(function () {
       state.pending.clear();
       clearTimeout(retryTimer);
       return (session || startSession()).then(function () { return api("DELETE", "/api/answers"); });
-    }).then(function () {
+    }).then(function (r) {
+      clearInterval(watch);
       state.answers = {};
+      state.saved = {};
+      noteServer(r);
       if (resetDialog && resetDialog.open) resetDialog.close();
       setStatus("", "");
       if (state.view === -1) updateChrome();
@@ -500,10 +785,8 @@
       resumeEl.textContent = "Your answers are cleared. Start again whenever you’re ready.";
       beginBtn.focus({ preventScroll: true });
     }, function (err) {
-      if (err.status === 403) {
-        state.accepting = false;
-        refreshBanner();
-      }
+      clearInterval(watch);
+      if (err.status === 403) setAccepting(false);
       resetError.hidden = false;
       resetError.textContent = err.status === 403
         ? "Answers are closed, so they can’t be cleared now."
@@ -518,6 +801,13 @@
   var banners = {};
   function showBanner(key, html) { banners[key] = html; paintBanner(); }
   function hideBanner(key) { delete banners[key]; paintBanner(); }
+  // Hosted copy: a note that the questions changed, for 15 seconds.
+  var changeTimer = 0;
+  function noteChange(text) {
+    showBanner("changed", text);
+    clearTimeout(changeTimer);
+    changeTimer = setTimeout(function () { hideBanner("changed"); }, 15000);
+  }
   function paintBanner() {
     var keys = Object.keys(banners);
     banner.hidden = !keys.length;
@@ -536,18 +826,25 @@
   function answer(value) {
     var v = state.view;
     if (v < 0 || v >= N) return;
+    if (state.blocked || stopped()) {
+      setStatus("closed", "Not saved");
+      return;
+    }
     if (!state.accepting) {
       setStatus("closed", "Answers are closed");
       return;
     }
-    var q = questions[v];
-    state.answers[q.id] = value;
+    var id = questions[v].id;
+    state.answers[id] = value;
     if (navigator.vibrate && !canHover.matches) { try { navigator.vibrate(8); } catch (e) {} }
     updateDock();
-    save(q.id, value);
+    save(id, value);
     clearTimeout(advanceTimer);
     advanceTimer = setTimeout(function () {
-      if (state.view === v) go(v + 1);
+      // On to the next question, unless the student moved on already, or
+      // the questions changed and this one is gone.
+      var at = state.view;
+      if (at >= 0 && at < N && questions[at].id === id) go(at + 1);
     }, reduceMotion.matches ? 300 : ADVANCE_MS);
   }
 
@@ -561,7 +858,9 @@
 
   // Hosted copy: no checks while the page is hidden. Once it is shown
   // again, the next check comes when the usual interval has passed.
-  // A check refused for too many requests (429) is skipped.
+  // A check refused for too many requests (429) is skipped. The session bar
+  // holds the check while nobody is using the page. The reply also says
+  // whether answers are open and which version of the questions is current.
   function loadShared() {
     clearTimeout(sharedTimer);
     if (state.view !== N || sharedBusy || document.hidden) return;
@@ -572,6 +871,7 @@
       .then(function (r) {
         shared = r && r.shared ? r : null;
         paintShared();
+        noteServer(r);
       }, function () {})
       .then(function () {
         sharedBusy = false;
@@ -692,10 +992,25 @@
 
   window.addEventListener("online", function () { if (state.pending.size) flush(); });
 
+  // Hosted copy: when someone uses the page again after it sat idle, the
+  // saves and check-ins that waited go out, and the page checks whether the
+  // questions or the open/closed state changed meanwhile, unless a check
+  // that waited is going out now anyway, or the page is on its last screen,
+  // where the results check (which says the same) does it.
+  if (bar) {
+    bar.onActive(function () {
+      var list = waiting;
+      waiting = [];
+      list.forEach(function (fn) { fn(); });
+      if (!checking && state.view !== N) checkServer();
+    });
+  }
+
   // ------------------------------------------------------------------ start
 
   updateChrome();
   var initial = viewFromHash();
   if (initial !== -1) show(initial, { still: true });
   if (N) startSession().catch(function () {});
+  waitChecks();
 })();

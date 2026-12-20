@@ -1436,6 +1436,87 @@ body.no-task .task-grip { display: none; }
 .here-reconnecting { color: #b06a1a; }
 .here-offline { color: var(--muted); }
 
+/* Hosted copy: live editing paused on a page nobody has used for 30
+   minutes, or stopped because the server will not take this page's edits */
+.here-paused { color: var(--muted); }
+.here-stopped { color: var(--tag); font-weight: 500; }
+
+/* ------------------------------------------------------------------
+   Hosted copy: why saving or live editing stopped, code this browser
+   kept, the roster's and the instructor view's refresh state, and the
+   plain text box used when the code editor (CodeMirror) did not load
+   ------------------------------------------------------------------ */
+
+.lab-note {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 8px 14px;
+  background: #fbeeeb;
+  color: #7e2c1e;
+  border-bottom: 1px solid var(--rule);
+  font-size: .9rem;
+  line-height: 1.45;
+}
+
+.lab-restore {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  background: #faf5e4;
+  color: var(--ink);
+}
+
+.note-btn {
+  font-family: var(--sans);
+  font-size: .86rem;
+  padding: 4px 10px;
+  border: 1px solid var(--ink);
+  border-radius: 5px;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.subbar-stopped {
+  color: var(--tag);
+  font-weight: 500;
+}
+
+/* Reload their code and Save to group, off in a view with no assignment
+   (and Save to group while it saves) */
+.subbar .btn:disabled,
+.subbar .btn:disabled:hover {
+  background: var(--card);
+  color: #9aa29b;
+  cursor: default;
+}
+
+.pulse[data-state="off"]::before { background: #b06a1a; }
+.pulse[data-state="paused"]::before { background: var(--muted); }
+.pulse[data-state="stopped"]::before { background: var(--tag); }
+
+.pane-editor .plain-editor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 0;
+  resize: none;
+  outline: none;
+  overflow: auto;
+  white-space: pre;
+  tab-size: 4;
+  font-family: var(--mono);
+  font-size: var(--code-size);
+  line-height: 1.6;
+  background: var(--card);
+  color: #222824;
+}
+
 /* the caret y-codemirror draws for each other person */
 .remote-caret {
   position: relative;

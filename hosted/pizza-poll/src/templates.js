@@ -63,6 +63,10 @@ export function renderResults(c) {
 
 // --- index.html ---------------------------------------------------------------------------
 
+// The Google Fonts stylesheet that the class version's style.css loaded with @import, written
+// for an HTML attribute (&amp;).
+const GOOGLE_FONTS = "https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=Work+Sans:wght@400;500;600;700&amp;display=swap";
+
 // The formula is LaTeX, so it is kept raw: no backslash escapes.
 const FORMULA_BLOCK = String.raw`
     <details class="formula-disclosure">
@@ -119,13 +123,20 @@ export function renderIndex(c) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>What Pizza Should We Order?</title>
 `;
+  // Hosted version: the stylesheets from other sites (KaTeX, Google Fonts) do not hold up the
+  // page. Each starts as media="print" and applies to the screen once it has loaded; until then
+  // the page uses the browser's fonts. KaTeX's script is async instead of defer, so it does not
+  // hold up DOMContentLoaded, when the session bar is drawn. On a network that silently drops
+  // traffic to those sites, the page still appears at once. Once they load, it looks as before.
   if (c.weighted) {
     h += `
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous" media="print" onload="this.media='all'">
+<script async src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
 `;
   }
   h += `
+<link rel="stylesheet" href="${GOOGLE_FONTS}" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="${GOOGLE_FONTS}"></noscript>
 <link rel="stylesheet" href="/static/style.css">
 <link rel="icon" href="data:,">
 </head>
@@ -317,24 +328,51 @@ export function renderIndex(c) {
 
     // Refresh just the results panel every few seconds, so any open
     // window stays current without disturbing the form.
+    // Hosted version: no requests while the tab is hidden, and a new one
+    // only after the last one has finished. The session bar (bar.js) holds
+    // the request while nobody has touched the page for 30 minutes and
+    // sends it when someone does; until then the timer below does nothing.
+    // A request with no answer is given up after 30 seconds (by bar.js, or
+    // here if bar.js did not load). Once the page is out of date, the bar
+    // answers nothing more and says so, and the next tick stops the timer.
+    let refreshing = false;
     async function refreshResults() {
-        if (document.hidden) return; // hosted version: no requests while the tab is hidden
+        if (window.cslSession && window.cslSession.stopped()) {
+            clearInterval(refreshTimer);
+            return;
+        }
+        if (document.hidden || refreshing) return;
+        refreshing = true;
         try {
-            const res = await fetch("/results-partial?variant=${variant}");
+            const options = !window.cslSession && window.AbortSignal && AbortSignal.timeout
+                ? { signal: AbortSignal.timeout(30000) } : undefined;
+            const res = await fetch("/results-partial?variant=${variant}", options);
             if (res.ok) {
                 document.getElementById("results-container").innerHTML = await res.text();
             }
         } catch (err) {
             // Ignore transient network hiccups.
+        } finally {
+            refreshing = false;
         }
     }
-    setInterval(refreshResults, 4000);
+    const refreshTimer = setInterval(refreshResults, 4000);
 
     // Render the formula block, reading raw LaTeX from hidden spans so
     // no JS-string escaping of backslashes is needed anywhere.
+    // Hosted version: if KaTeX has not loaded after 10 seconds, stop
+    // checking for it and show the LaTeX source as plain text. If the
+    // script arrives later, the formulas are drawn then.
+    const formulaDeadline = performance.now() + 10000;
     function renderFormulas() {
         if (typeof katex === 'undefined') {
-            window.setTimeout(renderFormulas, 50);
+            if (performance.now() < formulaDeadline) {
+                window.setTimeout(renderFormulas, 50);
+            } else {
+                document.querySelectorAll('.latex-src').forEach(function (srcEl) { srcEl.hidden = false; });
+                const katexScript = document.querySelector('script[src*="katex"]');
+                if (katexScript) katexScript.addEventListener('load', renderFormulas, { once: true });
+            }
             return;
         }
         document.querySelectorAll('.katex-line').forEach(function (el) {
@@ -344,6 +382,7 @@ export function renderIndex(c) {
                 katex.render(srcEl.textContent, el, { throwOnError: false, displayMode: true });
             } catch (err) {
                 // Leave the plain-text fallback in place if rendering fails.
+                srcEl.hidden = false;
             }
         });
     }

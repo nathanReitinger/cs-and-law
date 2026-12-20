@@ -151,15 +151,15 @@ export function studentPage({ v, s, boot, count, scenarios, warmups, minutes, ti
   return base({ v, s, page: "student", bodyClass: "student", body, scripts });
 }
 
-// error.html
-export function errorPage({ v, s, heading, message }) {
+// error.html. Hosted copy: `link` can point somewhere other than the questions.
+export function errorPage({ v, s, heading, message, link = { href: "/", text: "Go to the questions" } }) {
   const body = `<header class="topbar">
   <a class="home-icon" href="/" title="${esc(s.title)}" aria-label="${esc(s.title)}: the questions">${icon(v)}</a>
 </header>
 <main class="login-wrap">
   <h1 class="login-title">${esc(heading)}</h1>
   <p class="lede">${esc(message)}</p>
-  <p class="login-foot"><a href="/">Go to the questions</a></p>
+  <p class="login-foot"><a href="${esc(link.href)}">${esc(link.text)}</a></p>
 </main>`;
   return base({ v, s, title: `${heading} · ${s.title}`, bodyClass: "login", body });
 }
@@ -188,8 +188,12 @@ export function notYoursPage({ v, s }) {
 const PUBLIC_NOTE = `<p class="hint">This is the public copy, so anyone can open this instructor view, and everything in it is reset every day. For your own class, <a href="/session/new">start a class session</a>.</p>`;
 
 // instructor.html, without the "Font files" panel and the "Sign out" button.
-// bootJson is the boot data, already as JSON.
-export function instructorPage({ v, s, bootJson, isPublic }) {
+// bootJson is the boot data, already as JSON. Hosted copy: `room` is this room and its
+// generation, "<code>.<generation>"; the download links name it, so a link from a page left open
+// after this browser moved to another room, or after the room was emptied, downloads nothing
+// (see worker.js).
+export function instructorPage({ v, s, bootJson, isPublic, room }) {
+  const download = (name) => esc(`/instructor/${name}${room ? `?room=${encodeURIComponent(room)}` : ""}`);
   const body = `<header class="i-header">
   <a class="i-brand" href="#results" title="${esc(s.title)}" aria-label="${esc(s.title)}, instructor: results">
     <span class="home-icon">${icon(v)}</span>
@@ -276,7 +280,7 @@ export function instructorPage({ v, s, bootJson, isPublic }) {
         <p class="legend"><span class="cell yes" aria-hidden="true"></span> Yes <span class="cell no" aria-hidden="true"></span> No <span class="cell none" aria-hidden="true"></span> Skipped</p>
       </details>
 
-        <p class="downloads"><a href="/instructor/responses.csv">Download answers (CSV)</a></p>
+        <p class="downloads"><a href="${download("responses.csv")}">Download answers (CSV)</a></p>
       </section>
 
       <!-- Results: every scenario as a tile, in blocks along the scale -->
@@ -318,7 +322,7 @@ export function instructorPage({ v, s, bootJson, isPublic }) {
             <div class="chart-box" id="ch-r-hist"></div>
           </figure>
         </div>
-        <p class="empty" id="tr-off" hidden>The charts couldn’t load. Check the internet connection, then reload the page.</p>
+        <p class="empty" id="tr-off" hidden>The charts couldn’t load. The page tries again a few times on its own. If they still don’t appear, check the internet connection, then reload the page.</p>
       </section>
 
       <!-- Cases: what really happened in each scenario's real case -->
@@ -355,6 +359,7 @@ export function instructorPage({ v, s, bootJson, isPublic }) {
     <div class="dash-panel" role="tabpanel" id="dp-courts" aria-labelledby="dt-courts" tabindex="0" hidden></div>
     <div class="dash-panel" role="tabpanel" id="dp-insights" aria-labelledby="dt-insights" tabindex="0" hidden></div>
     <p class="present-help"><kbd>&rarr;</kbd> and <kbd>&larr;</kbd> (or a clicker) move between the tabs. On <b>The courts</b>, the first <kbd>&rarr;</kbd> reveals what the courts said. <kbd>F</kbd> is full screen. Numbers update live as answers come in.</p>
+    <p class="present-paused" id="present-paused" role="status" hidden></p>
   </section>
 
   <!-- Builder -->
@@ -362,7 +367,7 @@ export function instructorPage({ v, s, bootJson, isPublic }) {
     <div class="view-head">
       <div>
         <h1 class="section-title" id="h-builder">Builder</h1>
-        <p class="view-note">Write what students see, and watch the preview as you type. Tags, notes, and groups are for you alone. Students get your changes the next time they open or reload the page. Put <code>*asterisks*</code> around words to italicize them.</p>
+        <p class="view-note">Write what students see, and watch the preview as you type. Tags, notes, and groups are for you alone. Students get your changes when they next answer a question or open the page. Put <code>*asterisks*</code> around words to italicize them.</p>
       </div>
       <a class="btn" href="/" target="_blank" rel="noopener">Open the student page <span aria-hidden="true">&nearr;</span></a>
     </div>
@@ -413,7 +418,7 @@ export function instructorPage({ v, s, bootJson, isPublic }) {
     <div class="panel">
       <h2 class="panel-title">Your data</h2>
       <p class="panel-note">Download the answers before you clear them. The questions file is a backup you can keep with your class notes.</p>
-      <p class="downloads"><a href="/instructor/responses.csv">Download answers (CSV)</a> <a href="/instructor/questions.json">Download questions (JSON)</a></p>
+      <p class="downloads"><a href="${download("responses.csv")}">Download answers (CSV)</a> <a href="${download("questions.json")}">Download questions (JSON)</a></p>
       <div class="danger-row">
         <button class="btn danger" type="button" id="clear-answers">Clear all answers</button>
         <p class="hint" id="clear-hint">Removes every student&rsquo;s answers so you can start fresh. The questions stay.</p>
@@ -433,7 +438,8 @@ export function instructorPage({ v, s, bootJson, isPublic }) {
 </div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <script type="application/json" id="boot">${htmlSafeJson(bootJson)}</script>`;
-  const scripts = `<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" id="qr-lib" async></script>
+  // The QR encoder is the session bar's (public/_session/qr.js), served by this site.
+  const scripts = `<script src="/_session/qr.js" id="qr-lib" async></script>
 <script src="${asset(v, "trend.js")}"></script>
 <script src="${asset(v, "instructor.js")}"></script>`;
   return base({ v, s, page: "instructor", title: `Instructor · ${s.title}`, bodyClass: "instructor", body, scripts });

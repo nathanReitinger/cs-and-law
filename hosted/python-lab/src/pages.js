@@ -212,7 +212,7 @@ const TEXT_SIZE = `<span class="textsize" role="group" aria-label="Text size">
 
 // --- lab.html --------------------------------------------------------------------------------
 
-export function labPage({ group, code, task, taskId, tasks, nextTask, blocks }) {
+export function labPage({ room, group, code, task, taskId, tasks, nextTask, blocks }) {
   const tabs = tasks.length
     ? `
 <nav class="tabs" aria-label="Assignments">
@@ -269,6 +269,12 @@ export function labPage({ group, code, task, taskId, tasks, nextTask, blocks }) 
     </form>
   </div>
 </header>
+<p class="lab-note" id="lab-note" role="alert" hidden></p>
+<div class="lab-note lab-restore" id="restore" hidden>
+  <span id="restore-text"></span>
+  <button id="restore-yes" class="note-btn" type="button">Put it back</button>
+  <button id="restore-no" class="note-btn" type="button">Discard it</button>
+</div>
 ${tabs}
 
 <div class="below" id="below">${taskPane}
@@ -287,6 +293,7 @@ ${tabs}
   ${EDITOR_SCRIPTS}
   <script>
     window.LAB = {
+      room: ${tojson(room)},
       group: ${tojson(group)},
       saveUrl: ${tojson("/api/save")},
       taskId: ${tojson(taskId)},
@@ -486,6 +493,7 @@ ${jump}
   <button id="stale" class="subbar-stale" type="button" hidden>
     They've edited since you opened this. Load their latest
   </button>
+  <span id="watching" class="subbar-stopped" role="status" hidden></span>
   <button id="pull" class="btn btn-quiet" type="button">Reload their code</button>
   <button id="push" class="btn btn-quiet" type="button">Save to group</button>
 </div>

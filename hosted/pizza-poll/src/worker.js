@@ -378,16 +378,9 @@ export class Room extends RoomBase {
   // --- local testing only (wrangler dev --var DEV:1) ----------------------------------------
 
   // Runs the room's alarm now: the public room empties itself; with ?expire=1, a class
-  // session is treated as unused for 30 days and deleted.
+  // session is treated as unused for a year and deleted.
   async devAlarm(url) {
-    if (url.searchParams.get("expire") === "1") {
-      const meta = await this.getMeta();
-      if (meta) {
-        meta.lastActive = 0;
-        meta.created = 0;
-      }
-    }
-    await this.alarm();
+    await this.alarmForTest({ expire: url.searchParams.get("expire") === "1" });
     return new Response("alarm() ran\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
 }

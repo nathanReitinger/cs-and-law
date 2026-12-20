@@ -2,19 +2,21 @@
 // Durable Object with its own SQLite database, holding the groups, the tasks, every group's
 // saved code, and the live-editing documents. Mirrors the routes in app.py.
 //
-// Everything is read from SQLite once, when the room starts, and kept in memory. Changes
-// that happen rarely (a new group, a task written or handed out) are written at once.
-// Changes that happen all the time (autosaves, live edits, a group switching tabs) are
-// written in one batch at most every FLUSH_MS, one row per changed document, answer, and
-// group, so a class typing for twenty minutes writes a few thousand rows, not one per key.
+// Everything is read from SQLite once, when the room starts, and kept in memory. A new group,
+// a task written or handed out, an autosave, and a live-editing request that carries typing
+// are written before the answer goes back, so nothing a page was told was saved can be lost
+// to a restart. Live typing is sent at most once a second per page, so that is one row per
+// second per typing student, not one per key. A group switching tabs and the time of its last
+// edit are written in one batch at most every FLUSH_MS.
 
-import { RoomBase, parseCookies, setCookie, clearCookie } from "../../_shared/rooms.js";
+import { RoomBase, roomChanged, parseCookies, setCookie, clearCookie } from "../../_shared/rooms.js";
 import { Doc } from "./docs.js";
 import { STARTERS } from "./starters.js";
 import * as T from "./text.js";
 import * as P from "./pages.js";
 
-const FLUSH_MS = 5000; // the longest a change waits in memory before it is written
+const FLUSH_MS = 5000; // the longest a group's tab switch or last-edit time waits in memory
+const FLUSH_TRIES = 5; // failed batch writes in a row before waiting for the next change
 const IDLE_DOC_MS = 60_000; // a live-editing document unused this long leaves memory
 const MAX_GROUPS = 200; // per room
 const MAX_TASKS = 40; // per room
@@ -24,6 +26,19 @@ const MAX_BODY = 600 * 1024; // the largest request body read
 
 const FULL = "This copy of the lab has no room for more code.";
 const NOT_YOURS = "The instructor view belongs to whoever started this session.";
+const NO_GROUP = "This browser is not in this group any more, maybe because it switched group in another tab.";
+const TASK_GONE = "This assignment was deleted after this page was opened.";
+const TASK_RESET = "This assignment was reset after this page was opened.";
+const NO_TASK = "This page has no assignment open, so there is nowhere to save its code.";
+const NOT_WRITTEN = "The server could not store this just now. Try again in a moment.";
+const otherGroup = (page, now) =>
+  `This page is for the group "${page}", but this browser has since joined "${now}", maybe in another tab.`;
+
+const UPSERT_SUB = `INSERT INTO submissions (group_id, task_id, code, updated_at) VALUES (?, ?, ?, ?)
+   ON CONFLICT (group_id, task_id) DO UPDATE SET code = excluded.code, updated_at = excluded.updated_at`;
+const UPSERT_DOC = `INSERT INTO docstate (group_id, task_id, gen, seq, size, state, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+   ON CONFLICT (group_id, task_id) DO UPDATE SET gen = excluded.gen, seq = excluded.seq,
+   size = excluded.size, state = excluded.state, updated_at = excluded.updated_at`;
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS groups (
@@ -119,20 +134,33 @@ async function readBytes(request) {
   return out;
 }
 
-// request.form: a getter for text fields, or null if the body is too large.
-async function readForm(request) {
+const TOO_LARGE = Symbol("too large");
+
+// The whole body, read before the handler runs (see handle()): { bytes, type, multipart },
+// with a multipart form already parsed, or TOO_LARGE.
+async function readBody(request) {
   const bytes = await readBytes(request);
-  if (bytes === null) return null;
+  if (bytes === null) return TOO_LARGE;
   const type = request.headers.get("Content-Type") || "";
-  let form = new URLSearchParams();
-  if (type.includes("application/x-www-form-urlencoded")) {
-    form = new URLSearchParams(new TextDecoder().decode(bytes));
-  } else if (type.includes("multipart/form-data")) {
+  let multipart = null;
+  if (type.includes("multipart/form-data")) {
     try {
-      form = await new Response(bytes, { headers: { "Content-Type": type } }).formData();
+      multipart = await new Response(bytes, { headers: { "Content-Type": type } }).formData();
     } catch {
       // a malformed body reads as an empty form, as in Flask
     }
+  }
+  return { bytes, type, multipart };
+}
+
+// request.form: a getter for text fields, or null if the body is too large.
+function formOf(body) {
+  if (body === TOO_LARGE) return null;
+  let form = new URLSearchParams();
+  if (body && body.type.includes("application/x-www-form-urlencoded")) {
+    form = new URLSearchParams(new TextDecoder().decode(body.bytes));
+  } else if (body && body.multipart) {
+    form = body.multipart;
   }
   return (name) => {
     const v = form.get(name);
@@ -140,20 +168,25 @@ async function readForm(request) {
   };
 }
 
-const TOO_LARGE = Symbol("too large");
-
 // request.get_json(silent=True) or {}
-async function readJson(request) {
-  const bytes = await readBytes(request);
-  if (bytes === null) return TOO_LARGE;
-  const type = (request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+function jsonOf(body) {
+  if (body === TOO_LARGE) return TOO_LARGE;
+  if (!body) return {};
+  const type = body.type.split(";")[0].trim().toLowerCase();
   if (type !== "application/json" && !(type.startsWith("application/") && type.endsWith("+json"))) return {};
   try {
-    const value = JSON.parse(new TextDecoder().decode(bytes));
+    const value = JSON.parse(new TextDecoder().decode(body.bytes));
     return value && typeof value === "object" && !Array.isArray(value) ? value : {};
   } catch {
     return {};
   }
+}
+
+// The room was emptied while a request's body was arriving: the public copy's daily reset,
+// or the class session was deleted. Nothing is done, and the page is told why.
+function emptied(request, ctx) {
+  if (ctx.isPublic) return roomChanged(request, ctx.code, "reset");
+  return new Response("This class session has ended.", { status: 410, headers: { "X-Room-Gone": "1", "Cache-Control": "no-store" } });
 }
 
 // --- the room ----------------------------------------------------------------------------------
@@ -163,11 +196,13 @@ export class Room extends RoomBase {
     super(ctx, env);
     this.lab = null; // everything in this room, read from SQLite on first use
     this.flushTimer = null;
+    this.flushFailures = 0;
     this.rowsWritten = 0; // by this object since it started, for the test page
   }
 
   // The room's storage, SQL tables included, was just deleted (the public copy's daily
-  // reset, or a class session unused for 30 days). Tables come back on the next request.
+  // reset, a class session unused for a year, or one its instructor deleted). Tables come
+  // back on the next request.
   onReset() {
     if (this.flushTimer) clearTimeout(this.flushTimer);
     this.flushTimer = null;
@@ -199,9 +234,8 @@ export class Room extends RoomBase {
       nextTaskId: 1,
       textBytes: 0,
       docBytes: 0,
-      dirtyGroups: new Set(),
-      dirtySubs: new Set(),
-      dirtyDocs: new Set(),
+      dirtyGroups: new Set(), // tab switches and last-edit times not written yet
+      dirtyDocs: new Set(), // documents whose write failed, tried again with the next batch
     };
     for (const r of this.exec("SELECT id, name, task_id, created_at, updated_at FROM groups")) {
       const g = { id: r.id, name: r.name, task_id: r.task_id, created_at: r.created_at, updated_at: r.updated_at };
@@ -261,35 +295,21 @@ export class Room extends RoomBase {
     }, FLUSH_MS);
   }
 
-  // Write every changed document, answer, and group: one row each.
+  // Write every group whose tab or last-edit time changed, and any document whose own write
+  // failed: one row each.
   flush() {
     if (this.flushTimer) {
       clearTimeout(this.flushTimer);
       this.flushTimer = null;
     }
     const lab = this.lab;
-    if (!lab || (!lab.dirtyDocs.size && !lab.dirtySubs.size && !lab.dirtyGroups.size)) return;
+    if (!lab || (!lab.dirtyDocs.size && !lab.dirtyGroups.size)) return;
     const stamp = T.nowIso();
     try {
       this.ctx.storage.transactionSync(() => {
         for (const k of lab.dirtyDocs) {
           const doc = lab.docs.get(k);
-          if (!doc || !doc.dirty) continue;
-          this.exec(
-            `INSERT INTO docstate (group_id, task_id, gen, seq, size, state, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
-             ON CONFLICT (group_id, task_id) DO UPDATE SET gen = excluded.gen, seq = excluded.seq,
-             size = excluded.size, state = excluded.state, updated_at = excluded.updated_at`,
-            doc.gid, doc.tid, doc.gen, doc.seq, doc.size, doc.state(), stamp,
-          );
-        }
-        for (const k of lab.dirtySubs) {
-          const sub = lab.subs.get(k);
-          if (!sub) continue;
-          this.exec(
-            `INSERT INTO submissions (group_id, task_id, code, updated_at) VALUES (?, ?, ?, ?)
-             ON CONFLICT (group_id, task_id) DO UPDATE SET code = excluded.code, updated_at = excluded.updated_at`,
-            sub.group_id, sub.task_id, sub.code, sub.updated_at,
-          );
+          if (doc && doc.dirty) this.exec(UPSERT_DOC, doc.gid, doc.tid, doc.gen, doc.seq, doc.size, doc.state(), stamp);
         }
         for (const id of lab.dirtyGroups) {
           const g = lab.groups.get(id);
@@ -297,16 +317,18 @@ export class Room extends RoomBase {
         }
       });
     } catch {
-      // The room was emptied while this waited, or storage failed. Keep everything marked;
-      // the next change tries again.
+      // Storage failed. Keep everything marked and try again in a while, a few times; after
+      // that, the next change tries again. (A reset empties this.lab, so nothing is retried
+      // into an emptied room.)
+      if (this.lab === lab && ++this.flushFailures < FLUSH_TRIES) this.scheduleFlush();
       return;
     }
+    this.flushFailures = 0;
     for (const k of lab.dirtyDocs) {
       const doc = lab.docs.get(k);
       if (doc) doc.dirty = false;
     }
     lab.dirtyDocs.clear();
-    lab.dirtySubs.clear();
     lab.dirtyGroups.clear();
     // Documents nobody has used for a while leave memory; they are in SQLite.
     const now = Date.now();
@@ -368,15 +390,21 @@ export class Room extends RoomBase {
     return g ? T.starterCode(g.name) : "";
   }
 
-  // Returns the time saved, or null if the room is full.
+  // Returns the time saved, or null if the room is full. The answer is in SQLite before this
+  // returns, so a page is only ever told "saved" for code that is stored; if the write fails,
+  // this throws and nothing in memory changes. The group's last-edit time goes in the next
+  // batch. Code that is already the stored answer (a groupmate's page saving what the typist's
+  // page saved) writes nothing and keeps its time.
   saveCode(g, tid, code) {
     const lab = this.lab;
     const stamp = T.nowIso();
     if (tid !== null) {
       const k = key(g.id, tid);
       const old = lab.subs.get(k);
+      if (old && old.code === code) return old.updated_at;
       const grow = code.length - (old ? old.code.length : 0);
       if (grow > 0 && lab.textBytes + grow > ROOM_TEXT_MAX) return null;
+      this.exec(UPSERT_SUB, g.id, tid, code, stamp);
       lab.textBytes += grow;
       if (old) {
         old.code = code;
@@ -384,12 +412,27 @@ export class Room extends RoomBase {
       } else {
         lab.subs.set(k, { group_id: g.id, task_id: tid, code, updated_at: stamp });
       }
-      lab.dirtySubs.add(k);
     }
     g.updated_at = stamp;
     lab.dirtyGroups.add(g.id);
     this.scheduleFlush();
     return stamp;
+  }
+
+  // Writes one live-editing document's row now.
+  writeDoc(doc) {
+    this.exec(UPSERT_DOC, doc.gid, doc.tid, doc.gen, doc.seq, doc.size, doc.state(), T.nowIso());
+    doc.dirty = false;
+    this.lab.dirtyDocs.delete(key(doc.gid, doc.tid));
+  }
+
+  // The generation of a group's live document for one assignment (see docs.js): it goes up
+  // when the instructor hands the assignment out again and wipes the answers.
+  docGen(gid, tid) {
+    const doc = this.lab.docs.get(key(gid, tid));
+    if (doc) return doc.gen;
+    const row = this.exec("SELECT gen FROM docstate WHERE group_id = ? AND task_id = ?", gid, tid)[0];
+    return row ? row.gen : 1;
   }
 
   taskUsage() {
@@ -479,6 +522,17 @@ export class Room extends RoomBase {
 
     if (this.env.DEV === "1" && url.pathname.startsWith("/__dev/")) return this.dev(url, request);
 
+    // The body is read in full before the room is touched, and the handlers below never wait
+    // for anything, so the public copy's daily reset (an alarm, which can run while a request
+    // waits) cannot empty the room in the middle of one. If it ran while this body was
+    // arriving, the request belongs to the copy that is gone, and nothing is done.
+    let body = null;
+    if (method !== "GET") {
+      const meta = this.meta;
+      body = await readBody(request);
+      if (this.meta !== meta) return emptied(request, ctx);
+    }
+
     this.load();
     const allowed = [];
     for (const [m, re, name, gate] of ROUTES) {
@@ -492,7 +546,7 @@ export class Room extends RoomBase {
         // The page is a 200, so the browser does not log it as a failed load.
         return gate === "api" ? json({ ok: false, error: NOT_YOURS }, 403) : html(P.notInstructorPage());
       }
-      const r = { request, url, ctx, cookies: parseCookies(request), groupCookie: `group_${ctx.code}` };
+      const r = { request, url, ctx, body, cookies: parseCookies(request), groupCookie: `group_${ctx.code}` };
       return this[name](r, ...match.slice(1).map(Number));
     }
     if (allowed.length) {
@@ -506,7 +560,7 @@ export class Room extends RoomBase {
   // Test-only routes, when `wrangler dev --var DEV:1` set DEV. Never in production.
   async dev(url, request) {
     if (url.pathname === "/__dev/alarm" && request.method === "POST") {
-      await this.alarm();
+      await this.alarmForTest({ expire: url.searchParams.get("expire") === "1" });
       return new Response("alarm ran\n");
     }
     if (url.pathname === "/__dev/flush" && request.method === "POST") {
@@ -516,6 +570,8 @@ export class Room extends RoomBase {
     }
     if (url.pathname === "/__dev/state") {
       const lab = this.lab;
+      // Right after a reset the tables are gone until the next request makes them.
+      const tables = this.exec("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'submissions'").length > 0;
       return json({
         loaded: Boolean(lab),
         rowsWritten: this.rowsWritten,
@@ -524,14 +580,17 @@ export class Room extends RoomBase {
         tasks: lab ? lab.tasks.map((t) => t.title) : [],
         subs: lab ? lab.subs.size : 0,
         docsInMemory: lab ? [...lab.docs.values()].map((d) => ({ g: d.gid, t: d.tid, gen: d.gen, seq: d.seq, entries: d.entries.length, size: d.size, here: d.here(), dirty: d.dirty })) : [],
-        dirty: lab ? { docs: lab.dirtyDocs.size, subs: lab.dirtySubs.size, groups: lab.dirtyGroups.size } : null,
+        dirty: lab ? { docs: lab.dirtyDocs.size, groups: lab.dirtyGroups.size } : null,
         textBytes: lab ? lab.textBytes : 0,
         docBytes: lab ? lab.docBytes : 0,
-        stored: {
-          groups: this.exec("SELECT COUNT(*) AS n FROM groups")[0]?.n,
-          submissions: this.exec("SELECT COUNT(*) AS n FROM submissions")[0]?.n,
-          docstate: this.exec("SELECT group_id AS g, task_id AS t, gen, seq, size FROM docstate"),
-        },
+        stored: tables
+          ? {
+              groups: this.exec("SELECT COUNT(*) AS n FROM groups")[0]?.n,
+              submissions: this.exec("SELECT COUNT(*) AS n FROM submissions")[0]?.n,
+              answers: this.exec("SELECT group_id AS g, task_id AS t, substr(code, 1, 200) AS code, updated_at FROM submissions"),
+              docstate: this.exec("SELECT group_id AS g, task_id AS t, gen, seq, size FROM docstate"),
+            }
+          : null,
       });
     }
     return new Response("Not found\n", { status: 404 });
@@ -544,8 +603,8 @@ export class Room extends RoomBase {
   }
 
   // Either typed into the name tag, or picked from the rejoin dropdown.
-  async join(r) {
-    const form = await readForm(r.request);
+  join(r) {
+    const form = formOf(r.body);
     if (!form) return tooLarge();
     const name = T.cleanName(form("group_name") || form("existing"));
     const again = (error) =>
@@ -570,7 +629,7 @@ export class Room extends RoomBase {
   labCurrent(r) {
     const { group, gone } = this.currentGroup(r);
     if (!group) return redirect("/", gone);
-    return this.renderLab(group, this.currentTaskId(group));
+    return this.renderLab(r, group, this.currentTaskId(group));
   }
 
   // The assignment toggle. Switching remembers where they were.
@@ -579,15 +638,19 @@ export class Room extends RoomBase {
     if (!group) return redirect("/", gone);
     if (!this.lab.taskById.has(tid)) return redirect("/lab");
     this.setCurrentTask(group, tid);
-    return this.renderLab(group, tid);
+    return this.renderLab(r, group, tid);
   }
 
-  renderLab(g, tid) {
+  // In a class session, each lab page load renews the group cookie, as serveRoom renews the
+  // session's own cookies, so it lasts a year from the last use. (The public copy is emptied
+  // every day, so its group cookie is not renewed.)
+  renderLab(r, g, tid) {
     const tasks = this.lab.tasks;
     // 1-based position, so the title can drop its own "1. " prefix
     const index = tasks.findIndex((t) => t.id === tid) + 1 || 1;
     const task = tid === null ? null : this.lab.taskById.get(tid) || null;
     return html(P.labPage({
+      room: r.ctx.code,
       group: g.name,
       code: this.codeFor(g.id, tid),
       task,
@@ -595,51 +658,88 @@ export class Room extends RoomBase {
       tasks,
       nextTask: index < tasks.length ? tasks[index] : null,
       blocks: task ? T.instructionBlocks(task.instructions) : [],
-    }));
+    }), 200, r.ctx.isPublic ? [] : [setCookie(r.groupCookie, g.name)]);
   }
 
-  // A student can only ever write to the group in their own cookie.
-  async apiSave(r) {
+  // The group in this browser's cookie, checked against the group the page was opened for
+  // (pages send it), so a page left open after the browser switched group in another tab
+  // cannot write into the new group. Returns { group } or { refused: a response }.
+  studentGroup(r, pageGroup) {
     const { group, gone } = this.currentGroup(r);
-    if (!group) return json({ ok: false, error: "Your session expired. Reload and rejoin." }, 401, gone);
-    const data = await readJson(r.request);
+    if (!group) return { refused: json({ ok: false, error: NO_GROUP }, 401, gone) };
+    if (typeof pageGroup === "string" && T.foldName(pageGroup) !== T.foldName(group.name)) {
+      return { refused: json({ ok: false, error: otherGroup(pageGroup, group.name) }, 409) };
+    }
+    return { group };
+  }
+
+  // A student can only ever write to the group in their own cookie. The page says which
+  // assignment it shows: an answer is never written to another one. A page whose live
+  // document is older than the group's (the instructor handed the assignment out again and
+  // wiped the answers) cannot put the old code back. A page with no assignment (the room had
+  // none when it was opened) is told its code is not saved; the class version answered that
+  // it was, and kept it where no page ever showed it again.
+  apiSave(r) {
+    const data = jsonOf(r.body);
     if (data === TOO_LARGE) return tooLarge();
+    const { group, refused } = this.studentGroup(r, data.group);
+    if (refused) return refused;
     if (typeof data.code !== "string") return json({ ok: false, error: "Expected a 'code' string." }, 400);
-    const tid = Number.isInteger(data.task_id) && this.lab.taskById.has(data.task_id) ? data.task_id : this.currentTaskId(group);
-    const stamp = this.saveCode(group, tid, T.cut(data.code, T.MAX_CODE_LEN));
+    let tid;
+    if (data.task_id === undefined) tid = this.currentTaskId(group); // a page that does not say
+    else if (data.task_id === null) tid = null; // a page opened when the room had no tasks
+    else if (Number.isInteger(data.task_id) && this.lab.taskById.has(data.task_id)) tid = data.task_id;
+    else return json({ ok: false, error: TASK_GONE }, 410);
+    if (tid === null) return json({ ok: false, error: NO_TASK }, 409);
+    if (Number.isInteger(data.gen) && data.gen !== this.docGen(group.id, tid)) {
+      return json({ ok: false, error: TASK_RESET }, 409);
+    }
+    let stamp;
+    try {
+      stamp = this.saveCode(group, tid, T.cut(data.code, T.MAX_CODE_LEN));
+    } catch {
+      return json({ ok: false, error: NOT_WRITTEN }, 503);
+    }
     if (!stamp) return json({ ok: false, error: FULL }, 413);
     return json({ ok: true, saved_at: stamp });
   }
 
   // Students. The group comes from their own cookie, so nobody can reach another group's document.
-  async apiDoc(r, tid) {
-    const { group, gone } = this.currentGroup(r);
-    if (!group) return json({ ok: false, error: "Your session expired. Reload and rejoin." }, 401, gone);
+  apiDoc(r, tid) {
+    const payload = jsonOf(r.body);
+    if (payload === TOO_LARGE) return tooLarge();
+    const { group, refused } = this.studentGroup(r, payload.group);
+    if (refused) return refused;
     if (!this.lab.taskById.has(tid)) return json({ ok: false, error: "No such task." }, 404);
-    return this.exchange(r, group.id, tid);
+    return this.exchange(payload, group.id, tid);
   }
 
   // The demo page, so "Save to group" lands in front of them straight away.
-  async apiDocInstructor(r, gid, tid) {
+  apiDocInstructor(r, gid, tid) {
+    const payload = jsonOf(r.body);
+    if (payload === TOO_LARGE) return tooLarge();
     if (!this.lab.groups.has(gid)) return json({ ok: false, error: "No such group." }, 404);
     if (!this.lab.taskById.has(tid)) return json({ ok: false, error: "No such task." }, 404);
-    return this.exchange(r, gid, tid);
+    return this.exchange(payload, gid, tid);
   }
 
-  async exchange(r, gid, tid) {
-    const payload = await readJson(r.request);
-    if (payload === TOO_LARGE) return tooLarge();
+  // A change to the document is written before the answer goes back, so an edit a page was
+  // told arrived is never lost to a restart. If the write fails, the page is told to try
+  // again (it keeps its edits), and the batch write tries too.
+  exchange(payload, gid, tid) {
     const lab = this.lab;
     const doc = this.doc(gid, tid);
     const before = doc.size;
-    const fresh = doc.entries.length === 0;
     const [status, body] = doc.exchange(payload, ROOM_DOC_MAX - (lab.docBytes - doc.size));
     lab.docBytes += doc.size - before;
     if (doc.dirty) {
-      lab.dirtyDocs.add(key(gid, tid));
-      // A document's first edit is written at once, so its numbering survives a restart.
-      if (fresh) this.flush();
-      else this.scheduleFlush();
+      try {
+        this.writeDoc(doc);
+      } catch {
+        lab.dirtyDocs.add(key(gid, tid));
+        this.scheduleFlush();
+        return json({ ok: false, error: NOT_WRITTEN }, 503);
+      }
     }
     return json(body, status);
   }
@@ -648,10 +748,10 @@ export class Room extends RoomBase {
 
   // There is no password: the instructor is whoever started the class session, and in the
   // public copy everyone is. The old sign-in address sends people where they were going.
-  async login(r) {
+  login(r) {
     let next = r.url.searchParams.get("next") || "";
     if (r.request.method === "POST") {
-      const form = await readForm(r.request);
+      const form = formOf(r.body);
       next = form ? form("next") : "";
     }
     return redirect(/^\/instructor(?:[/?#][\x21-\x7e]*)?$/.test(next) ? next : "/instructor");
@@ -729,23 +829,28 @@ export class Room extends RoomBase {
   }
 
   // Push instructor edits back to the group. Deliberate, never automatic.
-  async apiGroupWrite(r, gid, tid) {
+  apiGroupWrite(r, gid, tid) {
     const g = this.lab.groups.get(gid);
     if (!g) return json({ ok: false, error: "That group is gone." }, 404);
     if (!this.lab.taskById.has(tid)) return json({ ok: false, error: "No such task." }, 404);
-    const data = await readJson(r.request);
+    const data = jsonOf(r.body);
     if (data === TOO_LARGE) return tooLarge();
     if (typeof data.code !== "string") return json({ ok: false, error: "Expected a 'code' string." }, 400);
-    const stamp = this.saveCode(g, tid, T.cut(data.code, T.MAX_CODE_LEN));
+    let stamp;
+    try {
+      stamp = this.saveCode(g, tid, T.cut(data.code, T.MAX_CODE_LEN));
+    } catch {
+      return json({ ok: false, error: NOT_WRITTEN }, 503);
+    }
     if (!stamp) return json({ ok: false, error: FULL }, 413);
     return json({ ok: true, saved_at: stamp, updated_human: T.humanize(stamp) });
   }
 
   // Move one group onto a different assignment without touching anyone else.
-  async groupSetTask(r, gid) {
+  groupSetTask(r, gid) {
     const g = this.lab.groups.get(gid);
     if (!g) return redirect("/instructor");
-    const form = await readForm(r.request);
+    const form = formOf(r.body);
     if (!form) return tooLarge();
     const raw = form("task_id");
     const tid = /^\d+$/.test(raw) && this.lab.taskById.has(Number(raw)) ? Number(raw) : null;
@@ -778,8 +883,8 @@ export class Room extends RoomBase {
     }));
   }
 
-  async taskFields(r) {
-    const form = await readForm(r.request);
+  taskFields(r) {
+    const form = formOf(r.body);
     if (!form) return null;
     return {
       title: T.cut(form("title").trim(), T.MAX_TITLE_LEN),
@@ -788,8 +893,8 @@ export class Room extends RoomBase {
     };
   }
 
-  async taskCreate(r) {
-    const f = await this.taskFields(r);
+  taskCreate(r) {
+    const f = this.taskFields(r);
     if (!f) return tooLarge();
     const lab = this.lab;
     const again = (error) => html(P.taskEditPage({
@@ -817,11 +922,11 @@ export class Room extends RoomBase {
     return redirect(`/instructor/tasks/${t.id}`);
   }
 
-  async taskSave(r, tid) {
+  taskSave(r, tid) {
     const lab = this.lab;
     const t = lab.taskById.get(tid);
     if (!t) return redirect("/instructor/tasks");
-    const f = await this.taskFields(r);
+    const f = this.taskFields(r);
     if (!f) return tooLarge();
     const again = (error) => html(P.taskEditPage({
       task: { id: tid, title: f.title, instructions: f.instructions, starter_code: f.starter },
@@ -865,10 +970,10 @@ export class Room extends RoomBase {
   }
 
   // Move the whole class onto this assignment.
-  async taskAssign(r, tid) {
+  taskAssign(r, tid) {
     const lab = this.lab;
     if (!lab.taskById.has(tid)) return redirect("/instructor/tasks");
-    const form = await readForm(r.request);
+    const form = formOf(r.body);
     if (!form) return tooLarge();
     const wipe = form("mode") === "reset";
     this.flush();

@@ -1,6 +1,7 @@
 /* ------------------------------------------------------------------
    Instructor roster. Polls for changes so new groups and fresh edits
-   appear without a reload, laid out task by task.
+   appear without a reload, laid out task by task. (Hosted copy: see the
+   notes above poll() for how it saves requests.)
    ------------------------------------------------------------------ */
 
 (function () {
@@ -123,24 +124,73 @@
     root.replaceChildren(fragment);
   }
 
+  /* Hosted copy: every request counts against a daily quota.
+     - One refresh at a time. While nobody has used the page for 30 minutes
+       (or it has been hidden for 2), the session bar holds the refresh
+       until someone is back, so a forgotten tab sends nothing.
+     - An answer that refreshing again cannot change (this browser is not
+       the session's instructor, or the list is not there) stops the
+       refreshes and says why.
+     - After a failed refresh, the next waits twice as long, up to a minute. */
+  var EVERY = cfg.pollMs || 4000;
+  var FINAL = [401, 403, 404, 409, 410];
+  var session = window.cslSession || null;
+  var timer = null;
+  var busy = false;
+  var stopped = false;
+  var failures = 0;
+
+  function pulse(text, state) {
+    pulseEl.textContent = text;
+    pulseEl.setAttribute("data-state", state);
+  }
+
+  function schedule(ms) {
+    clearTimeout(timer);
+    timer = stopped ? null : setTimeout(poll, ms);
+  }
+
+  function stop(status, problem) {
+    stopped = true;
+    clearTimeout(timer);
+    var why = status === 403
+      ? "this browser is not this session's instructor any more. Open the instructor link to see the groups again."
+      : (problem && problem.error) || "the server answered " + status + ". Reload the page to try again.";
+    pulse("not updating: " + why, "stopped");
+  }
+
   async function poll() {
-    if (document.hidden) return;
+    // A refresh asked for early (the tab was shown) replaces the one that
+    // was waiting, so there is only ever one chain of refreshes.
+    clearTimeout(timer);
+    timer = null;
+    if (stopped || busy || document.hidden) return;   // visibilitychange starts it again
+    busy = true;
+    if (session && session.idle()) pulse("paused after 30 minutes without activity", "paused");
+    var next = EVERY;
     try {
       var res = await fetch(cfg.groupsUrl, { headers: { Accept: "application/json" } });
-      if (res.status === 403) {
-        pulseEl.textContent = "signed out, reload to sign back in";
+      if (FINAL.indexOf(res.status) >= 0) {
+        var problem = null;
+        try { problem = await res.json(); } catch (ignored) {}
+        stop(res.status, problem);
         return;
       }
       if (!res.ok) throw new Error("HTTP " + res.status);
       var data = await res.json();
       render(data.sections || [], data.group_count || 0);
-      pulseEl.textContent = "updating live";
+      failures = 0;
+      pulse("updating live", "live");
     } catch (err) {
-      pulseEl.textContent = "not updating, check the connection";
+      failures += 1;
+      next = Math.min(60000, EVERY * Math.pow(2, failures));
+      pulse("not updating, check the connection", "off");
+    } finally {
+      busy = false;
+      if (!stopped) schedule(next);
     }
   }
 
-  setInterval(poll, cfg.pollMs || 4000);
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) poll();
   });

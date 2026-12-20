@@ -14,10 +14,13 @@
 //   - Edit numbers only ever go up. In class, collapsing the log renumbered it from 1, and a
 //     page that had not caught up could miss edits. Here a collapse replaces the edits it
 //     covers and keeps the numbers of the rest.
-//   - The room writes each changed document to SQLite as one row, at most every few
-//     seconds (see room.js). When the room starts again from SQLite, numbering resumes
-//     well past the last saved edit, so no number is ever used twice, and a page that holds
-//     edits the server lost is asked to send its whole document again ("resend").
+//   - The room writes a changed document to SQLite, as one row, before it answers the
+//     request that changed it (see room.js), so a restart loses no edit a page was told
+//     about. When a document is read back from SQLite, numbering still resumes well past the
+//     last saved edit, so no number is ever used twice, and a page that holds edits the
+//     server does not have is asked to send its whole document again ("resend"). That can
+//     only be a page left open from before rooms wrote every change at once: a failed write
+//     is answered with an error and no edits, so no page hears of an edit that is not stored.
 //   - Each document has a generation ("gen"). Handing out an assignment with "wipe their
 //     answers" starts a new generation, and pages still holding the old one are told so.
 //   - The size of one document's history, and of all of a room's, is capped.
@@ -46,9 +49,10 @@ export class Doc {
     this.entries = row ? JSON.parse(row.state).map(([i, u]) => ({ i, u })) : []; // sorted by i
     this.size = this.entries.reduce((n, e) => n + e.u.length, 0);
     if (row) {
-      // Edits after row.seq may have reached pages before the room last stopped without
-      // reaching SQLite. Start numbering past them, and remember the gap. A page whose
-      // last edit number is in the gap holds edits the room no longer has.
+      // Start numbering past anything a page could have been told before the room last
+      // stopped, and remember the gap. Every change is written before its answer goes out,
+      // so no page should hold a number in the gap; one that does holds edits the room no
+      // longer has.
       this.lostLo = row.seq;
       this.lostHi = row.seq + JUMP - 1;
       this.seq = row.seq + JUMP;

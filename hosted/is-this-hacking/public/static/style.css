@@ -883,6 +883,9 @@ body[data-step="warmup"] .warm-pixels { opacity: 1; }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--yes); animation: live 2.4s ease-in-out infinite; }
 .live[data-state="offline"] .live-dot { background: var(--danger); animation: none; }
 .live[data-state="signed-out"] .live-dot { background: var(--faint); animation: none; }
+/* Hosted copy: refreshes wait while nobody is using the page, and stop once the page is out of
+   date (see the session bar), or when the session bar didn't load (see worker.js). */
+.live[data-state="paused"] .live-dot, .live[data-state="stopped"] .live-dot, .live[data-state="halted"] .live-dot { background: var(--faint); animation: none; }
 @keyframes live { 50% { opacity: .25; } }
 @media (max-width: 760px) {
   .tabs { order: 3; flex-basis: 100%; gap: 20px; overflow-x: auto; scrollbar-width: none; }
@@ -1244,6 +1247,9 @@ body[data-view="present"] .i-header { position: static; }
 .dash::backdrop { background: #000000; }
 .dash:fullscreen .present-help { display: none; }
 .present-help { padding-top: 28px; text-align: center; font-size: .85rem; color: var(--faint); }
+/* Hosted copy: in full screen, where the Live sign and the session bar aren't drawn, Present says when its numbers stop updating. */
+.present-paused { display: none; }
+.dash:fullscreen .present-paused:not([hidden]) { display: block; position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); max-width: min(34rem, calc(100vw - 32px)); padding: 6px 12px; border: 1.5px solid var(--ink); border-radius: 9px; background: var(--paper); color: var(--ink); font-size: .85rem; text-align: center; }
 
 .dp-intro { display: grid; gap: .5em; margin-bottom: 1.1em; }
 .dp-intro-row { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 1em 2em; }

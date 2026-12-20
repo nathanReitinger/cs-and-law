@@ -15,6 +15,20 @@
   var jump = document.getElementById("jump");
   var staleEl = document.getElementById("stale");
   var editedEl = document.getElementById("edited");
+  var watchingEl = document.getElementById("watching");
+
+  // Hosted copy: answers that asking again will not change (this browser is
+  // not the session's instructor, the group or the assignment is gone).
+  var FINAL = [401, 403, 404, 409, 410];
+
+  // Hosted copy: the server's own explanation of a refusal, if it gave one.
+  async function reason(res) {
+    try {
+      var data = await res.json();
+      if (data && data.error) return data.error;
+    } catch (ignored) {}
+    return "The server answered " + res.status + ".";
+  }
 
   var loadedCode = document.getElementById("code").value;
   var loadedStamp = cfg.updatedAt;
@@ -56,6 +70,10 @@
     }
     try {
       var res = await fetch(cfg.groupUrl, { headers: { Accept: "application/json" } });
+      if (FINAL.indexOf(res.status) >= 0) {
+        runner.write("Could not reload this group: " + (await reason(res)) + "\n", "err");
+        return;
+      }
       if (!res.ok) throw new Error("HTTP " + res.status);
       var data = await res.json();
       runner.setCode(data.code);
@@ -72,8 +90,18 @@
   /* A quiet copy of the group's shared document. Nothing is bound to the
      editor and no cursor is sent, so watching a group on the projector
      does not put a teacher's caret in their file. It exists only so that
-     "send to group" lands in front of them straight away. */
-  var shared = window.Collab && cfg.groupId ? window.Collab.create({
+     "send to group" lands in front of them straight away. (Hosted copy: a
+     view with no assignment has no shared document, so it has none.) */
+  var hasTask = cfg.taskId !== null && cfg.taskId !== undefined;
+  // Hosted copy: a view with no assignment (the room has none) has no saved
+  // code to reload and nowhere to save, so both buttons are off.
+  if (!hasTask) {
+    pullBtn.disabled = true;
+    pushBtn.disabled = true;
+    pullBtn.title = pushBtn.title =
+      "This view has no assignment open, so there is no saved code to reload and nowhere to save.";
+  }
+  var shared = window.Collab && cfg.groupId && hasTask ? window.Collab.create({
     editor: runner.editor,
     detached: true,
     url: "/api/doc/" + cfg.groupId + "/" + cfg.taskId
@@ -91,13 +119,17 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code: code })
       });
+      if (res.status >= 400 && res.status < 500) {
+        runner.write("Could not save to the group: " + (await reason(res)) + "\n", "err");
+        return;
+      }
       if (!res.ok) throw new Error("HTTP " + res.status);
       var data = await res.json();
       loadedCode = code;
       loadedStamp = data.saved_at;
       staleEl.hidden = true;
       refreshEdited();
-      if (shared) {
+      if (shared && !shared.stopped()) {
         // put it straight into their editor, rather than waiting for a
         // reload that the shared document would have overwritten anyway
         shared.replaceAll(code);
@@ -112,16 +144,62 @@
     }
   });
 
-  /* Watch for the group editing while it is up on the projector. */
-  setInterval(async function () {
-    if (document.hidden) return;
+  /* Watch for the group editing while it is up on the projector.
+     Hosted copy:
+     - One check at a time, every 5 seconds. After a failed check the next
+       waits twice as long, up to a minute.
+     - While nobody has used the page for 30 minutes, the session bar holds
+       the check until someone is back. A hidden tab does not check, and
+       checks as soon as it is shown.
+     - An answer that checking again cannot change stops the checks and
+       says why. A view with no assignment has nothing to check. */
+  var WATCH_EVERY = 5000;
+  var watchTimer = null;
+  var watchBusy = false;
+  var watchStopped = !hasTask;
+  var watchFailures = 0;
+
+  function scheduleWatch(ms) {
+    clearTimeout(watchTimer);
+    watchTimer = watchStopped ? null : setTimeout(watch, ms);
+  }
+
+  async function watch() {
+    // A check asked for early (the tab was shown) replaces the one that was
+    // waiting, so there is only ever one chain of checks.
+    clearTimeout(watchTimer);
+    watchTimer = null;
+    if (watchStopped || watchBusy || document.hidden) return;
+    watchBusy = true;
+    var next = WATCH_EVERY;
     try {
       var res = await fetch(cfg.groupUrl, { headers: { Accept: "application/json" } });
-      if (!res.ok) return;
+      if (FINAL.indexOf(res.status) >= 0) {
+        watchStopped = true;
+        if (watchingEl) {
+          watchingEl.textContent = "Stopped checking for their edits: " + (await reason(res));
+          watchingEl.hidden = false;
+        }
+        return;
+      }
+      if (!res.ok) throw new Error("HTTP " + res.status);
       var data = await res.json();
+      watchFailures = 0;
       staleEl.hidden = data.updated_at === loadedStamp;
-    } catch (ignored) { /* quietly keep the current copy */ }
-  }, 5000);
+    } catch (ignored) {
+      // quietly keep the current copy, and wait longer before the next check
+      watchFailures += 1;
+      next = Math.min(60000, WATCH_EVERY * Math.pow(2, watchFailures));
+    } finally {
+      watchBusy = false;
+      if (!watchStopped) scheduleWatch(next);
+    }
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) watch();
+  });
+  scheduleWatch(WATCH_EVERY);
 
   staleEl.addEventListener("click", function () { pull(false); });
 

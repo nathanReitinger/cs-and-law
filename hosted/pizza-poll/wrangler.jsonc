@@ -4,7 +4,8 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-09-01",
 
-  // The stylesheet (/static/style.css) and the class-session bar (/_session/bar.js).
+  // The stylesheet (/static/style.css), the class-session bar (/_session/bar.js), and the QR code
+  // encoder the bar loads (/_session/qr.js).
   // These are served without running the worker; every other path goes to the worker.
   "assets": { "directory": "./public" },
 

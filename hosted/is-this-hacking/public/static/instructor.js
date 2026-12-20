@@ -133,8 +133,31 @@
   var signedOut = false;
   function setLive(state) {
     var live = $("#live");
+    if (live.getAttribute("data-state") === "stopped") return; // out of date stays out of date
     live.setAttribute("data-state", state);
-    $(".live-text", live).textContent = state === "live" ? "Live" : state === "offline" ? "Reconnecting" : "Signed out";
+    $(".live-text", live).textContent = state === "live" ? "Live" : state === "offline" ? "Reconnecting" : state === "paused" ? "Paused" :
+      state === "stopped" ? "Out of date" : state === "halted" ? "Stopped" : "Signed out";
+    // Hosted copy: full-screen Present shows neither the Live sign nor the session bar,
+    // so it says itself when its numbers stop updating.
+    var note = $("#present-paused");
+    if (note) {
+      note.hidden = state !== "paused" && state !== "stopped" && state !== "halted";
+      note.textContent = state === "paused"
+        ? "Paused after 30 minutes without activity. Move the mouse or press a key to update the numbers."
+        : "The numbers stopped updating. Reload the page.";
+    }
+  }
+  // Hosted copy: once the session bar has stopped this page (its room was
+  // emptied or deleted, or this browser moved to another room), the page's
+  // requests never come back, and the bar adds its "out of date" notice to
+  // the page. The Live sign then says so too.
+  if (window.cslSession && typeof MutationObserver === "function") {
+    var staleWatch = new MutationObserver(function () {
+      if (!window.cslSession.stopped()) return;
+      staleWatch.disconnect();
+      setLive("stopped");
+    });
+    staleWatch.observe(document.body, { childList: true });
   }
   function refresh() {
     return api("GET", "/api/instructor/results").then(function (r) {
@@ -143,10 +166,19 @@
     }, function (err) {
       // Hosted copy: a refresh refused for too many requests (429) is skipped.
       if (err.status === 429) return;
-      if (err.status === 401) {
+      if (err.status === 401 && err.data && err.data.error === "old_page") {
+        // Hosted copy: the session bar didn't load, so nothing would pause these
+        // refreshes while nobody is using the page, and the server refuses them
+        // (see worker.js). The page stops asking until it is reloaded.
+        signedOut = true;
+        setLive("halted");
+        toast(err.message, "error");
+      } else if (err.status === 401) {
+        // Hosted copy: there is no password to sign in with again. This browser no longer
+        // has the class session's instructor key (its cookie was cleared, say).
         signedOut = true;
         setLive("signed-out");
-        toast("You’re signed out. Reload the page to sign in again.", "error");
+        toast("This browser is no longer this class session’s instructor, so the results stopped updating. Open the session with its instructor link to see them.", "error");
       } else {
         setLive("offline");
       }
@@ -157,11 +189,20 @@
     if (signedOut) return;
     pollTimer = setTimeout(function () {
       if (document.visibilityState !== "visible") { poll(); return; }
+      // Hosted copy: after 30 minutes without input, the session bar holds
+      // this request until someone moves the mouse or presses a key, so a
+      // forgotten tab doesn't use up the site's daily requests.
+      if (window.cslSession && window.cslSession.idle()) setLive("paused");
       refresh().then(poll, poll);
     }, POLL_MS);
   }
+  // Hosted copy: the refresh when the tab is shown again also restarts the
+  // timer, so the next one comes 3 seconds after it instead of right away.
   document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "visible" && !signedOut) refresh();
+    if (document.visibilityState === "visible" && !signedOut) {
+      clearTimeout(pollTimer);
+      refresh().then(poll, poll);
+    }
   });
 
   function apply(next) {
@@ -177,13 +218,13 @@
 
   // ---------------------------------------------------------------- QR code
 
+  // Hosted copy: the QR encoder is the session bar's own (/_session/qr.js),
+  // served by this site, instead of qrcode-generator from a CDN.
   function qrSVG(text) {
-    if (typeof window.qrcode !== "function") return "";
+    if (typeof window.cslQR !== "function") return "";
     try {
-      var qr = window.qrcode(0, "M");
-      qr.addData(text);
-      qr.make();
-      var n = qr.getModuleCount();
+      var qr = window.cslQR(text);
+      var n = qr.size;
       var d = "";
       for (var r = 0; r < n; r++) {
         for (var c = 0; c < n; c++) if (qr.isDark(r, c)) d += "M" + c + " " + r + "h1v1h-1z";
@@ -529,7 +570,7 @@
     });
   }
   function renderTrendCharts() {
-    if (currentView() !== "results" || rtab !== "trends" || !window.Highcharts) return;
+    if (currentView() !== "results" || rtab !== "trends" || !hcReady) return;
     sankeyChart();
     trendChart("r-trend", "ch-r-trend");
     matchChart();
@@ -798,7 +839,15 @@
   // opens; the numbers on the cards don't need them.
 
   var HC = "https://cdn.jsdelivr.net/npm/highcharts@11.4.8/";
-  var hcLoading = null;
+  var HC_FILES = ["highcharts.js", "modules/item-series.js", "modules/sankey.js", "modules/accessibility.js"];
+  // Hosted copy: when Highcharts can't load, the page waits this long before
+  // each of three more tries, then gives up until it is reloaded. Until the
+  // charts load, the views show their numbers without them.
+  var HC_RETRY_MS = [10000, 30000, 90000];
+  var hcReady = false; // every file loaded and set up
+  var hcLoading = null; // the current try; after a failure, its rejection until the next try
+  var hcTries = 0;
+  var hcLoaded = {}; // the files that loaded, so a later try asks only for the rest
   var charts = {};
   var DASH = ["hacker", "scale", "courts", "insights"];
   var dashTab = "hacker";
@@ -807,21 +856,26 @@
   var dashKey = "";
   var VERDICT_LABEL = { hacking: "Called hacking", not: "Not hacking", unsettled: "Unsettled" };
 
+  // Loads Highcharts once. Hosted copy: every refresh of Present asks for it,
+  // so a failed try is not repeated on each refresh; it is repeated on its
+  // own timer (HC_RETRY_MS), with the failed script tags taken out.
   function loadHighcharts() {
-    if (window.Highcharts && window.Highcharts.seriesTypes.item && window.Highcharts.seriesTypes.sankey) return Promise.resolve(window.Highcharts);
+    if (hcReady) return Promise.resolve(window.Highcharts);
     if (hcLoading) return hcLoading;
-    function add(src) {
+    hcTries++;
+    function add(file) {
+      if (hcLoaded[file]) return Promise.resolve();
       return new Promise(function (resolve, reject) {
         var el = document.createElement("script");
-        el.src = src;
+        el.src = HC + file;
         el.async = false;
-        el.onload = resolve;
-        el.onerror = reject;
+        el.onload = function () { hcLoaded[file] = true; resolve(); };
+        el.onerror = function () { el.remove(); reject(new Error("Couldn’t load " + file)); };
         document.head.appendChild(el);
       });
     }
-    hcLoading = add(HC + "highcharts.js")
-      .then(function () { return Promise.all([add(HC + "modules/item-series.js"), add(HC + "modules/sankey.js"), add(HC + "modules/accessibility.js")]); })
+    hcLoading = add(HC_FILES[0])
+      .then(function () { return Promise.all(HC_FILES.slice(1).map(add)); })
       .then(function () {
         window.Highcharts.setOptions({
           chart: { styledMode: true, animation: { duration: 500 }, spacing: [12, 8, 8, 8] },
@@ -830,9 +884,19 @@
           exporting: { enabled: false },
           tooltip: { outside: false, shadow: false }
         });
+        hcReady = true;
+        $("#view-present").removeAttribute("data-charts");
         return window.Highcharts;
       }, function (err) {
-        hcLoading = null;
+        var wait = HC_RETRY_MS[hcTries - 1];
+        if (wait) {
+          setTimeout(function () {
+            hcLoading = null;
+            // Try again now if a view with charts is open; otherwise when one opens.
+            if (currentView() === "present") renderPresent(false);
+            else if (currentView() === "results" && rtab === "trends") loadTrendCharts();
+          }, wait);
+        }
         throw err;
       });
     return hcLoading;
@@ -1106,7 +1170,7 @@
 
   function chart(key, id, make, refresh) {
     var el = document.getElementById(id);
-    if (!el || !window.Highcharts || el.closest("[hidden]")) return;
+    if (!el || !hcReady || el.closest("[hidden]")) return;
     var existing = charts[key];
     if (existing && existing.renderTo !== el) { existing.destroy(); existing = null; }
     if (!existing) {
@@ -1118,7 +1182,7 @@
   }
 
   function renderCharts() {
-    if (currentView() !== "present" || !window.Highcharts) return;
+    if (currentView() !== "present" || !hcReady) return;
     if (dashTab === "hacker") hackerChart();
     if (dashTab === "scale") scaleChart();
     if (dashTab === "courts") courtsChart();
@@ -1849,7 +1913,7 @@
       dirty = false;
       apply(r.data);
       startDraft();
-      toast("Saved. Students get the changes when they next open the page.");
+      toast("Saved. Students get the changes when they next answer a question or open the page.");
     }, function (err) {
       toast(err.message, "error");
       if (err.data && typeof err.data.index === "number" && draft.questions[err.data.index]) {
@@ -2021,6 +2085,6 @@
   renderResults();
   renderSettings();
   showView();
-  if (window.qrcode) drawQRs();
+  if (window.cslQR) drawQRs();
   poll();
 })();

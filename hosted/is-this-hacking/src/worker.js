@@ -12,7 +12,7 @@
 //   - in the public room, anyone may open the instructor view, since that copy is shared
 //     and reset every day.
 
-import { RoomBase, currentRoom, limitRequest, parseCookies, serveRoom, sessionRoutes, setCookie } from "../../_shared/rooms.js";
+import { CLASS_ROOM_TTL, PUBLIC_ROOM, RoomBase, currentRoom, limitRequest, parseCookies, roomStub, serveRoom, sessionRoutes, setCookie } from "../../_shared/rooms.js";
 import { DEFAULT_SETTINGS, KINDS, Store, VERDICTS, now, seedQuestions } from "./store.js";
 import { FONTS, TEXT_SIZES, THEMES, errorPage, instructorPage, notYoursPage, studentPage } from "./pages.js";
 
@@ -23,13 +23,16 @@ const INSTRUCTOR_PATH = "/instructor";
 const BAR_POSITION = "left";
 
 // Each room keeps its own participant cookie, so nothing links one room's answers to another's.
+// Hosted copy: it lasts a year (the class version's lasted 180 days), and each check-in renews
+// it. That is as long as a class session can go unused, so a student who comes back to a session
+// still has their answers.
 const PID_COOKIE = "hq_pid";
-const PID_AGE = 180 * 24 * 3600;
+const PID_AGE = CLASS_ROOM_TTL / 1000; // seconds
 const PID_RE = /^[A-Za-z0-9_-]{16,64}$/;
 const QID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+const CODE_RE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{5}$/; // a class session's code, as rooms.js makes them
 const MAX_BODY = 512 * 1024; // the cap rooms.js puts on a declared Content-Length; the worker also reads bodies up to it
 const MAX_QUESTIONS = 200;
-const DAY = 24 * 3600 * 1000;
 
 const FIELD_LIMITS = {
   tag: 40,
@@ -216,6 +219,53 @@ function groupNotes(s) {
 }
 
 const defaultTheme = (s) => (THEMES.includes(s.theme) ? s.theme : "auto");
+
+/**
+ * The questions as one student's page shows them, in that student's order, with the lines
+ * around them: part of the page's boot data, and what /api/student sends an open page once
+ * the questions have changed.
+ */
+function studentQuestions(db, s, seed) {
+  return {
+    frame: s.frame,
+    warmupLabel: s.warmup_label,
+    warmupNext: s.warmup_next,
+    questions: studentOrder(db.listQuestions(), seed, s.shuffle === "1").map((q) => ({
+      id: q.id,
+      kind: q.kind,
+      title: q.title,
+      body: q.body,
+      extra: q.extra,
+    })),
+  };
+}
+
+/**
+ * Hosted copy: a short fingerprint of what the student page shows of the questions (which
+ * ones, in what order, their text, whether they are shuffled, and the lines around them).
+ * The page gets it with its boot data, and the API's replies to the page carry the current
+ * one, so a page left open notices when the instructor changed the questions and fetches
+ * them again. Computed once each time the settings or the questions change (store.js).
+ */
+function studentVersion(db) {
+  if (!db.version_) {
+    const s = db.settings();
+    const text = JSON.stringify([s.shuffle, s.frame, s.warmup_label, s.warmup_next,
+      db.listQuestions().map((q) => [q.id, q.kind, q.title, q.body, q.extra])]);
+    // cyrb53, a quick 53-bit string hash. It only has to change when the text does.
+    let h1 = 0xdeadbeef;
+    let h2 = 0x41c6ce57;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    db.version_ = (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  }
+  return db.version_;
+}
 
 /** results_payload(): what the instructor's page polls for, as JSON. Built once per change. */
 function resultsPayload(db) {
@@ -414,6 +464,36 @@ export class Room extends RoomBase {
     this.store = null;
   }
 
+  // Hosted copy: the page a download link from an out-of-date instructor page gets (see the
+  // download routes below). `from`: the room the link names, "<code>.<generation>".
+  async staleDownload(from, ctx, v, s) {
+    const code = from.split(".")[0];
+    const roomName = (c) => (c === PUBLIC_ROOM ? "the public copy" : `class session ${c}`);
+    let why;
+    if (code === ctx.code && ctx.isPublic) {
+      why = "The public copy was emptied (it is emptied every day) after the instructor page with this link was opened.";
+    } else if (code !== ctx.code && code !== PUBLIC_ROOM && !CODE_RE.test(code)) {
+      // Not a room's name (an edited link, say), so it isn't repeated on the page.
+      why = `This link is for another room, not ${roomName(ctx.code)}, which this browser is in.`;
+    } else {
+      let ended = code === ctx.code;
+      if (!ended && CODE_RE.test(code)) {
+        const res = await roomStub(this.env, code).fetch("https://room/__room/exists", { headers: { "X-Room-Code": code } });
+        ended = res.status === 404;
+      }
+      why = ended
+        ? `Class session ${code} has ended: its instructor deleted it, or nobody used it for a year.`
+        : `The instructor page with this link belongs to ${roomName(code)}. Since it was opened, this browser has moved to ${roomName(ctx.code)}, maybe in another tab.`;
+    }
+    return errorPage({
+      v,
+      s,
+      heading: "This page is out of date",
+      message: `${why} Nothing was downloaded.`,
+      link: { href: INSTRUCTOR_PATH, text: `Open the instructor page of ${roomName(ctx.code)}` },
+    });
+  }
+
   async handle(request, ctx) {
     const url = new URL(request.url);
     try {
@@ -450,12 +530,9 @@ export class Room extends RoomBase {
     }
 
     // Test-only: run the room's alarm (the daily reset; with ?expire=1, a class session's
-    // 30-day expiry). Only under `wrangler dev --var DEV:1`.
+    // expiry a year after last use). Only under `wrangler dev --var DEV:1`.
     if (path === "/__dev/alarm" && this.env.DEV === "1") {
-      if (url.searchParams.get("expire") === "1" && !ctx.isPublic && this.meta) {
-        this.meta.created = this.meta.lastActive = Date.now() - 31 * DAY;
-      }
-      await this.alarm();
+      await this.alarmForTest({ expire: url.searchParams.get("expire") === "1" && !ctx.isPublic });
       return json({ ok: true, room: ctx.code, deleted: !this.meta });
     }
 
@@ -471,11 +548,14 @@ export class Room extends RoomBase {
     const participantId = isNewPid ? newParticipantId() : savedPid;
     const signedOut = () =>
       json({ error: "signed_out", message: "Only the person who started this class session can do that." }, 401);
+    // Hosted copy: this room and its generation (when it was created), as the session bar names
+    // them, "<code>.<generation>". The instructor page's download links carry it.
+    const roomTag = `${ctx.code}.${this.meta.created}`;
 
     // Everything that waits happens here, before the room's data is read, so the rest of
     // the request runs in one go and sees one moment's data.
     const body = ["POST", "PUT", "PATCH", "DELETE"].includes(method) ? await readJson(request) : null;
-    const seed = path === "/" && method === "GET" ? await orderSeed(participantId) : null;
+    const seed = (path === "/" || path === "/api/student") && method === "GET" ? await orderSeed(participantId) : null;
     const db = this.db();
 
     const only = (methods) => (methods.includes(method) ? null : notAllowed(methods.includes("GET") ? [...methods, "HEAD"] : methods));
@@ -498,24 +578,19 @@ export class Room extends RoomBase {
       // The student isn't counted until the page's script checks in (POST /api/session),
       // so link previews in Canvas or Slack don't count.
       const s = db.settings();
-      const questions = studentOrder(db.listQuestions(), seed, s.shuffle === "1").map((q) => ({
-        id: q.id,
-        kind: q.kind,
-        title: q.title,
-        body: q.body,
-        extra: q.extra,
-      }));
       const boot = {
         course: s.course,
         title: s.title,
         intro: s.intro,
-        frame: s.frame,
-        warmupLabel: s.warmup_label,
-        warmupNext: s.warmup_next,
+        ...studentQuestions(db, s, seed),
         accepting: s.accepting === "1",
         shareResults: s.share_results === "1",
-        questions,
+        // Hosted copy: the version of these questions (see studentVersion), and whether this
+        // request came with the participant cookie (see POST /api/session).
+        qv: studentVersion(db),
+        cookie: !isNewPid,
       };
+      const questions = boot.questions;
       const words = s.title.split(/\s+/).filter(Boolean);
       const count = questions.length;
       const scenarios = questions.filter((q) => q.kind !== "warmup").length;
@@ -536,12 +611,16 @@ export class Room extends RoomBase {
     if (path === "/api/results") {
       const no = only(["GET"]);
       if (no) return no;
-      // The class's totals, for students, once the instructor shares them.
-      if (db.settings().share_results !== "1") return json({ shared: false });
+      // The class's totals, for students, once the instructor shares them. Hosted copy: also
+      // whether answers are open and the questions' version, for a page left on its last screen.
+      const s = db.settings();
+      const status = { accepting: s.accepting === "1", qv: studentVersion(db) };
+      if (s.share_results !== "1") return json({ shared: false, ...status });
       const data = db.results();
       const questions = data.questions.filter((q) => !q.hidden);
       return json({
         shared: true,
+        ...status,
         groups: groupOrder(questions),
         questions: questions.map((q) => ({
           id: q.id,
@@ -554,12 +633,28 @@ export class Room extends RoomBase {
       });
     }
 
+    if (path === "/api/student") {
+      // Hosted copy: what an open student page checks now and then (when someone comes back to
+      // it after a while, and every 30 seconds while answers are closed or there are no
+      // questions): whether answers are open and, when the questions changed since the version
+      // the page has (?qv=), the current ones in this student's order.
+      const no = only(["GET"]);
+      if (no) return no;
+      const s = db.settings();
+      const qv = studentVersion(db);
+      const out = { accepting: s.accepting === "1", preview, qv };
+      return json(url.searchParams.get("qv") === qv ? out : { ...out, ...studentQuestions(db, s, seed) });
+    }
+
     if (path === "/api/session") {
       const no = only(["POST"]);
       if (no) return no;
       db.ensureParticipant(participantId, preview);
+      // cookie: whether this request came with the participant cookie. The page has just set
+      // it, so when its first check-in comes without one, the browser isn't keeping the poll's
+      // cookies (Safari in another site's frame, say), and the page says answers can't be saved.
       return json(
-        { answers: db.answersFor(participantId), preview, accepting: db.settings().accepting === "1" },
+        { answers: db.answersFor(participantId), preview, accepting: db.settings().accepting === "1", qv: studentVersion(db), cookie: !isNewPid },
         200,
         { "Set-Cookie": pidCookie(participantId) },
       );
@@ -569,15 +664,18 @@ export class Room extends RoomBase {
       const no = only(["PUT"]);
       if (no) return no;
       if (isNewPid) return json({ error: "no_session", message: "Reload the page to keep answering." }, 401);
-      if (db.settings().accepting !== "1") return json({ error: "closed", message: "Answers are closed." }, 403);
+      // Hosted copy: the replies say whether answers are open and which version of the questions
+      // is current, so a page left open learns what changed.
+      const qv = studentVersion(db);
+      if (db.settings().accepting !== "1") return json({ error: "closed", message: "Answers are closed.", accepting: false, qv }, 403);
       if (!isDict(body) || !["yes", "no", null].includes(body.answer ?? null)) {
         return json({ error: "bad_request", message: "Answer yes or no." }, 400);
       }
       if (!QID_RE.test(answerId) || !db.isVisibleQuestion(answerId)) {
-        return json({ error: "not_found", message: "That question was removed." }, 404);
+        return json({ error: "not_found", message: "That question was removed.", accepting: true, qv }, 404);
       }
       db.setAnswer(savedPid, answerId, body.answer ?? null, preview);
-      return json({ ok: true });
+      return json({ ok: true, accepting: true, qv });
     }
 
     if (path === "/api/answers") {
@@ -586,9 +684,10 @@ export class Room extends RoomBase {
       if (no) return no;
       if (isNewPid) return json({ error: "no_session", message: "Reload the page and try again." }, 401);
       if (db.settings().accepting !== "1") {
-        return json({ error: "closed", message: "Answers are closed, so they can’t be cleared now." }, 403);
+        return json({ error: "closed", message: "Answers are closed, so they can’t be cleared now.", accepting: false, qv: studentVersion(db) }, 403);
       }
-      return json({ ok: true, cleared: db.clearAnswersFor(savedPid) });
+      const cleared = db.clearAnswersFor(savedPid);
+      return json({ ok: true, cleared, accepting: true, qv: studentVersion(db) });
     }
 
     // ------------------------------------------------------------- instructor
@@ -599,7 +698,7 @@ export class Room extends RoomBase {
       const s = db.settings();
       if (!teaches) return html(notYoursPage({ v, s }), 403);
       const bootJson = `{"student_url":${JSON.stringify(ctx.studentUrl)},"themes":${JSON.stringify(THEMES)},"data":${resultsPayload(db)}}`;
-      return html(instructorPage({ v, s, bootJson, isPublic: ctx.isPublic }));
+      return html(instructorPage({ v, s, bootJson, isPublic: ctx.isPublic, room: roomTag }));
     }
 
     // There is no password to sign in or out with. These keep old links and bookmarks working.
@@ -615,6 +714,12 @@ export class Room extends RoomBase {
     if (path === "/instructor/responses.csv" || path === "/instructor/questions.json") {
       const no = only(["GET"]);
       if (no) return no;
+      // Hosted copy: the instructor page's download links name the room the page was opened in
+      // (?room=<code>.<generation>). A link from a page left open after this browser moved to
+      // another room, or after its room was emptied or deleted, would otherwise download another
+      // room's answers under the same file name; it gets a page that says so instead.
+      const from = url.searchParams.get("room");
+      if (from !== null && from !== roomTag) return html(await this.staleDownload(from, ctx, v, db.settings()), 409);
       if (!teaches) return redirect(INSTRUCTOR_PATH);
       return path.endsWith(".csv") ? responsesCsv(db) : questionsFile(db);
     }
@@ -622,6 +727,16 @@ export class Room extends RoomBase {
     if (path === "/api/instructor/results") {
       const no = only(["GET"]);
       if (no) return no;
+      // Hosted copy: the dashboard asks for this every 3 seconds. Its requests go through the
+      // session bar, which holds them while nobody is using the page and marks them (X-Room,
+      // which serveRoom passes on as X-Room-Script). A refresh without the mark comes from a
+      // dashboard opened before the bar did this, or one whose bar didn't load. Nothing would
+      // pause that page, so it would refresh for as long as it stays open and visible. It is
+      // refused instead: both this instructor.js and the one deployed before it stop refreshing on
+      // a 401.
+      if (request.headers.get("X-Room-Script") !== "1") {
+        return json({ error: "old_page", message: "Part of this page didn’t load, so the results stopped updating. Reload the page." }, 401);
+      }
       if (!teaches) return signedOut();
       return jsonText(resultsPayload(db));
     }
@@ -678,12 +793,13 @@ export class Room extends RoomBase {
 // ------------------------------------------------------------------------- the worker
 
 // The checks the pages repeat on a timer: the students' last screen (every 8 seconds once
-// results are shared, 15 before) and the instructor's dashboard (every 3 seconds). A
-// classroom often shares one public IP address, and 60 students waiting on the last screen
-// make about 450 checks a minute, so these count under their own key of PER_IP and never
-// use up the budget that answers and page loads count against. The pages skip a refused
-// check and try again at the usual time.
-const POLL_PATHS = new Set(["/api/results", "/api/instructor/results"]);
+// results are shared, 15 before), the student page while answers are closed (every 30
+// seconds), and the instructor's dashboard (every 3 seconds). A classroom often shares one
+// public IP address, and 60 students waiting on the last screen make about 450 checks a
+// minute, so these count under their own key of PER_IP and never use up the budget that
+// answers and page loads count against. The pages skip a refused check and try again at
+// the usual time.
+const POLL_PATHS = new Set(["/api/results", "/api/student", "/api/instructor/results"]);
 
 async function limitPoll(request, env) {
   if (!env.PER_IP) return null;

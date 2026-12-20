@@ -1,6 +1,7 @@
 // Class sessions for the course's hosted classroom apps (pizza poll, Group Python lab,
-// Is it a hack?). Each app imports this file; Panopti does not use it, because every
-// Panopti visitor already gets their own data.
+// Is it a hack?). Each app imports this file. Panopti does not use the class sessions,
+// because every Panopti visitor already gets their own data, but it imports parseCookies,
+// setCookie, clearCookie and escapeHtml.
 //
 // Everyone who opens one of these apps starts in the public room: a shared copy that
 // empties itself once a day. An instructor who wants a copy for one class starts a class
@@ -9,7 +10,14 @@
 // Durable Object, so one class never sees another's votes, answers, or code.
 //
 // The person who starts a session gets an instructor key in a cookie. Nothing else
-// identifies anyone. A class session is deleted 30 days after it was last used.
+// identifies anyone. A class session is deleted a year after it was last used, or at once
+// when its instructor deletes it.
+//
+// Pages stay in the room they were opened in. The session bar (public/_session/bar.js) sends
+// the room each page was opened in, and the room's generation (when it was created), with
+// every request the page makes. If this browser has since moved to another room in another
+// tab, or the room was emptied or deleted, the request is refused with 409 or 410 and the
+// page shows a notice instead of writing into the wrong room.
 //
 // Use from an app's worker:
 //
@@ -33,8 +41,9 @@
 //   };
 //
 // wrangler.jsonc needs: a Durable Object binding ROOM -> class Room (in new_sqlite_classes),
-// and optionally the rate limit bindings PER_IP and NEW_SESSIONS. Static files that the
-// assets binding serves never reach the worker; copy _shared/public/_session/bar.js into
+// a compatibility date of 2026-02-24 or later (so deleteAll() also deletes the alarm), and
+// optionally the rate limit bindings PER_IP and NEW_SESSIONS. Static files that the assets
+// binding serves never reach the worker; copy _shared/public/_session/bar.js and qr.js into
 // the app's public/_session/ so the session bar is one of them.
 
 import { DurableObject } from "cloudflare:workers";
@@ -43,11 +52,14 @@ export const PUBLIC_ROOM = "public";
 const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0, O, 1, I, or L
 const CODE_RE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{5}$/;
 const KEY_RE = /^[0-9a-f]{32}$/;
-const HOUR = 3600 * 1000;
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
-export const CLASS_ROOM_TTL = 30 * DAY;
+export const CLASS_ROOM_TTL = 365 * DAY;
+export const LIFETIME_TEXT = "a year after it was last used";
 const PUBLIC_RESET_HOUR_UTC = 9; // 3 a.m. in Chicago in winter, 4 a.m. in summer
-const COOKIE_AGE = 30 * 24 * 3600; // seconds
+const OVERDUE = 5 * MINUTE; // a daily reset this late means its alarm was lost: reset on the next visit
+const COOKIE_AGE = 365 * 24 * 3600; // seconds; renewed on every page load in a class session
 const MAX_BODY = 512 * 1024;
 export const COURSE_URL = "https://nathanreitinger.github.io/cs-and-law/";
 
@@ -170,6 +182,7 @@ export async function limitRequest(request, env) {
 // /session/new                       start a class session (POST; GET shows a button)
 // /join/<code> and /join?code=<code>  join one
 // /session/leave                      go back to the public room
+// /session/delete                     the instructor deletes the session (POST; GET asks first)
 // /session/instructor/<code>/<key>    the instructor's link for a second device
 // The session cookies are SameSite=None so the apps work inside the course site's frames, which
 // also lets a form or script on any other site make the browser send them with a POST. Browsers
@@ -194,7 +207,7 @@ export async function sessionRoutes(request, env, { instructorPath = "/", appNam
       return htmlPage(200, `Start a class session`, `
 <p>A class session is a private copy of ${escapeHtml(appName)} for one class, with its own link and QR code for students.
 Nothing from the public copy, or from any other class, appears in it.</p>
-<p>You will be its instructor on this device. The session is deleted 30 days after it was last used.</p>
+<p>You will be its instructor on this device. The session is deleted ${LIFETIME_TEXT}, or when you delete it.</p>
 <form method="post" action="/session/new"><button type="submit">Start a class session</button></form>
 <p><a href="/">Back</a></p>`);
     }
@@ -234,12 +247,45 @@ Nothing from the public copy, or from any other class, appears in it.</p>
     }
     return htmlPage(404, "No class session with that code", `
 <p>There is no class session <b>${escapeHtml(code.slice(0, 12)) || "(blank)"}</b>. Check the code, or ask whoever shared it.
-Sessions are deleted 30 days after they were last used.</p>
+A session is deleted ${LIFETIME_TEXT}, or when its instructor deletes it.</p>
 <p><a href="/">Open the public copy</a></p>`);
   }
 
+  // A page left open in another tab may belong to a session this browser has since left. The
+  // bar's Leave and Delete name their page's session (?code=<code>), and act only while it is
+  // still this browser's session.
+  const asked = url.searchParams.get("code");
+  const notThisSession = (room, hint = "") => htmlPage(409, "This page is out of date", `
+<p>${CODE_RE.test(asked || "") ? `That page belongs to class session ${asked}. ` : ""}Since it was opened, this browser has moved to ${roomName(room.code)}, maybe in another tab. Nothing was changed.</p>${hint}
+<p><a href="/">Open ${roomName(room.code)}</a></p>`);
+
   if (path === "/session/leave") {
+    const room = currentRoom(request);
+    if (asked !== null && asked !== room.code && !room.isPublic) return notThisSession(room);
     return redirect("/", [clearCookie("room"), clearCookie("rk")]);
+  }
+
+  if (path === "/session/delete") {
+    const room = currentRoom(request);
+    // A delete must name its session; the bar and the page below always do.
+    if ((asked !== null || request.method === "POST") && asked !== room.code) {
+      return notThisSession(room, CODE_RE.test(asked || "") ? `<p>To delete class session ${asked}, open it with its instructor link first.</p>` : "");
+    }
+    if (room.isPublic || !room.key) {
+      return htmlPage(403, "Only the session's instructor can delete it", `<p>This browser did not start the class session it is in. To delete a session, open it with its instructor link first.</p><p><a href="/">Back</a></p>`);
+    }
+    if (request.method !== "POST") {
+      return htmlPage(200, `Delete class session ${room.code}?`, `
+<p>Everything in the session is deleted at once, for everyone, and cannot be brought back. Students who still have it open see a notice that it has ended.</p>
+<form method="post" action="/session/delete?code=${room.code}"><button type="submit">Delete session ${room.code}</button></form>
+<p><a href="${escapeHtml(instructorPath)}">Keep it</a></p>`);
+    }
+    const res = await roomStub(env, room.code).fetch("https://room/__room/delete", {
+      method: "POST",
+      headers: { "X-Room-Code": room.code, "X-Room-Key": room.key },
+    });
+    if (res.status === 200 || res.status === 410) return redirect("/", [clearCookie("room"), clearCookie("rk")]);
+    return htmlPage(403, "Not deleted", `<p>The instructor key did not match, so nothing was deleted.</p><p><a href="/">Back</a></p>`);
   }
 
   const m = path.match(/^\/session\/instructor\/([A-Z2-9]{5})\/([0-9a-f]{32})$/);
@@ -259,43 +305,122 @@ Sessions are deleted 30 days after they were last used.</p>
 
 // --- passing a request to its room ------------------------------------------------------
 
+// Only a page load or a posted form gets an HTML page. A request from a page's script gets an
+// answer the session bar can read, whatever its Accept header says: the bar marks those with
+// X-Room (which serveRoom passes on to the room as X-Room-Script: 1), and browsers send them
+// with a Sec-Fetch-Mode other than "navigate".
+function wantsHtml(request) {
+  if (request.headers.has("X-Room") || request.headers.get("X-Room-Script") === "1") return false;
+  const mode = request.headers.get("Sec-Fetch-Mode");
+  if (mode && mode !== "navigate") return false;
+  return (request.headers.get("Accept") || "").includes("text/html");
+}
+
+function roomName(code) {
+  return code === PUBLIC_ROOM ? "the public copy" : `class session ${code}`;
+}
+
+// The answer to a request from a page that belongs to another room than the one its request
+// would reach: this browser moved to another room in another tab ("moved"), or the room was
+// emptied and started again since the page was opened ("reset"). Nothing is done.
+export function roomChanged(request, code, reason) {
+  const now = roomName(code);
+  const why = reason === "reset"
+    ? (code === PUBLIC_ROOM ? "The public copy was emptied (it is emptied every day) after this page was opened." : `Class session ${code} was emptied after this page was opened.`)
+    : `This page was opened in another room. Since then, this browser has moved to ${now}, maybe from another tab.`;
+  if (wantsHtml(request)) {
+    return htmlPage(409, "This page is out of date", `<p>${why} Nothing was saved.</p><p><a href="/">Open ${now}</a></p>`);
+  }
+  return new Response(JSON.stringify({ error: `${why} Nothing was saved. Reload the page.`, room: code === PUBLIC_ROOM ? "" : code, reason }), {
+    status: 409,
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Room-Changed": "1" },
+  });
+}
+
+// The answer to a request from a page whose class session has ended (its instructor deleted
+// it, or nobody used it for a year). `where`: the room this browser is in now. `cookies`:
+// Set-Cookie values to send with it.
+function sessionEnded(request, where, cookies = []) {
+  let gone;
+  if (wantsHtml(request)) {
+    gone = htmlPage(410, "This class session has ended", `<p>Its instructor deleted it, or nobody used it for a year. Nothing was saved.</p><p><a href="/">Open ${roomName(where)}</a></p>`);
+  } else {
+    gone = new Response(JSON.stringify({ error: "This class session has ended. Nothing was saved." }), {
+      status: 410,
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Room-Gone": "1" },
+    });
+  }
+  for (const c of cookies) gone.headers.append("Set-Cookie", c);
+  return gone;
+}
+
 // Forwards the request to the room's Durable Object, sends a visitor whose session has
-// ended back to the public room, and adds the session bar to HTML pages.
+// ended back to the public room, renews the session cookies, and adds the session bar to
+// HTML pages.
 export async function serveRoom(request, env, room, { appName = "", instructorPath = "/", position = "left", bar = true } = {}) {
   if (fromAnotherSite(request)) return refusedFromAnotherSite();
   const url = new URL(request.url);
+  // The rooms' own routes are for the worker, never for a visitor.
+  if (url.pathname.startsWith("/__room/")) return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
+
+  // Which room the page that sent this was opened in: "<code>.<generation>", from the session
+  // bar (an X-Room header, or __room in the address of a beacon or a posted form). The bar puts
+  // __room only on posts; in the address of a GET it is a reused link (a reload of the page a
+  // form post returned, say), so it is removed and not checked.
+  const opened = request.headers.get("X-Room") ?? (request.method === "POST" ? url.searchParams.get("__room") : null);
+  const stripped = url.searchParams.has("__room");
+  if (stripped) url.searchParams.delete("__room");
+  let openedGen = "";
+  if (opened !== null) {
+    const [openedCode, gen = ""] = opened.split(".");
+    if (openedCode !== room.code) {
+      // The page's class session may have ended, and another tab of this browser already cleared
+      // its cookies, rather than this browser having moved on. One check; the page then stops.
+      if (CODE_RE.test(openedCode)) {
+        const exists = await roomStub(env, openedCode).fetch("https://room/__room/exists", { headers: { "X-Room-Code": openedCode } });
+        if (exists.status === 404) return sessionEnded(request, room.code);
+      }
+      return roomChanged(request, room.code, "moved");
+    }
+    openedGen = /^\d{1,16}$/.test(gen) ? gen : "";
+  }
+
   const headers = new Headers(request.headers);
-  for (const h of ["X-Room-Code", "X-Room-Key", "X-Client-IP", "X-Origin", "X-Init-Key"]) headers.delete(h);
+  for (const h of ["X-Room", "X-Room-Gen", "X-Room-Script", "X-Room-Code", "X-Room-Key", "X-Client-IP", "X-Origin", "X-Init-Key"]) headers.delete(h);
+  if (request.headers.has("X-Room")) headers.set("X-Room-Script", "1");
   headers.set("X-Room-Code", room.code);
   if (room.key) headers.set("X-Room-Key", room.key);
+  if (openedGen) headers.set("X-Room-Gen", openedGen);
   headers.set("X-Client-IP", request.headers.get("CF-Connecting-IP") || "");
   headers.set("X-Origin", url.origin);
 
-  const res = await roomStub(env, room.code).fetch(new Request(request, { headers }));
+  const forward = stripped ? new Request(url.toString(), new Request(request, { headers })) : new Request(request, { headers });
+  const res = await roomStub(env, room.code).fetch(forward);
 
   if (res.status === 410 && res.headers.get("X-Room-Gone") === "1") {
-    const accept = request.headers.get("Accept") || "";
-    if (request.method === "GET" && accept.includes("text/html")) {
-      return redirect("/", [clearCookie("room"), clearCookie("rk")]);
-    }
-    const gone = new Response(JSON.stringify({ error: "This class session has ended." }), {
-      status: 410,
-      headers: { "Content-Type": "application/json" },
-    });
-    gone.headers.append("Set-Cookie", clearCookie("room"));
-    gone.headers.append("Set-Cookie", clearCookie("rk"));
-    return gone;
+    const clear = [clearCookie("room"), clearCookie("rk")];
+    if (wantsHtml(request) && request.method === "GET") return redirect("/", clear);
+    return sessionEnded(request, PUBLIC_ROOM, clear);
   }
 
   if (res.webSocket) return res;
   const isInstructor = res.headers.get("X-Room-Instructor") === "1";
+  const gen = res.headers.get("X-Room-Gen") || "";
   const out = new Response(res.body, res);
   out.headers.delete("X-Room-Instructor");
+  out.headers.delete("X-Room-Gen");
   const type = out.headers.get("Content-Type") || "";
-  if (!bar || !type.includes("text/html") || request.method !== "GET") return out;
+  const isPage = type.includes("text/html") && request.method === "GET" && wantsHtml(request);
+  // Each page load in a class session renews its cookies, so they last a year from last use.
+  if (isPage && !room.isPublic && out.status < 300) {
+    out.headers.append("Set-Cookie", setCookie("room", room.code));
+    if (isInstructor && room.key) out.headers.append("Set-Cookie", setCookie("rk", `${room.code}.${room.key}`));
+  }
+  if (!bar || !isPage) return out;
 
   const data = {
     room: room.isPublic ? "" : room.code,
+    gen,
     join: room.isPublic ? "" : `${url.origin}/join/${room.code}`,
     instructor: isInstructor ? "1" : "",
     "instructor-link": isInstructor && room.key ? `${url.origin}/session/instructor/${room.code}/${room.key}` : "",
@@ -305,8 +430,15 @@ export async function serveRoom(request, env, room, { appName = "", instructorPa
     course: COURSE_URL,
   };
   const attrs = Object.entries(data).map(([k, v]) => `data-${k}="${escapeHtml(v)}"`).join(" ");
-  const tag = `<script src="/_session/bar.js" defer ${attrs}></script>`;
-  return new HTMLRewriter().on("body", { element(el) { el.append(tag, { html: true }); } }).transform(out);
+  // At the end of <head>, so it runs before every script in <body> and their requests go through
+  // it. (A script inside <head> would run before it, unguarded; none of the apps has one that
+  // sends requests.)
+  const tag = `<script src="/_session/bar.js" ${attrs}></script>`;
+  let placed = false;
+  return new HTMLRewriter()
+    .on("head", { element(el) { el.append(tag, { html: true }); placed = true; } })
+    .on("body", { element(el) { if (!placed) { el.append(tag, { html: true }); placed = true; } } })
+    .transform(out);
 }
 
 // --- the Durable Object side ------------------------------------------------------------
@@ -321,6 +453,8 @@ export class RoomBase extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.meta = undefined; // undefined: not loaded yet; null: no such class session
+    this.wipes = 0; // how many times wipe() has run in this instance
+    this.testWipes = 0; // how many of those alarmForTest() caused, on purpose
   }
 
   async getMeta() {
@@ -348,16 +482,27 @@ export class RoomBase extends DurableObject {
       const ok = !isPublic && (await this.checkKey(request.headers.get("X-Room-Key")));
       return new Response(null, { status: ok ? 200 : 404 });
     }
+    if (url.pathname === "/__room/delete") {
+      if (isPublic || request.method !== "POST") return new Response(null, { status: 405 });
+      if (!(await this.getMeta())) return new Response(null, { status: 410 });
+      if (!(await this.checkKey(request.headers.get("X-Room-Key")))) return new Response(null, { status: 403 });
+      await this.wipe();
+      return new Response(null, { status: 200 });
+    }
 
     let isInstructor = false;
     if (isPublic) {
       await this.ensurePublic();
     } else {
       const meta = await this.getMeta();
-      if (!meta) return new Response("This class session has ended.", { status: 410, headers: { "X-Room-Gone": "1" } });
+      if (!meta) return new Response("This class session has ended.", { status: 410, headers: { "X-Room-Gone": "1", "Cache-Control": "no-store" } });
       isInstructor = await this.checkKey(request.headers.get("X-Room-Key"));
       await this.touch();
     }
+    // A page opened before this room was last emptied must not write into the new one.
+    const gen = String(this.meta.created);
+    const openedGen = request.headers.get("X-Room-Gen");
+    if (openedGen && openedGen !== gen) return roomChanged(request, code, "reset");
 
     const origin = request.headers.get("X-Origin") || url.origin;
     const joinUrl = isPublic ? null : `${origin}/join/${code}`;
@@ -370,10 +515,23 @@ export class RoomBase extends DurableObject {
       studentUrl: joinUrl || `${origin}/`,
       ip: request.headers.get("X-Client-IP") || "",
     };
+    const wipes = this.wipes - this.testWipes;
     const res = await this.handle(request, ctx);
-    if (!isInstructor || res.webSocket) return res;
+    if (res.webSocket) return res;
+    if (this.wipes - this.testWipes !== wipes) {
+      // The room was emptied or deleted while this request was handled (it waited for its body,
+      // say), so what it wrote went into storage that no longer belongs to it. A class session's
+      // storage is deleted again. The public copy's is too, unless another request has already
+      // started the new day's copy; then the stray write stays in it.
+      if (!isPublic || this.meta === undefined) await this.wipe();
+      if (isPublic) return roomChanged(request, code, "reset");
+      return new Response("This class session has ended.", { status: 410, headers: { "X-Room-Gone": "1", "Cache-Control": "no-store" } });
+    }
+    const isHtml = (res.headers.get("Content-Type") || "").includes("text/html");
+    if (!isInstructor && !isHtml) return res;
     const out = new Response(res.body, res);
-    out.headers.set("X-Room-Instructor", "1");
+    if (isInstructor) out.headers.set("X-Room-Instructor", "1");
+    if (isHtml) out.headers.set("X-Room-Gen", gen);
     return out;
   }
 
@@ -383,35 +541,72 @@ export class RoomBase extends DurableObject {
     return sameText(await sha256hex(key), meta.keyHash);
   }
 
-  // The public room keeps a note of when it was made, so it knows when to empty itself.
+  // The public room keeps a note of when it was made, so it knows when to empty itself. If
+  // the daily reset is overdue (its alarm was lost), the room empties itself now instead.
   async ensurePublic() {
-    if (await this.getMeta()) return;
-    this.meta = { code: PUBLIC_ROOM, created: Date.now(), resetAt: nextPublicReset() };
+    const meta = await this.getMeta();
+    const now = Date.now();
+    if (meta && now < meta.resetAt + OVERDUE) {
+      if (!this.alarmChecked) {
+        this.alarmChecked = true;
+        if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(meta.resetAt);
+      }
+      return;
+    }
+    if (meta) await this.wipe();
+    this.meta = { code: PUBLIC_ROOM, created: now, resetAt: nextPublicReset(now) };
     await this.ctx.storage.put("room-meta", this.meta);
     await this.ctx.storage.setAlarm(this.meta.resetAt);
+    this.alarmChecked = true;
   }
 
-  // Records use at most once an hour, so reading a page does not cost a write.
+  // Records use at most once an hour, so reading a page does not cost a write. Each time, it
+  // also makes sure the session's deletion alarm still exists.
   async touch() {
     const now = Date.now();
     if (this.meta && now - (this.meta.lastActive || 0) > HOUR) {
       this.meta.lastActive = now;
       await this.ctx.storage.put("room-meta", this.meta);
+      if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(now + CLASS_ROOM_TTL);
     }
   }
 
   async alarm() {
     const meta = await this.getMeta();
     const now = Date.now();
+    if (meta && meta.code === PUBLIC_ROOM && now < meta.resetAt - MINUTE) {
+      await this.ctx.storage.setAlarm(meta.resetAt); // early or out of date: wait for the reset
+      return;
+    }
     if (meta && meta.code !== PUBLIC_ROOM && now - (meta.lastActive || meta.created) < CLASS_ROOM_TTL) {
       await this.ctx.storage.setAlarm((meta.lastActive || meta.created) + CLASS_ROOM_TTL);
       return;
     }
-    // The public room's daily reset, or a class session nobody has used for 30 days.
-    await this.ctx.storage.deleteAlarm();
+    // The public room's daily reset, or a class session nobody has used for a year.
+    await this.wipe();
+  }
+
+  // Deletes everything the room stores. On compatibility dates from 2026-02-24, deleteAll()
+  // also deletes the alarm. (Calling deleteAlarm() inside alarm() would stop a failed alarm
+  // from being retried.)
+  async wipe() {
+    this.wipes++;
     await this.ctx.storage.deleteAll();
     this.meta = undefined;
+    this.alarmChecked = false;
     if (typeof this.onReset === "function") this.onReset();
+  }
+
+  // For local tests only (wrangler dev --var DEV:1): runs the alarm as if it were due now.
+  // For the public room that is the daily reset; for a class session, expire: true makes it
+  // count as unused for a year, so it is deleted.
+  async alarmForTest({ expire = false } = {}) {
+    const before = this.wipes;
+    const meta = await this.getMeta();
+    if (meta && meta.code === PUBLIC_ROOM) meta.resetAt = 0;
+    else if (meta && expire) meta.created = meta.lastActive = 0;
+    await this.alarm();
+    this.testWipes += this.wipes - before; // the request that asked for this is not refused for it
   }
 
   // Apps override this.

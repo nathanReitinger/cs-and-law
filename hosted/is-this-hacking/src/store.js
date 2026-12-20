@@ -160,6 +160,7 @@ export class Store {
     this.sql = storage.sql;
     this.results_ = null; // what results() returned, until something changes
     this.payload_ = null; // the instructor's results, as JSON, until something changes
+    this.version_ = null; // the student page's question version (worker.js), until the settings or questions change
     for (const statement of SCHEMA) this.sql.exec(statement);
 
     this.stored = {};
@@ -221,6 +222,7 @@ export class Store {
       for (const key of keys) this.putSetting(key, updates[key]);
     });
     this.changed();
+    this.version_ = null;
   }
 
   // ------------------------------------------------------------------ questions
@@ -276,6 +278,7 @@ export class Store {
     for (const id of removed) for (const mine of this.answers.values()) mine.delete(id);
     this.questions = items.map((q, position) => questionFromRow({ id: q.id, position, ...rowFromQuestion(q) }));
     this.changed();
+    this.version_ = null;
     return removed;
   }
 

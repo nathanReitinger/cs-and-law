@@ -7,7 +7,7 @@ Created and designed, top to bottom, and taught by [Nathan Reitinger](https://ww
 
 The site holds the course materials so another instructor can teach the course:
 
-- **Syllabus**, with the course description, the learning objectives, and the reading list for every class.
+- **Syllabus.** The nine classes, each with its Tech and Law parts, and the reading list for every class.
 - **Lectures.** The slides from all nine lectures (665 slides; the backup slides at the end of lectures 1 and 6 are left out), shown one at a time with the links that were on each slide. Each demo is attached to the slide where it was used. Each lecture's slides are also available as a PDF.
 - **All demos.** The 14 demos used in class, listed by lecture, each with what it teaches and how it was used in class.
 - **Admin.** The Scheduler, the app that made the schedule for the student presentations (classes 10 through 13), and how an instructor gets access to each of the course's sites.

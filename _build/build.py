@@ -4,7 +4,6 @@
 Reads content.py (course, lectures, demos, readings) and slides.json (the
 links and text of every slide) and writes static HTML.
 """
-import datetime as dt
 import html
 import hashlib
 import json
@@ -48,20 +47,6 @@ def esc(s):
 
 def strip_tags(s):
     return html.unescape(re.sub(r"<[^>]+>", "", s))
-
-
-def d8(iso):
-    return dt.date.fromisoformat(iso)
-
-
-def long_date(iso):
-    d = d8(iso)
-    return f"{d.strftime('%A')}, {d.strftime('%B')} {d.day}, {d.year}"
-
-
-def short_date(iso):
-    d = d8(iso)
-    return f"{d.strftime('%b')} {d.day}"
 
 
 def num(n):
@@ -682,8 +667,7 @@ def build_lecture(c):
     links, slides = deck_links(n)
     prev_c, next_c = CLASS.get(n - 1), CLASS.get(n + 1)
     nav_prev = dict(n=n - 1, t=strip_tags(prev_c["title"]), href=f"{num(n - 1)}.html#s{nslides(n - 1)}", top=f"{num(n - 1)}.html") if prev_c else None
-    nav_next = (dict(n=n + 1, t=strip_tags(next_c["title"]), href=f"{num(n + 1)}.html") if next_c else
-                dict(n=None, t="Student presentations", href=f"{r}syllabus.html#schedule"))
+    nav_next = dict(n=n + 1, t=strip_tags(next_c["title"]), href=f"{num(n + 1)}.html") if next_c else None
     items = [it for it in C.ITEMS if it["lecture"] == n]
     on_slides = [it for it in items if it["slides"]]
     also = [it for it in items if not it["slides"]]
@@ -762,12 +746,11 @@ def build_lecture(c):
     templates = "".join(f'<template id="tpl-{it["id"]}">{panel_item(it, r)}</template>' for it in on_slides)
 
     jump_prev = f'<a href="{nav_prev["top"]}" rel="prev"><span aria-hidden="true">&larr;</span> Lecture {n - 1}</a>' if nav_prev else ""
-    jump_next = (f'<a href="{nav_next["href"]}" rel="next">Lecture {n + 1} <span aria-hidden="true">&rarr;</span></a>' if nav_next["n"]
-                 else f'<a href="{nav_next["href"]}">Presentations <span aria-hidden="true">&rarr;</span></a>')
+    jump_next = f'<a href="{nav_next["href"]}" rel="next">Lecture {n + 1} <span aria-hidden="true">&rarr;</span></a>' if nav_next else ""
     pn_prev = (f'<a href="{num(n - 1)}.html" rel="prev"><span><span aria-hidden="true">&larr;</span> Lecture {n - 1}</span><b>{prev_c["title"]}</b></a>'
                if prev_c else "<span></span>")
     pn_next = (f'<a href="{num(n + 1)}.html" rel="next"><span>Lecture {n + 1} <span aria-hidden="true">&rarr;</span></span><b>{next_c["title"]}</b></a>' if next_c else
-               '<a href="../syllabus.html#schedule"><span>Next <span aria-hidden="true">&rarr;</span></span><b>Student presentations</b></a>')
+               "<span></span>")
     nick = f'<p class="lh__nick">{c["nick"]}</p>' if c["nick"] else ""
     demos_href = "#demos" if on_slides else ("#also" if also else "")
     demos_link = f'<a class="ul" href="{demos_href}">Demos</a>' if demos_href else ""
@@ -883,7 +866,7 @@ def build_home():
   <div class="wrap cols hero__in">
     <div class="hero__txt">
       <h1 class="hero__t" id="hero-title"><span>Computer Science</span> <span>and the Law</span></h1>
-      <p class="hero__p">A seminar for law students. From the course description: it &ldquo;introduces foundational concepts underlying modern computing systems and pairs them with the legal questions they raise.&rdquo;</p>
+      <p class="hero__p">A seminar for law students that pairs the foundational concepts of modern computing with the legal questions they raise.</p>
       <p class="hero__p hero__p--b">This site has the syllabus, the slides from the nine lectures with every link that was on them, and the demos used in class. <span class="hero__by">Created, designed, and taught by <a class="ul" href="{C.COURSE['profile']}" target="_blank" rel="noopener">Nathan Reitinger</a>.</span></p>
     </div>
     {hero_grid(r)}
@@ -957,90 +940,39 @@ def build_demos_index():
 # syllabus
 # ---------------------------------------------------------------------------
 def build_syllabus():
-    toc = [("about", "Course description"), ("objectives", "Learning objectives"), ("paper", "The paper"),
-           ("grading", "Grading"), ("schedule", "Schedule"), ("readings", "Readings"), ("policies", "Policies")]
+    toc = [("classes", "Classes"), ("readings", "Readings")]
     toc_html = "".join(f'<li><a href="#{k}">{v}</a></li>' for k, v in toc)
 
     def h2(k, text):
         return f'<h2 class="ssec__h" id="{k}-t">{text}</h2>'
 
-    facts = [("Course", f"{C.COURSE['title']} ({C.COURSE['code']})"), ("School", C.COURSE["school"]),
-             ("Term", f"{C.COURSE['term']}, {C.COURSE['meets']}"), ("Format", "Seminar: nine lectures, then four sessions of student presentations"),
-             ("Grading", " &middot; ".join(f"{k} {v}%" for k, v in C.GRADING)),
-             ("Instructor", f'<a class="ul" href="{C.COURSE["profile"]}" target="_blank" rel="noopener">Nathan Reitinger</a>')]
-    facts_html = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in facts)
-    objs = "".join(f"<li><h3>{t}</h3><p>{d}</p></li>" for t, d in C.OBJECTIVES)
-    ptypes = "".join(f"<li><b>{t}</b><span>{d}</span></li>" for t, d in C.PAPER_TYPES)
-    dl = "".join(f'<li><time class="nums" datetime="{d}">{short_date(d)}</time><b>{t}</b>{f"<span>{x}</span>" if x else ""}</li>' for d, t, x in C.DEADLINES)
-    sched = []
-
     def srow(c):
         n = c["n"]
         nick = f' <span class="sc__nick">{c["nick"]}</span>' if c["nick"] else ""
-        note = f'<p class="sc__note">{c["note"]}</p>' if c.get("note") else ""
-        return (f'<li class="sc glass" id="class-{n}"><p class="sc__when"><b class="nums">{short_date(c["date"])}</b><span>{d8(c["date"]).strftime("%a")}</span></p>'
-                f'<div class="sc__main"><p class="sc__k">Class {n} &middot; {c["part"]}</p>'
-                f'<h3 class="sc__t"><a href="classes/{num(n)}.html">{c["title"]}</a>{nick}</h3>{techlaw(c, "sc__tl")}{note}'
-                f'<p class="sc__go"><a class="ul" href="#readings-{n}">Readings</a><a class="ul" href="classes/{num(n)}.html">Slides and demos</a></p></div></li>')
-
-    def aside(date, text, cls="sc-note"):
-        return f'<li class="{cls}"><b class="nums">{date}</b><span>{text}</span></li>'
-
-    def pres(n, date, text):
-        return (f'<li class="sc sc--pres glass" id="class-{n}"><p class="sc__when"><b class="nums">{date}</b><span>Tue</span></p>'
-                f'<div class="sc__main"><p class="sc__k">Class {n} &middot; Paper &amp; presentation</p><h3 class="sc__t">{text}</h3></div></li>')
-
-    for c in C.CLASSES:
-        sched.append(srow(c))
-        if c["n"] == 8:
-            sched.append(aside("Oct 20", "No class. Class 9 moved to a make-up session on Thursday, November 5."))
-            sched.append(pres(10, "Oct 27", "Student presentations (a)"))
-            sched.append(aside("Nov 3", "No class: day of civic service"))
-    sched.append(pres(11, "Nov 10", "Student presentations (b) &middot; first draft due"))
-    sched.append(pres(12, "Nov 17", "Student presentations (c)"))
-    sched.append(pres(13, "Nov 24", "Student presentations (d)"))
-    sched.append(aside("Dec 4", "Final paper due (end of the Law School reading period)", "sc-note sc-note--due"))
+        return (f'<li class="sc glass" id="class-{n}"><p class="sc__k">Class {n} &middot; {c["part"]}</p>'
+                f'<h3 class="sc__t"><a href="classes/{num(n)}.html">{c["title"]}</a>{nick}</h3>{techlaw(c, "sc__tl")}'
+                f'<p class="sc__go"><a class="ul" href="#readings-{n}">Readings</a><a class="ul" href="classes/{num(n)}.html">Slides and demos</a></p></li>')
 
     def rblock(c):
         n = c["n"]
         return (f'<article class="sr glass" id="readings-{n}" aria-labelledby="readings-{n}-t">'
-                f'<header class="sr__h"><div class="sr__ht"><p class="sr__k">{long_date(c["date"])} &middot; {c["part"]}</p>'
+                f'<header class="sr__h"><div class="sr__ht"><p class="sr__k">{c["part"]}</p>'
                 f'<h3 id="readings-{n}-t"><a href="classes/{num(n)}.html">Class {n}: {c["title"]}</a></h3></div>'
                 f'<a class="sr__thumb" href="classes/{num(n)}.html" tabindex="-1" aria-hidden="true"><img src="{slide_src(n, 1, True)}" alt="" loading="lazy" decoding="async" width="384" height="216"></a></header>'
                 f'{readings_html(c) or "<p class=muted>No readings.</p>"}</article>')
 
+    rows = "".join(srow(c) for c in C.CLASSES)
     reads = "".join(rblock(c) for c in C.CLASSES)
-    grading = "".join(f'<li><span>{k}</span><b class="nums">{v}%</b></li>' for k, v in C.GRADING)
-    lede = f"{C.COURSE['title']}, {C.COURSE['school']}. {C.COURSE['meets']} Created and taught by Nathan Reitinger."
+    lede = f"{C.COURSE['title']}, {C.COURSE['school']}: what each class covered, and its readings. Created and taught by Nathan Reitinger."
     mark = f"{C.COURSE['code']} &middot; {C.COURSE['term']}"
     body = f"""{page_head(mark, "Syllabus", lede)}
 <div class="wrap syl">
   <nav class="syl__toc" aria-label="Sections"><ol>{toc_html}</ol></nav>
   <div class="syl__body">
-    <section class="ssec" id="about" aria-labelledby="about-t">{h2("about", "Course description")}
-      <div class="about">
-        <div class="prose"><p class="prose__lead">{C.ABSTRACT}</p><p>{C.ABSTRACT_2}</p></div>
-        <dl class="facts">{facts_html}</dl>
-      </div>
-    </section>
-    <section class="ssec" id="objectives" aria-labelledby="objectives-t">{h2("objectives", "Learning objectives")}<p class="muted">By the end of the seminar, students should be able to:</p><ol class="objs">{objs}</ol></section>
-    <section class="ssec" id="paper" aria-labelledby="paper-t">{h2("paper", "The paper")}
-      <div class="prose"><p>Each student writes a paper of at least 7,000 words that satisfies the research writing requirement: a topic proposal, a full first draft, written feedback from the professor, and a final draft that responds to it. Students present their papers in classes 10 through 13; the presentation days were assigned with the <a class="ul" href="admin.html#scheduler">Scheduler</a>.</p></div>
-      <ol class="dates" aria-label="Dates">{dl}</ol>
-      <h3 class="ssec__h3">Paper types</h3><p class="muted">From lecture 3, slide 62 (&ldquo;Empirical Law Papers&rdquo;).</p>
-      <ul class="ptypes">{ptypes}</ul>
-    </section>
-    <section class="ssec" id="grading" aria-labelledby="grading-t">{h2("grading", "Grading")}<ul class="grading">{grading}</ul></section>
-    <section class="ssec" id="schedule" aria-labelledby="schedule-t">{h2("schedule", "Schedule")}<p class="muted">Each class had a computer-science part (Tech) and a law part (Law).</p><ol class="scheds">{''.join(sched)}</ol></section>
+    <section class="ssec" id="classes" aria-labelledby="classes-t">{h2("classes", "Classes")}<p class="muted">Each class had a computer-science part (Tech) and a law part (Law).</p><ol class="scheds">{rows}</ol></section>
     <section class="ssec" id="readings" aria-labelledby="readings-t">{h2("readings", "Readings, class by class")}
       <p class="rnote">These are the full readings: each link opens the whole work. In class, students read only the part listed with it (&ldquo;Assigned in class&rdquo;): a page range, sections, or the full paper.</p>
       {RLEGEND}<div class="srs">{reads}</div></section>
-    <section class="ssec" id="policies" aria-labelledby="policies-t">{h2("policies", "Policies")}<div class="prose policies">
-      <p><b>Use of AI.</b> AI tools are permitted.</p>
-      <p><b>Accessibility.</b> Students who anticipate or experience disability-related barriers work with AccessibleNU, Northwestern's accommodation office.</p>
-      <p><b>Academic integrity.</b> Students follow Northwestern's academic integrity policies. Papers submitted for credit may be checked for plagiarism.</p>
-      <p><b>Changes.</b> The syllabus may change with sufficient notice to students.</p>
-    </div></section>
   </div>
 </div>"""
     write("syllabus.html", "Syllabus", "The syllabus for Computer Science and the Law (BUSCOM 615), Northwestern Pritzker School of Law, Fall 2026.", body, current="syllabus")
@@ -1052,7 +984,6 @@ def build_syllabus():
 def build_admin():
     S = C.SCHEDULER
     u = S["url"]
-    pres = ", ".join(short_date(d) for d in C.PRESENTATIONS["dates"])
     steps = "".join(f"<li>{x}</li>" for x in S["steps"])
     hostfacts = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in S["host"])
 
@@ -1075,7 +1006,7 @@ def build_admin():
   <section class="adm__sec" id="scheduler" aria-labelledby="scheduler-t">
     <div class="adm__grid">
       <article class="mc glass adm__card">
-        <p class="mc__k">Live site &middot; <a class="ul" href="syllabus.html#schedule">Classes 10&ndash;13 &middot; {pres}</a></p>
+        <p class="mc__k">Live site</p>
         <h2 class="mc__t" id="scheduler-t">Scheduler</h2>
         <p class="mc__what">{S["what"]}</p>
         <p class="mc__p"><b>In this course.</b> {S["course"]}</p>

@@ -49,11 +49,6 @@
     });
   }
 
-  /* ---- the student presentations used to be on the home page; old links to them go to the syllabus */
-  if (location.hash === "#presentations" && document.getElementById("lectures") && !document.getElementById("presentations")) {
-    location.replace("syllabus.html#class-10");
-  }
-
   /* ---- on the home page, once the page has loaded, fetch the demos' pictures one at a time, so
      they are ready when the reader gets there (not when saving data) */
   var conn = navigator.connection || {};

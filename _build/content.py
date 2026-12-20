@@ -15,7 +15,6 @@ COURSE = {
     "code": "BUSCOM 615",
     "term": "Fall 2026",
     "school": "Northwestern Pritzker School of Law",
-    "meets": "Tuesdays, 9:10&ndash;11:00 a.m.",
     "instructor": "Nathan Reitinger",
     "profile": "https://www.law.northwestern.edu/faculty/profiles/nathanreitinger/",
     "repo": "https://github.com/nathanReitinger/cs-and-law",
@@ -32,8 +31,7 @@ def R(t, a, s, u="", p="", note=""):
 # ---------------------------------------------------------------------------
 # Lectures. part/title/nick follow the syllabus headings; tech/law say what the
 # class covered on each side, from the slides; desc is a
-# short summary of the slides; note (optional) says where or when the class met
-# and is shown on the syllabus; sections are (name from the deck's agenda
+# short summary of the slides; sections are (name from the deck's agenda
 # slide, first slide). The backup slides at the end of decks 1 and 6 are not published.
 # ---------------------------------------------------------------------------
 CLASSES = [
@@ -172,7 +170,6 @@ CLASSES = [
         n=8, date="2026-10-13", part="CS on law", title="Security (a)", nick="", tech="Encryption: cipher text, threat models, symmetric and public-key encryption, and agreeing on a key in public",
         law="The going-dark debate, from the 1990s crypto wars and the Clipper chip to <i>Apple v. FBI</i>; compelled decryption under the Fifth Amendment",
         desc="Encryption, in a notebook; the going-dark debate, from the 1990s crypto wars and the Clipper chip to <i>Apple v. FBI</i> and <i>Keys Under Doormats</i>; and compelled decryption under the Fifth Amendment.",
-        note="This class met online.",
         sections=[("Encryption", 6), ("Going Dark", 10), ("Fifth Amendment", 73)],
         readings=[
             R("Compelled Decryption and the Fifth Amendment: Exploring the Technical Boundaries", "Aloni Cohen &amp; Sunoo Park", "32 Harv. J.L. &amp; Tech. 169 (2018)", "https://jolt.law.harvard.edu/assets/articlePDFs/v32/32HarvJLTech169.pdf", p="full paper"),
@@ -193,7 +190,6 @@ CLASSES = [
         n=9, date="2026-11-05", part="CS on law", title="Security (b)", nick="", tech="Hacking: dialing in to a simulated 1986 computer, a stack-smashing buffer overflow step by step, and the Morris worm",
         law="The Computer Fraud and Abuse Act: trespass to chattels, <i>Van Buren v. United States</i>, robots.txt, and federal prosecutions by year",
         desc="What counts as hacking: a dial-in to a simulated 1986 computer, hacker culture (Phrack, PoC||GTFO), a step-through of a stack-smashing attack, and a class poll. Then the CFAA: trespass to chattels, &ldquo;Reflections on Trusting Trust,&rdquo; the Morris worm, <i>Van Buren</i>, robots.txt, and federal computer-fraud prosecutions by year.",
-        note="A make-up class, moved from October 20.",
         sections=[("Hacking (?)", 3), ("Van Buren", 23), ("Where do we go from here", 60)],
         readings=[
             R("Smashing the Stack for Fun and Profit", "Aleph One", "Phrack, vol. 7, no. 49, file 14 (1996)", "https://phrack.org/issues/49/smashing-the-stack-for-fun-and-profit", p="through buffer overflows"),
@@ -436,12 +432,6 @@ LINK_PREFIX = {  # labels for families of links
     "https://youtu.be/XA2fRRO4qug": "AI, Encryption, and the Sins of the 90s (YouTube)",
 }
 
-PRESENTATIONS = dict(
-    dates=["2026-10-27", "2026-11-10", "2026-11-17", "2026-11-24"],
-    title="Student presentations",
-    desc="Classes 10 through 13 were student presentations of their papers, in an academic format: a presentation followed by questions. There are no lecture slides for these sessions.",
-)
-
 # ---------------------------------------------------------------------------
 # Admin: the tool used to run the course. Wording from the Scheduler's README,
 # its Privacy page, and the user ("the app i used to create the schedule for
@@ -496,47 +486,3 @@ INSTRUCTOR_ACCESS = [  # (site, item id or "", how an instructor gets in)
     ("Panopti", "panopti", "No instructor view: each visitor gets their own copy of the store."),
     ("Scheduler", "", "Each professor signs in with their own school email and a one-time code; there is no shared login."),
 ]
-
-DEADLINES = [
-    ("2026-08-25", "First class", ""),
-    ("2026-09-22", "Topic proposal due", "one to two paragraphs"),
-    ("2026-10-27", "Presentations begin", ""),
-    ("2026-11-10", "First draft due", ""),
-    ("2026-12-04", "Final paper due", "7,000+ words"),
-]
-
-GRADING = [("Paper", 70), ("Presentation", 15), ("Participation", 15)]
-
-OBJECTIVES = [
-    ("Understand computing beyond the black box", "Competently, with a conversational awareness of a swath of technologies in relation to their legal implications."),
-    ("Develop situational awareness", "Of the burgeoning legal issues facing newer technologies that are not in vogue yet."),
-    ("Become computation-literate", "Able to explain computing systems simply, along with their legally relevant implications."),
-    ("Apply legal principles aptly", "To problems that computing inspires."),
-]
-
-# The paper types on slide 62 of lecture 3 (and slides 33-39 of lecture 1).
-PAPER_TYPES = [
-    ("Qualitative", "What does &ldquo;Jerry&rdquo; think of &ldquo;curtilage&rdquo;: anecdotal, &ldquo;representative&rdquo; sort-of."),
-    ("Quantitative", "Predicting SCOTUS opinions; diff-in-diff (exogenous effect); regressions."),
-    ("Translation", "Here is a technology the legal world doesn't know about, or is wrong about; let me correct that (see Paul Ohm)."),
-    ("Tool", "Here is a tool I built to solve a legal problem (Grimmelmann, Lawsky)."),
-    ("Measurement", "Document a phenomenon."),
-]
-
-ABSTRACT = (
-    "Artificial intelligence, blockchain, quantum computing, cloud infrastructure, and cryptographic systems are no "
-    "longer peripheral to legal practice; they are rapidly redefining it. From algorithmic liability and platform "
-    "governance to encryption policy and decentralized finance, many of the most consequential legal questions today "
-    "turn on how these technologies actually function. This seminar is designed to equip students to engage those "
-    "questions with precision. Rather than treating technology as a black box, the course introduces foundational "
-    "concepts underlying modern computing systems and pairs them with the legal questions they raise."
-)
-ABSTRACT_2 = (
-    "The course proceeds in two stages. First, students develop a working understanding of core computational "
-    "primitives&mdash;sufficient to move beyond analogy and critically assess technical claims. Second, students apply "
-    "that understanding to legal problems arising in emerging areas of practice, including liability, regulation, and "
-    "privacy. The objective of the seminar is not to train engineers, but to prepare lawyers to operate effectively in "
-    "contexts where technical detail and legal judgment are increasingly intertwined. The seminar culminates in a "
-    "substantial research paper satisfying the writing requirement. No prior background in computer science is "
-    "expected, though students should be willing to engage with computational concepts and empirical methods."
-)

@@ -833,7 +833,8 @@ def build_lecture(c):
 # ---------------------------------------------------------------------------
 # home
 # ---------------------------------------------------------------------------
-# Rows of the home page's index whose title slide is on the first screen; the pictures further down load lazily.
+# Rows of the home page's index whose title slide is not marked lazy. The hero's grid above the index already
+# fetches all nine title slides (the same files) when the page loads, so on the home page this changes nothing.
 FIRST_ROWS = 2
 
 
@@ -858,6 +859,18 @@ def index_row(c, r):
 </article></li>"""
 
 
+def hero_grid(r):
+    """The nine lectures' title slides, three to a row, beside the hero's text (under it on narrow screens). Each
+    opens the lecture's slides, as the title slide in its row of the index does. They are on the first screen, so
+    they are not lazy; the rows use the same files, so each is fetched once."""
+    tiles = "".join(
+        f'<li><a class="hg__a" href="{r}classes/{num(c["n"])}.html#viewer">'
+        f'<img src="{r}{slide_src(c["n"], 1, True)}" alt="Lecture {c["n"]}: {esc(strip_tags(c["title"]))}" width="384" height="216" decoding="async">'
+        f'<span class="hg__n" aria-hidden="true">{num(c["n"])}</span></a></li>'
+        for c in C.CLASSES)
+    return f'<ol class="hg" aria-label="The nine lectures">{tiles}</ol>'
+
+
 def build_home():
     r = ""
     demos = [it for it in C.ITEMS if it["kind"] in DEMO_KINDS]
@@ -867,10 +880,13 @@ def build_home():
     tiles = "".join(demo_tile(it, r) for it in order)
     counts = f"{len(demos)} demos &middot; {kinds['site']} live websites &middot; {kinds['notebook']} Colab notebooks"
     body = f"""<section class="hero" id="course" aria-labelledby="hero-title">
-  <div class="wrap cols">
-    <h1 class="hero__t" id="hero-title"><span>Computer Science</span> <span>and the Law</span></h1>
-    <p class="hero__p hero__p--a">A seminar for law students. From the course description: it &ldquo;introduces foundational concepts underlying modern computing systems and pairs them with the legal questions they raise.&rdquo;</p>
-    <p class="hero__p hero__p--b">This site has the syllabus, the slides from the nine lectures with every link that was on them, and the demos used in class. <span class="hero__by">Created, designed, and taught by <a class="ul" href="{C.COURSE['profile']}" target="_blank" rel="noopener">Nathan Reitinger</a>.</span></p>
+  <div class="wrap cols hero__in">
+    <div class="hero__txt">
+      <h1 class="hero__t" id="hero-title"><span>Computer Science</span> <span>and the Law</span></h1>
+      <p class="hero__p">A seminar for law students. From the course description: it &ldquo;introduces foundational concepts underlying modern computing systems and pairs them with the legal questions they raise.&rdquo;</p>
+      <p class="hero__p hero__p--b">This site has the syllabus, the slides from the nine lectures with every link that was on them, and the demos used in class. <span class="hero__by">Created, designed, and taught by <a class="ul" href="{C.COURSE['profile']}" target="_blank" rel="noopener">Nathan Reitinger</a>.</span></p>
+    </div>
+    {hero_grid(r)}
   </div>
 </section>
 <section id="lectures" aria-labelledby="lectures-h">

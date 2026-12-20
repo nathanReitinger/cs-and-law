@@ -13,7 +13,7 @@
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
   --maxw: 1240px;
   --pad: clamp(20px, 5vw, 64px);
-  --gut: 56px;            /* hanging lecture numbers */
+  --gut: 176px;           /* the home page's first column: each lecture's title slide */
   --cg: 48px;             /* gap between the Tech and Law columns */
   --bleed: 24px;          /* how far a glass row reaches past the text */
   --r: 18px;
@@ -209,13 +209,17 @@ button { font: inherit; color: inherit; }
 .btn--sm { min-height: 36px; padding: 0 13px; font-size: 14px; }
 .btn img { width: 22px; height: auto; }
 
-/* ------------------------------------------------------------------ home: hero = table head */
+/* ------------------------------------------------------------------ home: hero = table head
+   The page's grid: a first column for the lectures' title slides, then Tech and Law. The title's first half
+   spans the first two columns and its second half stands over the Law column. */
 .cols { display: grid; grid-template-columns: var(--gut) 1fr 1fr; column-gap: var(--cg); }
 .hero { padding: clamp(64px, 9vw, 128px) 0 clamp(48px, 6vw, 80px); }
-.hero__t { grid-column: 2 / 4; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--cg); font: 500 clamp(40px, 4.5vw, 66px)/1.02 var(--sans); letter-spacing: -.04em; color: var(--ink); }
+.hero__t { grid-column: 1 / 4; display: grid; grid-template-columns: var(--gut) 1fr 1fr; column-gap: var(--cg); font: 500 clamp(40px, 4.5vw, 66px)/1.02 var(--sans); letter-spacing: -.04em; color: var(--ink); }
 .hero__t span { display: block; }
+.hero__t span:first-child { grid-column: 1 / 3; }
+.hero__t span:last-child { grid-column: 3; }
 .hero__p { grid-row: 2; margin-top: 28px; max-width: 30em; font-size: 17px; line-height: 1.6; color: var(--ink-2); }
-.hero__p--a { grid-column: 2; }
+.hero__p--a { grid-column: 1 / 3; }
 .hero__p--b { grid-column: 3; }
 .hero__by { display: block; margin-top: 12px; color: var(--ink-3); }
 .hero__by a { color: var(--ink); }
@@ -234,7 +238,12 @@ button { font: inherit; color: inherit; }
 .row__nick { font-weight: 400; color: var(--ink-3); }
 .row__go { display: inline-block; margin-left: 8px; color: var(--accent); opacity: 0; transform: translateX(-4px); transition: opacity .25s, transform .3s var(--ease); }
 .row__meta { grid-column: 3; grid-row: 1; justify-self: end; font-size: 14px; line-height: 1.5; color: var(--ink-3); }
-.row__n { grid-column: 1; grid-row: 2; font: 300 clamp(22px, 2.1vw, 30px)/1.18 var(--sans); letter-spacing: -.02em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.row__sl { position: relative; z-index: 1; }
+/* the title slide, with the lecture's number on it; it and the count of slides open the slides */
+.row__pic { grid-column: 1; grid-row: 1 / 3; align-self: start; position: relative; z-index: 1; display: block; overflow: hidden; border-radius: 9px; background: #fff; box-shadow: 0 0 0 1px var(--glass-line); transition: box-shadow .2s; }
+.row__pic img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.row__pic:hover { box-shadow: 0 0 0 1px var(--ink-3); }
+.row__n { position: absolute; right: 7px; top: 6px; padding: 1px 6px; border-radius: 6px; background: rgba(12, 14, 18, .66); color: #fff; font: 500 12.5px/1.4 var(--sans); font-variant-numeric: tabular-nums; }
 .row__dl { grid-column: 2 / 4; grid-row: 2; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--cg); margin: 0; }
 .row__dl dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .lead { display: block; font: 430 clamp(22px, 2.1vw, 30px)/1.18 var(--sans); letter-spacing: -.022em; color: var(--ink); text-wrap: balance; }
@@ -251,17 +260,16 @@ button { font: inherit; color: inherit; }
 .ix__row:hover::before, .ix__row:hover::after, .ix__row:focus-within::before, .ix__row:focus-within::after,
 .ix__row:hover + .ix__row::before, .ix__row:focus-within + .ix__row::before { opacity: 0; }
 .ix__row:hover .row__go, .ix__row:focus-within .row__go { opacity: 1; transform: none; }
-.ix__row:has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ix__row:has(.row__t a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .ix-note { margin: 22px 0 0; padding-left: calc(var(--gut) + var(--cg)); max-width: calc(var(--gut) + var(--cg) + 40em); font-size: 14px; color: var(--ink-3); }
 
 /* ------------------------------------------------------------------ home: demos */
 .sec { padding: clamp(88px, 10vw, 140px) 0 0; }
 .sec__h { display: grid; grid-template-columns: var(--gut) 1fr 1fr; column-gap: var(--cg); align-items: end; margin-bottom: 36px; }
-.sec__h h2 { grid-column: 2; font: 500 clamp(28px, 2.6vw, 38px)/1.1 var(--sans); letter-spacing: -.03em; }
+.sec__h h2 { grid-column: 1 / 3; font: 500 clamp(28px, 2.6vw, 38px)/1.1 var(--sans); letter-spacing: -.03em; }
 .sec__h p { grid-column: 3; max-width: 30em; font-size: 15px; color: var(--ink-3); }
 .sec__h p b { display: block; margin-bottom: 4px; font-weight: 500; color: var(--ink); }
-.sec__body { padding-left: calc(var(--gut) + var(--cg)); }
 
 .dg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .dc { position: relative; display: flex; flex-direction: column; padding: 8px 8px 18px; border-radius: 18px; }
@@ -271,6 +279,12 @@ button { font: inherit; color: inherit; }
 .dc__pic img { width: 100%; height: 100%; object-fit: cover; object-position: top center; transition: transform .6s var(--ease); }
 .dc__pic--slide img { object-position: center; }
 .dc:hover .dc__pic img { transform: scale(1.02); }
+/* A notebook whose slide shows the short link and QR code used in class has a plain tile: the Colab mark
+   and the notebook's name, the same size as the other pictures. */
+.dc__pic.dc__pic--nb, .mc__pic.mc__pic--nb { background: transparent; }
+.nbt { container-type: inline-size; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; aspect-ratio: 16 / 10; background: var(--plate); color: var(--ink); text-align: center; }
+.dc__pic .nbt img, .mc__pic .nbt img { width: 21%; min-width: 24px; height: auto; aspect-ratio: auto; object-fit: contain; transform: none; }
+.nbt__t { margin-top: 6cqw; padding: 0 8%; font: 560 16px/1.15 var(--sans); font-size: clamp(11px, 7.2cqw, 16px); letter-spacing: -.015em; }
 .dc__body { display: flex; flex: 1; flex-direction: column; padding: 16px 10px 0; }
 .dc__k, .mc__k, .pn-k { display: flex; align-items: center; gap: 7px; font-size: 13px; line-height: 1.3; color: var(--ink-3); }
 .dc__k img, .mc__k img, .pn-k img { width: 22px; height: auto; }
@@ -322,40 +336,45 @@ button { font: inherit; color: inherit; }
 .lsec__lede { max-width: 46em; margin: -12px 0 26px; font-size: 15px; color: var(--ink-3); }
 
 /* ------------------------------------------------------------------ lecture page */
-.lt { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 28px; font-size: 14px; color: var(--ink-3); }
+.lt { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 14px; font-size: 14px; color: var(--ink-3); }
 .crumbs { display: flex; flex-wrap: wrap; gap: 4px 10px; }
 .crumbs a:hover, .jump a:hover { color: var(--accent); }
 .jump { display: flex; align-items: center; gap: 18px; }
 .jump__n { color: var(--ink-3); }
 .jump a { color: var(--ink-2); }
 
-.lh { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px 72px; padding-top: clamp(40px, 5vw, 64px); padding-bottom: clamp(40px, 4.4vw, 56px); }
-.lh__mark { font-size: 15px; color: var(--ink-3); }
-.lh__t { margin-top: 10px; font: 500 clamp(38px, 4.4vw, 62px)/1.02 var(--sans); letter-spacing: -.04em; }
-.lh__nick { margin-top: 12px; font-size: 17px; color: var(--ink-3); }
-.lh__tl { display: grid; grid-template-columns: 1fr 1fr; gap: 28px var(--cg); margin: 36px 0 0; }
-.lh__tl dt { margin-bottom: 8px; font-size: 13.5px; font-weight: 500; color: var(--ink-3); }
-.lh__tl .lead { font-size: clamp(21px, 1.8vw, 26px); }
-.lh__lede { margin-top: 32px; max-width: 46em; font-size: 16px; line-height: 1.65; color: var(--ink-2); }
-.lh__acts { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 28px; font-size: 15px; }
+/* The head: the title with the Tech and Law parts, and the summary with the links beside them. It is kept
+   short so that, at 1440 by 900, the slide and the buttons under it are on the first screen. */
+.lh { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 30vw, 432px); gap: 24px 48px; padding-top: 10px; padding-bottom: 16px; }
+.lh__t { font: 500 clamp(36px, 3.2vw, 46px)/1.02 var(--sans); letter-spacing: -.04em; }
+.lh__nick { margin-top: 4px; font-size: 16px; line-height: 1.45; color: var(--ink-3); }
+.lh__tl { display: grid; grid-template-columns: 1fr 1fr; gap: 20px var(--cg); margin: 16px 0 0; }
+.lh__tl dt { margin-bottom: 4px; font-size: 13.5px; font-weight: 500; color: var(--ink-3); }
+.lh__tl .lead { font-size: clamp(18px, 1.45vw, 21px); }
+.lh__tl .rest { margin-top: 8px; font-size: 14.5px; }
+.lh__side { align-self: start; padding-top: 4px; }
+.lh__lede { max-width: 46em; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.lh__acts { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 16px; font-size: 14.5px; }
 .lh__acts a { color: var(--ink); }
 
-.secs { align-self: start; }
-.secs__h { display: flex; justify-content: space-between; padding: 0 0 12px; border-bottom: 1px solid var(--rule); font-size: 13.5px; font-weight: 500; color: var(--ink-3); }
-.secs__h span:last-child { font-weight: 400; }
-.secs__l li { border-bottom: 1px solid var(--rule); }
-.secs__b { display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 0; font-size: 15.5px; line-height: 1.35; color: var(--ink-2); transition: color .2s; }
-.secs__b span:last-child { flex: none; font-size: 13.5px; color: var(--ink-3); }
-.secs__b:hover { color: var(--ink); }
-.secs__b[aria-current="true"] { color: var(--ink); font-weight: 560; }
-.secs__b[aria-current="true"]::before { content: ""; flex: none; width: 6px; height: 6px; margin-right: -4px; border-radius: 50%; background: var(--accent); align-self: center; order: -1; }
-.secs__b[aria-current="true"] span:first-child { margin-right: auto; }
+/* the sections of the slides: chips above the slide, the current one marked. They wrap, so every section
+   shows (on phones they scroll sideways instead). The list's padding leaves room for the focus ring. */
+.secs { grid-area: secs; min-width: 0; margin: -6px -6px 0; }
+.secs__l { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; }
+.secs__l li { flex: none; }
+.secs__b { display: inline-flex; align-items: baseline; gap: 8px; padding: 4px 11px; border: 1px solid var(--rule); border-radius: 10px; font-size: 13.5px; line-height: 1.35; color: var(--ink-2); white-space: nowrap; transition: color .2s, border-color .2s, background-color .2s; }
+.secs__b span:last-child { font-size: 12.5px; color: var(--ink-3); }
+.secs__b:hover { color: var(--ink); background: var(--plate); }
+.secs__b[aria-current="true"] { border-color: var(--accent); color: var(--ink); font-weight: 560; }
 
-/* viewer */
+/* viewer: a slide deck. Every slide's thumbnail in a column on the left, grouped by section; the slide
+   and its controls in the middle; the panel for the slide on the right. The column and the panel scroll
+   inside the deck, which takes its height from the slide. */
 .vw-wrap { position: relative; max-width: 1408px; margin: 0 auto; padding: 0 clamp(12px, 2.4vw, 40px); }
-.vw-glow { --glow-blur: 60px; position: absolute; z-index: -1; top: -64px; left: 0; width: 100%; height: calc(100% + 104px); max-width: none; object-fit: fill; filter: blur(var(--glow-blur)) saturate(var(--glow-sat)); opacity: var(--glow-o); mix-blend-mode: var(--glow-blend); pointer-events: none; user-select: none; }
+/* The glow starts at the deck's top edge, so its blur stays clear of the lecture's header text just above. */
+.vw-glow { --glow-blur: 60px; position: absolute; z-index: -1; top: 0; left: 0; width: 100%; height: calc(100% + 40px); max-width: none; object-fit: fill; filter: blur(var(--glow-blur)) saturate(var(--glow-sat)); opacity: var(--glow-o); mix-blend-mode: var(--glow-blend); pointer-events: none; user-select: none; }
 .vw.glass { background: var(--vw-bg); }
-.vw { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-areas: "stage panel" "ctrl panel" "strip strip"; gap: 0 18px; padding: 14px; border-radius: 22px; }
+.vw { --rail: 144px; display: grid; grid-template-columns: var(--rail) minmax(0, 1fr) clamp(288px, 24vw, 352px); grid-template-areas: "secs secs secs" "rail stage panel" "rail ctrl panel"; gap: 0 16px; padding: 12px 14px 14px; border-radius: 22px; }
 .vw-stage { grid-area: stage; position: relative; overflow: hidden; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--glass-line), 0 10px 30px -18px rgba(10, 20, 50, .35); }
 .vw-slide { position: relative; aspect-ratio: 16 / 9; background: #fff; }
 .vw-slide img { width: 100%; height: 100%; object-fit: contain; }
@@ -370,14 +389,17 @@ button { font: inherit; color: inherit; }
 .vw-hit[disabled] { cursor: default; }
 .vw-stage:fullscreen { display: grid; place-items: center; border-radius: 0; background: #000; box-shadow: none; }
 .vw-stage:fullscreen .vw-slide { width: min(100vw, 177.78vh); }
-.vw-ctrl { grid-area: ctrl; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 14px 4px 4px; }
-.vw-sec { min-width: 0; font-size: 14px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vw-step { display: flex; align-items: center; gap: 10px; }
+/* Under the slide: the key to the thumbnails' marks, Previous / the slide's number / Next in the middle, and
+   Full screen. Where one row is too narrow for them, the key and Full screen go on a second row. */
+.vw-ctrl { grid-area: ctrl; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: "legend step tools"; align-items: center; gap: 8px 16px; padding: 10px 4px 4px; }
+/* The section's name repeats the panel's head and the marked chip, so it shows only on phones, where the panel is further down. */
+.vw-sec { grid-area: sec; display: none; min-width: 0; font-size: 14px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vw-step { grid-area: step; display: flex; align-items: center; gap: 10px; }
 .vw-count { display: inline-flex; align-items: baseline; gap: 6px; padding: 0 8px; font-size: 14.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .vw-count input { width: 3.1ch; padding: 2px 0; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: transparent; color: var(--ink); font: 560 15px/1.2 var(--sans); text-align: center; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
 .vw-count input::-webkit-outer-spin-button, .vw-count input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.vw-tools { justify-self: end; display: flex; align-items: center; gap: 14px; }
-.vw-legend { display: inline-flex; gap: 12px; font-size: 12.5px; color: var(--ink-3); white-space: nowrap; }
+.vw-tools { grid-area: tools; justify-self: end; display: flex; align-items: center; gap: 14px; }
+.vw-legend { grid-area: legend; justify-self: start; display: inline-flex; gap: 12px; padding-left: 2px; font-size: 12.5px; color: var(--ink-3); white-space: nowrap; }
 .vw-legend > span { display: inline-flex; align-items: center; gap: 6px; }
 .mk { display: inline-block; flex: none; width: 7px; height: 7px; border-radius: 50%; }
 .mk--item { background: var(--accent); }
@@ -415,20 +437,23 @@ button { font: inherit; color: inherit; }
 .pn-back { margin-top: 18px; font-size: 14px; color: var(--ink-2); }
 .pn-tip { margin-top: 8px; font-size: 12.5px; color: var(--ink-3); }
 
-.vw-strip { grid-area: strip; display: flex; gap: 22px; margin: 16px -14px -14px; padding: 14px 14px 16px; overflow-x: auto; border-top: 1px solid var(--rule); scrollbar-width: thin; scrollbar-color: var(--rule) transparent; overscroll-behavior-x: contain; }
+.vw-rail { grid-area: rail; position: relative; min-height: 0; }
+/* scroll-padding keeps a focused thumbnail's ring clear of the column's edges when the browser scrolls to it */
+.vw-strip { position: absolute; top: -4px; bottom: 0; left: -4px; right: -8px; display: flex; flex-direction: column; gap: 14px; padding: 4px 8px 8px 4px; overflow-x: hidden; overflow-y: auto; scroll-padding: 8px 0; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; overscroll-behavior: contain; }
 .fs-g { flex: none; }
-.fs-g p { position: sticky; left: 0; width: max-content; max-width: 260px; margin: 0 0 8px; padding-right: 12px; overflow: hidden; font-size: 12.5px; color: var(--ink-3); white-space: nowrap; text-overflow: ellipsis; }
+.fs-g p { margin: 0 0 7px; font-size: 12.5px; line-height: 1.35; color: var(--ink-3); }
 .fs-g p.is-on { color: var(--ink); font-weight: 560; }
-.fs-g ol { display: flex; gap: 6px; }
-.th { position: relative; display: block; width: 104px; border-radius: 7px; background: #fff; box-shadow: 0 0 0 1px var(--glass-line); transition: box-shadow .2s; }
-.th img { width: 104px; height: 58.5px; border-radius: 7px; object-fit: cover; }
+.fs-g ol { display: flex; flex-direction: column; gap: 8px; }
+.th { position: relative; display: block; border-radius: 7px; background: #fff; box-shadow: 0 0 0 1px var(--glass-line); transition: box-shadow .2s; }
+.th img, .th__ph { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 7px; object-fit: cover; }
+.th__ph { background: #eceef2; }
 .th__n { position: absolute; left: 5px; bottom: 4px; padding: 1px 5px; border-radius: 5px; background: rgba(12, 14, 18, .66); color: #fff; font: 500 10.5px/1.35 var(--sans); font-variant-numeric: tabular-nums; }
 .th__mk { position: absolute; top: 5px; right: 5px; display: flex; gap: 3px; }
 .th .mk { box-shadow: 0 0 0 2px #fff; }
 .th .mk--item { background: #2a48ef; }
 .th .mk--link { background: #fff; box-shadow: inset 0 0 0 1.5px #2a48ef, 0 0 0 1.5px #fff; }
-.th__ph { display: block; width: 104px; height: 58.5px; border-radius: 7px; background: #eceef2; }
 .th:hover { box-shadow: 0 0 0 1px var(--ink-3); }
+.th:focus-visible { outline-offset: 2px; }
 .th[aria-current="true"] { box-shadow: 0 0 0 2px var(--accent); }
 
 /* materials: a demo, notebook, site, activity or video, in full */
@@ -823,14 +848,16 @@ html.is-embed { scroll-padding-top: 0; }
 }
 
 /* ------------------------------------------------------------------ responsive */
-@media (max-width: 1100px) {
-  :root { --cg: 36px; --gut: 44px; }
-  .dg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lh { grid-template-columns: minmax(0, 1fr); }
-  .secs { max-width: 560px; }
-  .vw { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "ctrl" "panel" "strip"; }
+/* the deck: where three columns do not fit, the panel goes under the slide and the column stays */
+@media (max-width: 1239px) {
+  .vw { grid-template-columns: var(--rail) minmax(0, 1fr); grid-template-areas: "secs secs" "rail stage" "rail ctrl" "panel panel"; }
   .vw-side { position: static; }
   .vw-panel { position: static; margin-top: 14px; }
+}
+@media (max-width: 1100px) {
+  :root { --cg: 36px; --gut: 136px; }
+  .dg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lh { grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: 24px 40px; }
   .mat { grid-template-columns: minmax(0, 1fr); }
   .mc--wide { display: flex; }
   .mc--wide .mc__b > :first-child { margin-top: 14px; }
@@ -851,6 +878,16 @@ html.is-embed { scroll-padding-top: 0; }
   .pb-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pb-split { grid-template-columns: minmax(0, 1fr); }
 }
+/* the head: where the summary beside the title would squeeze Tech and Law, it goes under them */
+@media (max-width: 959px) {
+  .lh { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .lh__side { padding-top: 0; }
+}
+/* under the slide, next to the column: Previous / Next on one row, the key and Full screen on a second */
+@media (min-width: 761px) and (max-width: 919px) {
+  .vw-ctrl { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "step step" "legend tools"; }
+  .vw-step { justify-self: center; }
+}
 @media (max-width: 760px) {
   :root { --bleed: 16px; --r: 16px; }
   html { scroll-padding-top: 118px; }
@@ -862,15 +899,16 @@ html.is-embed { scroll-padding-top: 0; }
   .cols, .sec__h { grid-template-columns: minmax(0, 1fr); }
   .hero { padding: 48px 0 40px; }
   .hero__t { grid-column: 1; grid-template-columns: minmax(0, 1fr); font-size: clamp(38px, 10.4vw, 46px); line-height: 1.04; }
+  .hero__t span:first-child, .hero__t span:last-child { grid-column: 1; }
   .hero__p--a, .hero__p--b { grid-column: 1; grid-row: auto; }
   .hero__p { margin-top: 18px; font-size: 16px; }
   .hero__p--b { margin-top: 14px; }
   .row { grid-template-columns: minmax(0, 1fr); row-gap: 0; padding: 22px var(--bleed) 24px; }
-  .row__n { display: none; }
-  .row__t { grid-column: 1; grid-row: 1; font-size: 15px; }
+  .row__pic { grid-column: 1; grid-row: 1; width: min(100%, 240px); margin-bottom: 16px; }
+  .row__t { grid-column: 1; grid-row: 2; font-size: 15px; }
   .row__t .vh { position: static !important; width: auto; height: auto; margin: 0; clip: auto; overflow: visible; white-space: normal; color: var(--ink-3); font-weight: 400; }
-  .row__meta { grid-column: 1; grid-row: 2; justify-self: start; margin-top: 2px; font-size: 13.5px; }
-  .row__dl { grid-column: 1; grid-row: 3; grid-template-columns: minmax(0, 1fr); row-gap: 18px; margin-top: 16px; }
+  .row__meta { grid-column: 1; grid-row: 3; justify-self: start; margin-top: 2px; font-size: 13.5px; }
+  .row__dl { grid-column: 1; grid-row: 4; grid-template-columns: minmax(0, 1fr); row-gap: 18px; margin-top: 16px; }
   .row__dl dt { position: static; width: auto; height: auto; clip: auto; overflow: visible; margin-bottom: 4px; font-size: 12.5px; font-weight: 500; color: var(--ink-3); }
   .lead { font-size: 22px; }
   .rest { margin-top: 6px; font-size: 14.5px; }
@@ -880,7 +918,6 @@ html.is-embed { scroll-padding-top: 0; }
   .sec__h { margin-bottom: 24px; }
   .sec__h h2, .sec__h p { grid-column: 1; }
   .sec__h p { margin-top: 12px; }
-  .sec__body { padding-left: 0; }
   .dg { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .dc { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: start; gap: 0 14px; padding: 10px 12px 12px 10px; border-radius: 16px; }
   .dc__pic { border-radius: 8px; }
@@ -900,28 +937,21 @@ html.is-embed { scroll-padding-top: 0; }
   .lsec__h { flex-direction: column; gap: 8px; }
   .lsec__lede { margin-top: -8px; }
   .lt { flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 20px; }
-  .lh { padding-top: 32px; gap: 28px; }
-  .lh__nick { font-size: 16px; }
-  .lh__lede { margin-top: 24px; }
-  .secs__h { border-bottom: 0; padding-bottom: 8px; }
-  .secs__l { display: flex; gap: 8px; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad) 4px; overflow-x: auto; scrollbar-width: none; }
-  .secs__l li { flex: none; border: 0; }
-  .secs__b { gap: 10px; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 12px; font-size: 14.5px; white-space: nowrap; }
-  .secs__b[aria-current="true"] { border-color: var(--accent); }
-  .secs__b[aria-current="true"]::before { display: none; }
-  .lh__tl { grid-template-columns: minmax(0, 1fr); margin-top: 28px; }
+  .lh { grid-template-columns: minmax(0, 1fr); padding-top: 28px; gap: 24px; }
+  .lh__side { padding-top: 0; }
+  .lh__tl { grid-template-columns: minmax(0, 1fr); margin-top: 24px; }
+  .lh__tl .lead { font-size: 21px; }
   .vw-wrap { padding: 0 10px; }
   .vw-glow { --glow-blur: 34px; top: 0; height: calc(100% + 30px); }
   .vw { padding: 8px; border-radius: 18px; }
   .vw-stage { border-radius: 9px; }
-  .vw-ctrl { grid-template-columns: minmax(0, 1fr); justify-items: stretch; gap: 8px; padding: 10px 0 0; }
+  .vw-ctrl { grid-template-columns: minmax(0, 1fr); grid-template-areas: "step" "sec"; justify-items: stretch; gap: 8px; padding: 10px 0 0; }
   .vw-step { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
   .vw-count { justify-content: center; padding: 0; }
   .vw-count .w { display: none; }
-  .vw-sec { order: 2; text-align: center; }
-  .vw-tools { display: none; }
+  .vw-sec { display: block; text-align: center; }
+  .vw-tools, .vw-legend { display: none; }
   .vw-panel { padding: 16px; }
-  .vw-strip { margin: 14px -8px -8px; padding: 12px 8px 14px; }
   .mc { padding: 18px; }
   .mc__top { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; }
   .mc__t { font-size: 21px; }
@@ -964,4 +994,15 @@ html.is-embed { scroll-padding-top: 0; }
   .pop--text { height: auto; }
   .pop__bar { flex-wrap: wrap; padding: 10px 12px; }
   .pop__t { flex: 1 1 100%; order: -1; white-space: normal; }
+}
+/* the deck on phones: the section chips and the thumbnails scroll sideways; the thumbnails are a strip under the slide */
+@media (max-width: 699px) {
+  .secs__l { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .secs__l::-webkit-scrollbar { display: none; }
+  .vw { grid-template-columns: minmax(0, 1fr); grid-template-areas: "secs" "stage" "ctrl" "rail" "panel"; }
+  .vw-rail { position: static; margin: 12px -8px 0; border-top: 1px solid var(--rule); }
+  .vw-strip { position: static; flex-direction: row; gap: 18px; padding: 12px 8px; overflow-x: auto; overflow-y: hidden; scroll-padding: 0 8px; overscroll-behavior-x: contain; }
+  .fs-g p { position: sticky; left: 0; width: max-content; max-width: 240px; padding-right: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .fs-g ol { flex-direction: row; gap: 6px; }
+  .th { width: 104px; }
 }

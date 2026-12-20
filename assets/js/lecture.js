@@ -165,14 +165,20 @@
     panel.scrollTop = 0;
   }
 
+  /* Center an element inside the box that scrolls it (the column of thumbnails, or the strip on phones),
+     scrolling only that box and never the page. The box scrolls along the axis its CSS lets it scroll. */
+  var still = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
   function scrollWithin(box, el, jump) {
     if (!box || !el) return;
-    var how = jump ? "instant" : "smooth";
+    var how = jump || (still && still.matches) ? "instant" : "smooth";
     var b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
-    if (box.scrollWidth > box.clientWidth + 2) {
-      box.scrollTo({ left: box.scrollLeft + (r.left + r.width / 2) - (b.left + b.width / 2), behavior: how });
-    } else if (box.scrollHeight > box.clientHeight + 2) {
+    var cs = window.getComputedStyle(box);
+    var down = /auto|scroll/.test(cs.overflowY) && box.scrollHeight > box.clientHeight + 2;
+    var across = /auto|scroll/.test(cs.overflowX) && box.scrollWidth > box.clientWidth + 2;
+    if (down) {
       box.scrollTo({ top: box.scrollTop + (r.top + r.height / 2) - (b.top + b.height / 2), behavior: how });
+    } else if (across) {
+      box.scrollTo({ left: box.scrollLeft + (r.left + r.width / 2) - (b.left + b.width / 2), behavior: how });
     }
   }
 
@@ -202,11 +208,15 @@
     }
     renderHot(n);
     renderPanel(n);
+    var inRail = strip.contains(document.activeElement);
     thumbs.forEach(function (t, i) {
       var on = i === n - 1;
       t.classList.toggle("is-cur", on);
+      t.tabIndex = on ? 0 : -1;
       if (on) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current");
     });
+    /* the focus, when it is in the column, stays on the current slide's thumbnail */
+    if (inRail && thumbs[n - 1]) thumbs[n - 1].focus({ preventScroll: true });
     scrollWithin(strip, thumbs[n - 1], opts.force);
     var si = sectionIndex(n);
     secBtns.forEach(function (c, i) {
@@ -241,9 +251,13 @@
     preload(n - 1);
   }
 
+  /* Scroll the page to the deck, unless all of the slide is already on the screen (below the sticky header). */
+  var bar = document.querySelector(".top");
   function showViewer() {
-    var r = root.getBoundingClientRect();
-    if (r.top < 0 || r.top > window.innerHeight * 0.4) root.scrollIntoView({ behavior: "smooth", block: "start" });
+    var r = stage.getBoundingClientRect();
+    var top = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+    if (r.top >= top - 1 && r.bottom <= window.innerHeight + 1) return;
+    root.scrollIntoView({ behavior: still && still.matches ? "instant" : "smooth", block: "start" });
   }
 
   /* controls */
@@ -257,7 +271,11 @@
       go(cur + d);
     });
   });
+  /* The column is one stop for the Tab key: only the current slide's thumbnail takes the focus (go() moves it).
+     In the column, Up and Down (like Left and Right) go to the previous or next slide, Home and End to the first
+     and last. Without JavaScript, every thumbnail is a link to its slide. */
   thumbs.forEach(function (t) {
+    t.tabIndex = -1;
     t.addEventListener("click", function (e) { e.preventDefault(); go(+t.getAttribute("data-n")); });
   });
   input.addEventListener("change", function () { go(input.value); });
@@ -269,6 +287,7 @@
     if (t.closest(".pop")) return;
     e.preventDefault();
     go(+t.getAttribute("data-go"));
+    /* a section chip, a button in the panel, or a link further down the page: the page scrolls only if the slide is not all in view */
     showViewer();
   });
   document.addEventListener("keydown", function (e) {
@@ -277,8 +296,9 @@
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
     if (document.querySelector("dialog[open]")) return;
     var inside = root.contains(t) || document.fullscreenElement === stage;
-    if (e.key === "ArrowRight" || (inside && (e.key === "PageDown" || e.key === " "))) { go(cur + 1); e.preventDefault(); }
-    else if (e.key === "ArrowLeft" || (inside && e.key === "PageUp")) { go(cur - 1); e.preventDefault(); }
+    var inRail = strip.contains(t);
+    if (e.key === "ArrowRight" || (inRail && e.key === "ArrowDown") || (inside && (e.key === "PageDown" || e.key === " "))) { go(cur + 1); e.preventDefault(); }
+    else if (e.key === "ArrowLeft" || (inRail && e.key === "ArrowUp") || (inside && e.key === "PageUp")) { go(cur - 1); e.preventDefault(); }
     else if (inside && e.key === "Home") { go(1); e.preventDefault(); }
     else if (inside && e.key === "End") { go(N); e.preventDefault(); }
   });
@@ -300,6 +320,15 @@
       fullBtn.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen";
     });
   }
+  /* The column becomes a strip on phones, and its height follows the slide's width: when the width changes, keep
+     the current thumbnail in view. A change of height alone (a phone's toolbar hiding as the page scrolls) leaves
+     the strip where the reader put it. */
+  var sized = false, lastW = window.innerWidth;
+  window.addEventListener("resize", function () {
+    if (sized || window.innerWidth === lastW) return;
+    sized = true;
+    window.requestAnimationFrame(function () { sized = false; lastW = window.innerWidth; scrollWithin(strip, thumbs[cur - 1], true); });
+  });
   window.addEventListener("hashchange", function () {
     var m = /^#s(\d+)$/.exec(location.hash);
     if (m) { go(+m[1], { noHash: true }); showViewer(); }

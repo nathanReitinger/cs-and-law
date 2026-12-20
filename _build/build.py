@@ -476,14 +476,28 @@ def kind_label(it, r):
 
 def item_pic(it, r):
     """A picture of the item: its screenshot, or else the slide it was used on (never a slide the site
-    does not show). Returns the <img> and whether it is a slide."""
+    does not show). A notebook whose slide shows the short link and QR code used in class gets a plain
+    tile instead: the Colab mark and the notebook's name. Returns the HTML and its kind ("shot",
+    "slide" or "plain"), or two empty strings."""
     s = shot(it["id"])
     if s:
         w, h = img_size(s)
-        return f'<img src="{r}{s}" alt="" width="{w}" height="{h}" loading="lazy" decoding="async">', False
+        return f'<img src="{r}{s}" alt="" width="{w}" height="{h}" loading="lazy" decoding="async">', "shot"
+    if it["kind"] == "notebook" and it.get("short"):
+        return (f'<span class="nbt" aria-hidden="true"><img src="{r}assets/img/colab.svg" alt="" width="48" height="30">'
+                f'<span class="nbt__t">{it["title"]}</span></span>'), "plain"
     if it["slides"] and it["at"] not in OMIT.get(it["lecture"], ()):
-        return f'<img src="{r}{slide_src(it["lecture"], it["at"], thumb=True)}" alt="" width="384" height="216" loading="lazy" decoding="async">', True
-    return "", False
+        return f'<img src="{r}{slide_src(it["lecture"], it["at"], thumb=True)}" alt="" width="384" height="216" loading="lazy" decoding="async">', "slide"
+    return "", ""
+
+
+PIC_MOD = {"slide": "--slide", "plain": "--nb"}
+
+
+def pic_box(cls, pic, kind):
+    """The box that holds an item's picture, with a modifier for a slide or a plain tile."""
+    mod = f" {cls}{PIC_MOD[kind]}" if kind in PIC_MOD else ""
+    return f'<div class="{cls}{mod}">{pic}</div>'
 
 
 NEW_TAB = '<span class="vh"> (opens in a new tab)</span>'
@@ -525,8 +539,8 @@ def mat_card(it, r, h="h3", on_page=False, wide=False):
         where = f'<a class="mc__w" href="{target}" data-go="{it["at"]}">Lecture {n}, {slides_label(it["slides"])}</a>'
     else:
         where = f'<span class="mc__w">Lecture {n}, {it.get("folder", "course")} folder</span>'
-    pic, is_slide = item_pic(it, r)
-    pic_html = f'<div class="mc__pic{" mc__pic--slide" if is_slide else ""}">{pic}</div>' if pic else ""
+    pic, kind = item_pic(it, r)
+    pic_html = pic_box("mc__pic", pic, kind) if pic else ""
     paras = [("What it teaches", it["teaches"])]
     if it.get("inclass"):
         paras.append(("In class", it["inclass"]))
@@ -576,7 +590,7 @@ def demo_tile(it, r):
     """A demo on the home page: its picture, what it teaches, and where it was used."""
     n = it["lecture"]
     href, attrs = item_href(it, r)
-    pic, is_slide = item_pic(it, r)
+    pic, kind = item_pic(it, r)
     where = f"Lecture {n}, {slides_label(it['slides'])}" if it["slides"] else f"Lecture {n}, {it.get('folder', '')} folder"
     where_href = f"{r}classes/{num(n)}.html" + (f"#s{it['at']}" if it["slides"] else "#also")
     pv = preview_cfg(it, r)
@@ -584,7 +598,7 @@ def demo_tile(it, r):
     pbtn = f'<button class="dc__pv" type="button" data-pop="{esc(jdump(pv))}" aria-label="Preview {title_txt}">Preview</button>' if pv else ""
     ext = ' class="ext"' if attrs else ""
     return f"""<li class="dc glass">
-  <div class="dc__pic{' dc__pic--slide' if is_slide else ''}">{pic}</div>
+  {pic_box("dc__pic", pic, kind)}
   <div class="dc__body">
     <p class="dc__k">{kind_label(it, r)}</p>
     <h3 class="dc__t"><a href="{href}"{attrs}{ext}>{it['title']}</a></h3>
@@ -687,13 +701,14 @@ def build_lecture(c):
         prev=nav_prev, next=nav_next, omit=list(omit),
     )
 
-    # the sections of the deck, as a table next to the title
+    # the sections of the deck, as a row of chips above the slide
     secs = []
     for nm, s, e in section_spans(c, N):
         rng = f"{s}&ndash;{e}" if e > s else str(s)
         secs.append(f'<li><a class="secs__b" href="#s{s}" data-go="{s}"><span>{nm}</span><span class="nums">{rng}</span></a></li>')
 
-    # thumbnails, grouped by section
+    # thumbnails, grouped by section: a column to the left of the slide (a strip under it on phones). The column
+    # comes first in the deck, as on the screen; lecture.js makes it a single stop for the Tab key.
     def thumb(s):
         if s in omit:
             return (f'<li><a class="th th--omit" href="#s{s}" data-n="{s}" aria-label="Slide {s}">'
@@ -756,6 +771,7 @@ def build_lecture(c):
     nick = f'<p class="lh__nick">{c["nick"]}</p>' if c["nick"] else ""
     demos_href = "#demos" if on_slides else ("#also" if also else "")
     demos_link = f'<a class="ul" href="{demos_href}">Demos</a>' if demos_href else ""
+    slides_link = f'<a class="ul" href="#viewer">Slides ({N})</a>'
     first = slides[0]["a"] or f"Title slide of lecture {n}"
     omit_html = '<div class="vw-omit" id="vw-omit" hidden><p>This slide is not shown here.</p></div>' if omit else ""
     readings = readings_html(c) or '<p class="muted">No readings were assigned for this class.</p>'
@@ -767,21 +783,20 @@ def build_lecture(c):
 </div>
 <section class="wrap lh" aria-labelledby="lec-t">
   <div class="lh__main">
-    <p class="lh__mark">Lecture {n}</p>
     <h1 class="lh__t" id="lec-t"><span class="vh">Lecture {n}: </span>{c['title']}</h1>
     {nick}
     {techlaw(c, "lh__tl")}
-    <p class="lh__lede">{c['desc']}</p>
-    <p class="lh__acts"><a class="ul" href="{r}{pdf_path(n)}" download>Download the slides (PDF, {pdf_mb(n)})</a>{demos_link}<a class="ul" href="#readings">Readings</a></p>
   </div>
-  <nav class="secs" aria-label="Sections of the slides">
-    <p class="secs__h"><span>Sections</span><span>{N} slides</span></p>
-    <ol class="secs__l">{''.join(secs)}</ol>
-  </nav>
+  <div class="lh__side">
+    <p class="lh__lede">{c['desc']}</p>
+    <p class="lh__acts">{slides_link}<a class="ul" href="{r}{pdf_path(n)}" download>Download the slides (PDF, {pdf_mb(n)})</a>{demos_link}<a class="ul" href="#readings">Readings</a></p>
+  </div>
 </section>
 <section class="vw-wrap" id="viewer" aria-label="Slides of lecture {n}">
   <img class="vw-glow" src="{r}{slide_src(n, 1, True)}" alt="" width="384" height="216" decoding="async">
   <div class="vw glass">
+    <nav class="secs" aria-label="Sections of the slides"><ol class="secs__l">{''.join(secs)}</ol></nav>
+    <div class="vw-rail"><nav class="vw-strip" id="vw-strip" aria-label="All {N} slides">{strip}</nav></div>
     <div class="vw-stage" id="vw-stage">
       <figure class="vw-slide"><img id="vw-img" src="{r}{slide_src(n, 1)}" alt="{esc(first)}" width="1920" height="1080" fetchpriority="high">{omit_html}<div class="vw-hot" id="vw-hot"></div></figure>
       <button class="vw-hit vw-hit--prev" type="button" data-step="-1" tabindex="-1" aria-hidden="true"></button>
@@ -789,15 +804,15 @@ def build_lecture(c):
     </div>
     <div class="vw-ctrl">
       <span class="vw-sec" id="vw-sec"></span>
+      <span class="vw-legend" aria-hidden="true"><span><i class="mk mk--item"></i>Demo</span><span><i class="mk mk--link"></i>Links</span></span>
       <div class="vw-step">
         <button class="btn vw-prev" type="button" data-step="-1"><span aria-hidden="true">&larr;</span> Previous</button>
         <label class="vw-count"><span class="w">Slide</span> <input id="vw-n" type="number" min="1" max="{N}" value="1" inputmode="numeric" aria-label="Slide number"> of {N}</label>
         <button class="btn btn--accent vw-next" type="button" data-step="1">Next <span aria-hidden="true">&rarr;</span></button>
       </div>
-      <div class="vw-tools"><span class="vw-legend" aria-hidden="true"><span><i class="mk mk--item"></i>Demo</span><span><i class="mk mk--link"></i>Links</span></span><button class="btn btn--q" type="button" id="vw-full">Full screen</button></div>
+      <div class="vw-tools"><button class="btn btn--q" type="button" id="vw-full">Full screen</button></div>
     </div>
     <div class="vw-side"><aside class="vw-panel" id="vw-panel" aria-label="About this slide" aria-live="polite">{noscript}</aside></div>
-    <nav class="vw-strip" id="vw-strip" aria-label="All {N} slides">{strip}</nav>
   </div>
 </section>
 {items_html}
@@ -818,16 +833,27 @@ def build_lecture(c):
 # ---------------------------------------------------------------------------
 # home
 # ---------------------------------------------------------------------------
+# Rows of the home page's index whose title slide is on the first screen; the pictures further down load lazily.
+FIRST_ROWS = 2
+
+
 def index_row(c, r):
-    """A lecture in the home page's index: its title, and its Tech and Law parts side by side."""
+    """A lecture in the home page's index: its title slide, its title, and its Tech and Law parts side by side.
+    The title slide and the count of slides open the lecture's slides; the title opens the lecture's page."""
     n = c["n"]
     nd = sum(1 for it in C.ITEMS if it["lecture"] == n and it["kind"] in DEMO_KINDS)
-    meta = f"{nslides(n)} slides" + (f" &middot; {nd} {'demo' if nd == 1 else 'demos'}" if nd else "")
+    deck = f"{r}classes/{num(n)}.html#viewer"
+    meta = (f'<a class="ul row__sl" href="{deck}">{nslides(n)} slides<span class="vh">, lecture {n}</span></a>'
+            + (f" &middot; {nd} {'demo' if nd == 1 else 'demos'}" if nd else ""))
     nick = f' <span class="row__nick">&middot; {c["nick"]}</span>' if c["nick"] else ""
+    lazy = ' loading="lazy"' if n > FIRST_ROWS else ""
+    pic = (f'<a class="row__pic" href="{deck}" tabindex="-1" aria-hidden="true">'
+           f'<img src="{r}{slide_src(n, 1, True)}" alt="" width="384" height="216"{lazy} decoding="async">'
+           f'<span class="row__n">{num(n)}</span></a>')
     return f"""<li class="ix__row" id="lecture-{n}"><article class="row" aria-labelledby="l{n}-t">
   <h3 class="row__t" id="l{n}-t"><a href="{r}classes/{num(n)}.html"><span class="vh">Lecture {n}: </span>{c['title']}{nick}<span class="row__go" aria-hidden="true">&rarr;</span></a></h3>
   <p class="row__meta">{meta}</p>
-  <span class="row__n" aria-hidden="true">{num(n)}</span>
+  {pic}
   {techlaw(c, "row__dl")}
 </article></li>"""
 

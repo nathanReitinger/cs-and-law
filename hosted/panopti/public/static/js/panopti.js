@@ -373,8 +373,9 @@ window.addEventListener("focus", function (e) { if (e.target === window) noteInp
    changes without this page asking, the page reloads, so the visitor starts
    again as a first visit, consent wall included, instead of silently carrying
    on as someone new. While this page changes the session itself, and for
-   answers to requests sent before it finished, nothing is compared; the next
-   poll, sent at once, learns the new start. Once a change is seen, answers to
+   answers to requests sent before it finished, nothing is compared (but see
+   sessionMoved for an answer from another visitor); the next poll, sent at
+   once, learns the new start. Once a change is seen, answers to
    requests sent before it are not compared either. Until the page knows the
    start, the poll is not skipped for a fresh panel. */
 var sessionStarted = null, sessionEpoch = 0, sessionChanging = 0;
@@ -385,10 +386,16 @@ function ownSessionChange(p) {
   return p;
 }
 function sessionMoved(started, epoch) {
-  if (started === undefined || sessionChanging || epoch !== sessionEpoch) return false;
-  /* `started: null` comes only with a batch the server dropped, because the
+  if (started === undefined) return false;
+  /* `started: null` comes with a batch the server dropped, because the
      visitor this page was sending to is gone or is no longer the browser's
-     (see worker.js): a change even before this page has learned its start. */
+     (see worker.js), and from src/pages.js when an answer named a visitor
+     other than the page's: a change even before this page has learned its
+     start. While the page's own reset or version switch is under way, the page
+     carries on as the visitor that answers it, but what it holds belongs to
+     the visitor it had, so that is dropped. */
+  if (started === null && sessionChanging) { forgetPending(); return false; }
+  if (sessionChanging || epoch !== sessionEpoch) return false;
   if (started !== null && (sessionStarted === null || started === sessionStarted)) { sessionStarted = started; return false; }
   sessionStarted = started;
   sessionEpoch++;

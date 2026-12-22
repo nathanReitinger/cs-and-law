@@ -78,7 +78,13 @@ pack were compared as text. They differ only where listed here.
    (another tab has started a new visitor since). Its answer tells the page that its session has ended, and the page
    drops what it holds and reloads, as above. An answer to any other request that names a visitor other than the
    page's counts as such a change too; what the page sent on purpose with that request (a token opened, a checkout
-   field typed in) goes to the visitor that answers it. A page that has just loaded as a stranger (after erasure in
+   field typed in) goes to the visitor that answers it. If that request is the page's own reset or version switch,
+   the page drops what it holds and carries on as the visitor that answered, without reloading, unless an answer to
+   another of its requests then names yet another visitor. A page whose visitor was erased may have several requests
+   on their way at once. While the browser sends no cookie (the tab that used erasure has not reloaded yet, or the
+   browser refuses the cookie), each of them other than a batch is answered by a new visitor, and the page goes on as
+   the last of them to answer; what a POST stored for the others (the device record, a cart change, or the reset
+   itself) is not used and is deleted after 7 days. A page that has just loaded as a stranger (after erasure in
    another tab, say), with a new cookie, but uses the id its tab had kept is not such a page: until its first answer,
    its requests say so in an `X-Panopti-Kept` header, and what it sends goes to the new cookie's visitor.
 

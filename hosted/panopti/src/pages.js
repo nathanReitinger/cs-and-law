@@ -30,7 +30,11 @@ function tojson(v) {
 // X-Panopti-Kept, so that the worker does not drop its first batch for naming a visitor other
 // than the cookie's. After that, an answer for another visitor than the page's (its visitor was
 // erased, or another tab started a new one) is a session change for panopti.js: what the page
-// holds belongs to the visitor it had, so it is dropped and the page reloads.
+// holds belongs to the visitor it had, so it is dropped and the page reloads (unless the page's
+// own reset or version switch is under way: see sessionMoved in panopti.js). The id follows every
+// answer, as the browser's cookie does, so the two stay in step: while the browser sends no
+// cookie, several requests in flight to an erased visitor are each answered by a new one, and the
+// last to answer is the cookie's.
 const SHIM = `<script>
 (function () {
   var KEY = "panopti.visitor", re = /^[0-9a-f]{32}$/;

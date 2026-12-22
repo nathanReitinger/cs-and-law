@@ -39,7 +39,7 @@ CLASSES = [
         n=1, date="2026-08-25", part="Law on law", title="Law on law", nick="", tech="The computing stack in thirty minutes, from hardware and bits to applications; the card game Spoons written as an algorithm",
         law="Why technical knowledge makes for better legal advice and arguments; how legal and computer-science scholarship differ; kinds of empirical legal papers",
         desc="Course overview; how legal scholarship and computer science scholarship differ; and the computing stack in thirty minutes, from hardware and bits through operating systems, programming languages, networks, APIs, and applications to the people who use them. The stack section ends with the card game Spoons written as an algorithm.",
-        sections=[("Housekeeping", 2), ("Why take this course", 13), ("Setting the stage", 22), ("The stack", 40), ("Spoons", 80)],
+        sections=[("Why take this course", 13), ("Setting the stage", 22), ("The stack", 40), ("Spoons", 80)],
         readings=[],
         material=[
             R("Archetypal Legal Scholarship: A Field Guide, 2d Edition", "Martha Minow &amp; Susannah Barton Tobin", "71 J. Legal Educ. 494 (2022)", "https://jle.aals.org/home/vol71/iss3/7/"),
@@ -405,8 +405,6 @@ LINKS = {
     "https://tinyurl.com/4tu2azfr": dict(label="Short link to the DBMS notebook", item="dbms"),
     "https://www.uscourts.gov/statistics-": dict(label="Caseload statistics data tables (U.S. Courts)", href="https://www.uscourts.gov/statistics-reports/caseload-statistics-data-tables"),
     "https://tinyurl.com/3tdjsh8v": dict(label="Short link to the pizza poll", item="pizza", status="class"),
-    "https://selected-crawdad-loved.ngrok-free.app": dict(label="Scheduling form for the class", status="class", working="scheduler"),
-    "https://tinyurl.com/yc7ky9uy": dict(label="Short link to the scheduling form", status="class", working="scheduler"),
     "https://timesmachine.nytimes.com/timesmachine/1899/08/18/102499729.pdf?pdf_redirect=true&ip=0": dict(label="<i>The New York Times</i>, Aug. 18, 1899, p. 7 (TimesMachine; subscription)"),
     "https://www.newspapers.com/clip/85056921/the-chattanooga-news/": dict(label="<i>The Chattanooga News</i>, Apr. 10, 1918, p. 2 (Newspapers.com clipping)"),
     "https://stroller-coastal-earthly.ngrok-free.dev/": dict(label="Address of the class server", status="class", by_lecture={5: "panopti", 6: "ml-lab"}),

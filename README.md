@@ -8,7 +8,7 @@ Created and designed, top to bottom, and taught by [Nathan Reitinger](https://ww
 The site holds the course materials so another instructor can teach the course:
 
 - **Syllabus.** The nine classes, each with its Tech and Law parts, and the reading list for every class.
-- **Lectures.** The slides from all nine lectures (665 slides; the backup slides at the end of lectures 1 and 6 are left out), shown one at a time with the links that were on each slide. Each demo is attached to the slide where it was used. Each lecture's slides are also available as a PDF.
+- **Lectures.** The slides from all nine lectures (647 slides; the backup slides at the end of lectures 1 and 6 and the housekeeping slides on course logistics are left out), shown one at a time with the links that were on each slide. Each demo is attached to the slide where it was used. Each lecture's slides are also available as a PDF.
 - **All demos.** The 14 demos used in class, listed by lecture, each with what it teaches and how it was used in class.
 - **Admin.** The Scheduler, the app that made the schedule for the student presentations (classes 10 through 13), and how an instructor gets access to each of the course's sites.
 
@@ -68,7 +68,7 @@ Supabase's free plan pauses a database after a week with too little activity. Be
 
 ## Slides
 
-`slides/NN/NNN.webp` are the slides at 1920×1080, `slides/NN/t/` the thumbnails, and `slides/pdf/` image-only PDFs that keep the original link annotations. `_build/slides.json` holds each slide's links (URL and position) and text; the lecture pages use it to make the links on each slide clickable. The presentation schedule on lecture 8, slide 2 has the student names removed.
+`slides/NN/NNN.webp` are the slides at 1920×1080, `slides/NN/t/` the thumbnails, and `slides/pdf/` image-only PDFs that keep the original link annotations. `_build/slides.json` holds each slide's links (URL and position) and text; the lecture pages use it to make the links on each slide clickable. The housekeeping slides are left off the site: lecture 1's Housekeeping section (slides 2–12: an introduction of the instructor and the course, the paper, grading, and communications), slide 2 of lectures 2, 4, 5, and 8, lecture 6's slides 2–3, and lecture 7's slide 3, all on course logistics. Their pictures are not in `slides/`, their text and links are blank in `_build/slides.json`, the PDFs leave them out, and the viewer skips them. The other slides keep their numbers, in the PDFs as page labels (`HIDDEN` in `_build/build.py`).
 
 ## Layout
 

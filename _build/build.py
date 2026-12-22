@@ -33,9 +33,13 @@ KIND_TAG = {
     "video": "Video",
 }
 DEMO_KINDS = ("demo", "notebook", "site")  # what All demos lists
-# Slides the site does not show, by lecture: lecture 8, slide 2 is redacted. The viewer keeps its
-# number and shows a blank frame in its place; no picture of it is used anywhere.
-OMIT = {8: (2,)}
+# Slides the site does not show, by lecture: the housekeeping slides, on course logistics (dates, the
+# paper, grading, the class schedule), with all of lecture 1's Housekeeping section (2-12) and lecture
+# 8's presentation schedule among them. The viewer skips them and the other slides keep their numbers.
+# Nothing of them is used anywhere: their pictures are not in slides/, their text and links are blank
+# in slides.json (and content.py has no entries for links only they had), and the PDFs leave them out
+# (their pages carry the slides' numbers as page labels).
+HIDDEN = {1: tuple(range(2, 13)), 2: (2,), 4: (2,), 5: (2,), 6: (2, 3), 7: (3,), 8: (2,)}
 
 
 # ---------------------------------------------------------------------------
@@ -55,6 +59,11 @@ def num(n):
 
 def nslides(n):
     return len(SLIDES[str(n)])
+
+
+def nshown(n):
+    """How many of a deck's slides the site shows."""
+    return nslides(n) - len(HIDDEN.get(n, ()))
 
 
 def mmss(sec):
@@ -361,6 +370,9 @@ def deck_links(n):
     """Unique links in a deck (in order of first appearance) and per-slide hotspots."""
     links, index, slides = [], {}, []
     for s, sl in enumerate(SLIDES[str(n)], 1):
+        if s in HIDDEN.get(n, ()):
+            slides.append({"h": [], "a": ""})
+            continue
         hs = []
         for l in sl["l"]:
             u0, x, y, w, h, lab = l[:6]
@@ -471,7 +483,7 @@ def item_pic(it, r):
     if it["kind"] == "notebook" and it.get("short"):
         return (f'<span class="nbt" aria-hidden="true"><img src="{r}assets/img/colab.svg" alt="" width="48" height="30">'
                 f'<span class="nbt__t">{it["title"]}</span></span>'), "plain"
-    if it["slides"] and it["at"] not in OMIT.get(it["lecture"], ()):
+    if it["slides"] and it["at"] not in HIDDEN.get(it["lecture"], ()):
         return f'<img src="{r}{slide_src(it["lecture"], it["at"], thumb=True)}" alt="" width="384" height="216" loading="lazy" decoding="async">', "slide"
     return "", ""
 
@@ -663,7 +675,7 @@ def build_lecture(c):
     n = c["n"]
     r = "../"
     N = nslides(n)
-    omit = OMIT.get(n, ())
+    hidden = HIDDEN.get(n, ())
     links, slides = deck_links(n)
     prev_c, next_c = CLASS.get(n - 1), CLASS.get(n + 1)
     nav_prev = dict(n=n - 1, t=strip_tags(prev_c["title"]), href=f"{num(n - 1)}.html#s{nslides(n - 1)}", top=f"{num(n - 1)}.html") if prev_c else None
@@ -682,7 +694,7 @@ def build_lecture(c):
                     **(dict(w=f"{r}{WORKING[L['w']][0]}", wt=WORKING[L["w"]][1]) if L.get("w") else {})) for L in links],
         slides=slides, items={str(k): v for k, v in per_slide.items()}, pops=pops,
         at={it["id"]: it["at"] for it in on_slides}, titles={it["id"]: strip_tags(it["plain"]) for it in items},
-        prev=nav_prev, next=nav_next, omit=list(omit),
+        prev=nav_prev, next=nav_next, hidden=list(hidden),
     )
 
     # the sections of the deck, as a row of chips above the slide
@@ -694,9 +706,6 @@ def build_lecture(c):
     # thumbnails, grouped by section: a column to the left of the slide (a strip under it on phones). The column
     # comes first in the deck, as on the screen; lecture.js makes it a single stop for the Tab key.
     def thumb(s):
-        if s in omit:
-            return (f'<li><a class="th th--omit" href="#s{s}" data-n="{s}" aria-label="Slide {s}">'
-                    f'<span class="th__ph" aria-hidden="true"></span><span class="th__n">{s}</span></a></li>')
         marks = ""
         if s in per_slide:
             marks += '<i class="mk mk--item"></i>'
@@ -711,7 +720,23 @@ def build_lecture(c):
 
     first_sec = c["sections"][0][1] if c["sections"] else N + 1
     groups = ([("Opening slides", 1, first_sec - 1)] if first_sec > 1 else []) + section_spans(c, N)
-    strip = "".join(f'<div class="fs-g" role="group" aria-label="{esc(strip_tags(nm))}"><p>{nm}</p><ol>{"".join(thumb(s) for s in range(a, b + 1))}</ol></div>'
+    def thumbs(a, b):
+        """The thumbnails of slides a to b; a run of hidden slides is one line saying so."""
+        out, s = [], a
+        while s <= b:
+            if s not in hidden:
+                out.append(thumb(s))
+                s += 1
+                continue
+            e = s
+            while e + 1 <= b and e + 1 in hidden:
+                e += 1
+            out.append(f'<li class="th-gap">Slides {s}&ndash;{e} (housekeeping) not shown</li>' if e > s else
+                       f'<li class="th-gap">Slide {s} (housekeeping) not shown</li>')
+            s = e + 1
+        return "".join(out)
+
+    strip = "".join(f'<div class="fs-g" role="group" aria-label="{esc(strip_tags(nm))}"><p>{nm}</p><ol>{thumbs(a, b)}</ol></div>'
                     for nm, a, b in groups)
 
     # every link on the slides, once
@@ -754,9 +779,8 @@ def build_lecture(c):
     nick = f'<p class="lh__nick">{c["nick"]}</p>' if c["nick"] else ""
     demos_href = "#demos" if on_slides else ("#also" if also else "")
     demos_link = f'<a class="ul" href="{demos_href}">Demos</a>' if demos_href else ""
-    slides_link = f'<a class="ul" href="#viewer">Slides ({N})</a>'
+    slides_link = f'<a class="ul" href="#viewer">Slides ({nshown(n)})</a>'
     first = slides[0]["a"] or f"Title slide of lecture {n}"
-    omit_html = '<div class="vw-omit" id="vw-omit" hidden><p>This slide is not shown here.</p></div>' if omit else ""
     readings = readings_html(c) or '<p class="muted">No readings were assigned for this class.</p>'
     noscript = ('<noscript><p class="pn-empty">Turn on JavaScript to step through the slides here. Each thumbnail opens the full slide, '
                 'and every link from the slides is listed below.</p></noscript>')
@@ -779,9 +803,9 @@ def build_lecture(c):
   <img class="vw-glow" src="{r}{slide_src(n, 1, True)}" alt="" width="384" height="216" decoding="async">
   <div class="vw glass">
     <nav class="secs" aria-label="Sections of the slides"><ol class="secs__l">{''.join(secs)}</ol></nav>
-    <div class="vw-rail"><nav class="vw-strip" id="vw-strip" aria-label="All {N} slides">{strip}</nav></div>
+    <div class="vw-rail"><nav class="vw-strip" id="vw-strip" aria-label="All {nshown(n)} slides">{strip}</nav></div>
     <div class="vw-stage" id="vw-stage">
-      <figure class="vw-slide"><img id="vw-img" src="{r}{slide_src(n, 1)}" alt="{esc(first)}" width="1920" height="1080" fetchpriority="high">{omit_html}<div class="vw-hot" id="vw-hot"></div></figure>
+      <figure class="vw-slide"><img id="vw-img" src="{r}{slide_src(n, 1)}" alt="{esc(first)}" width="1920" height="1080" fetchpriority="high"><div class="vw-hot" id="vw-hot"></div></figure>
       <button class="vw-hit vw-hit--prev" type="button" data-step="-1" tabindex="-1" aria-hidden="true"></button>
       <button class="vw-hit vw-hit--next" type="button" data-step="1" tabindex="-1" aria-hidden="true"></button>
     </div>
@@ -827,7 +851,7 @@ def index_row(c, r):
     n = c["n"]
     nd = sum(1 for it in C.ITEMS if it["lecture"] == n and it["kind"] in DEMO_KINDS)
     deck = f"{r}classes/{num(n)}.html#viewer"
-    meta = (f'<a class="ul row__sl" href="{deck}">{nslides(n)} slides<span class="vh">, lecture {n}</span></a>'
+    meta = (f'<a class="ul row__sl" href="{deck}">{nshown(n)} slides<span class="vh">, lecture {n}</span></a>'
             + (f" &middot; {nd} {'demo' if nd == 1 else 'demos'}" if nd else ""))
     nick = f' <span class="row__nick">&middot; {c["nick"]}</span>' if c["nick"] else ""
     lazy = ' loading="lazy"' if n > FIRST_ROWS else ""

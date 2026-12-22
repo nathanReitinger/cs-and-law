@@ -391,7 +391,6 @@ button { font: inherit; color: inherit; }
 .vw-stage { grid-area: stage; position: relative; overflow: hidden; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--glass-line), 0 10px 30px -18px rgba(10, 20, 50, .35); }
 .vw-slide { position: relative; aspect-ratio: 16 / 9; background: #fff; }
 .vw-slide img { width: 100%; height: 100%; object-fit: contain; }
-.vw-omit { position: absolute; inset: 0; display: grid; place-items: center; background: #eceef2; color: #545c6b; font-size: 15px; }
 .vw-hot { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .hs { position: absolute; display: block; pointer-events: auto; border-radius: 3px; outline: 1.5px solid transparent; transition: background-color .15s, outline-color .15s; }
 .vw-stage:hover .hs { outline-color: rgba(42, 72, 239, .5); background: rgba(42, 72, 239, .07); }
@@ -458,8 +457,8 @@ button { font: inherit; color: inherit; }
 .fs-g p.is-on { color: var(--ink); font-weight: 560; }
 .fs-g ol { display: flex; flex-direction: column; gap: 8px; }
 .th { position: relative; display: block; border-radius: 7px; background: #fff; box-shadow: 0 0 0 1px var(--glass-line); transition: box-shadow .2s; }
-.th img, .th__ph { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 7px; object-fit: cover; }
-.th__ph { background: #eceef2; }
+.th img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 7px; object-fit: cover; }
+.th-gap { padding: 1px 0; font-size: 11.5px; line-height: 1.35; color: var(--ink-3); text-wrap: balance; overflow-wrap: break-word; }
 .th__n { position: absolute; left: 5px; bottom: 4px; padding: 1px 5px; border-radius: 5px; background: rgba(12, 14, 18, .66); color: #fff; font: 500 10.5px/1.35 var(--sans); font-variant-numeric: tabular-nums; }
 .th__mk { position: absolute; top: 5px; right: 5px; display: flex; gap: 3px; }
 .th .mk { box-shadow: 0 0 0 2px #fff; }
@@ -987,4 +986,5 @@ html.is-embed { scroll-padding-top: 0; }
   .fs-g p { position: sticky; left: 0; width: max-content; max-width: 240px; padding-right: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .fs-g ol { flex-direction: row; gap: 6px; }
   .th { width: 104px; }
+  .th-gap { flex: none; align-self: center; width: 8em; min-width: min-content; }
 }

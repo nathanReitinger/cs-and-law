@@ -14,19 +14,27 @@
   var secEl = document.getElementById("vw-sec");
   var stage = document.getElementById("vw-stage");
   var fullBtn = document.getElementById("vw-full");
-  var omitEl = document.getElementById("vw-omit");
   var thumbs = Array.prototype.slice.call(strip.querySelectorAll(".th"));
+  var thumbAt = {};   /* slide number -> its thumbnail (hidden slides have none) */
+  thumbs.forEach(function (t) { thumbAt[+t.getAttribute("data-n")] = t; });
   var groups = Array.prototype.slice.call(strip.querySelectorAll(".fs-g"));
   var secBtns = Array.prototype.slice.call(document.querySelectorAll(".secs__b"));
   var secList = document.querySelector(".secs__l");
   var stepBtns = Array.prototype.slice.call(root.querySelectorAll("[data-step]"));
   var stepHtml = stepBtns.map(function (b) { return b.innerHTML; });
-  var omit = {};
-  (D.omit || []).forEach(function (n) { omit[n] = true; });
+  /* slides the site does not show (housekeeping): the deck skips them, and the others keep their numbers */
+  var hidden = {};
+  (D.hidden || []).forEach(function (n) { hidden[n] = true; });
+  /* the nearest slide the site shows from n on, going in direction dir (+1 or -1); 0 if there is none */
+  function shown(n, dir) {
+    while (n >= 1 && n <= N && hidden[n]) n += dir;
+    return n >= 1 && n <= N ? n : 0;
+  }
+  var FIRST = shown(1, 1) || 1, LAST = shown(N, -1) || N;   /* the first and last slides shown */
   var ARROW_R = ' <span aria-hidden="true">&rarr;</span>', ARROW_L = '<span aria-hidden="true">&larr;</span> ';
   function jumpLabel(L, forward) {
     if (!L) return "";
-    if (forward) return (L.n ? "Lecture " + L.n : "Presentations") + ARROW_R;
+    if (forward) return "Lecture " + L.n + ARROW_R;
     return ARROW_L + "Lecture " + L.n;
   }
 
@@ -78,7 +86,7 @@
 
   function renderHot(n) {
     hot.innerHTML = "";
-    if (omit[n]) return;
+    if (hidden[n]) return;
     D.slides[n - 1].h.forEach(function (h) {
       var L = D.links[h[4]];
       var wp = L.x ? workingPop(L) : null;
@@ -149,14 +157,14 @@
         return '<li><a class="ul" href="' + esc(L.u) + '" target="_blank" rel="noopener" title="Open on YouTube at ' + mmss(L.t) + '">' + mmss(L.t) + '</a><button type="button" data-yt="' + i + '" title="Play here">' + L.label + "</button></li>";
       }).join("") + '</ul><p class="pn-tip">A time opens YouTube; a title plays the talk here.</p></div>');
     }
-    if (n === N && D.next) {
+    if (n === LAST && D.next) {
       more.push('<div class="pn-end"><p class="pn-h">End of lecture ' + D.n + '</p><p><a class="btn btn--accent" href="' + esc(D.next.href) + '">' +
         (D.next.n ? "Next: Lecture " + D.next.n + ", " + esc(D.next.t) : "Next: " + esc(D.next.t)) + ARROW_R + "</a></p></div>");
     }
-    if (n === 1 && D.prev) {
+    if (n === FIRST && D.prev) {
       more.push('<p class="pn-back"><a class="ul" href="' + esc(D.prev.href) + '">' + ARROW_L + "Back to the end of lecture " + D.prev.n + ", " + esc(D.prev.t) + "</a></p>");
     }
-    if (!ids.length && !links.length && !yts.length && !moved.length && n !== N) {
+    if (!ids.length && !links.length && !yts.length && !moved.length && n !== LAST) {
       var nx = nextItem(n);
       more.push('<p class="pn-empty">No links or demos on this slide.</p>' +
         (nx ? '<p class="pn-next"><button type="button" class="btn btn--sm" data-go="' + nx.s + '">Next demo: ' + esc(nx.t) + ", slide " + nx.s + ARROW_R + "</button></p>" : ""));
@@ -184,7 +192,7 @@
 
   var preloaded = {};
   function preload(n) {
-    if (n < 1 || n > N || preloaded[n] || omit[n]) return;
+    if (n < 1 || n > N || preloaded[n] || hidden[n]) return;
     preloaded[n] = true;
     var im = new Image();
     im.src = src(n);
@@ -192,32 +200,36 @@
 
   function go(n, opts) {
     opts = opts || {};
-    n = Math.max(1, Math.min(N, parseInt(n, 10) || 1));
-    if (n === cur && !opts.force) return;
-    cur = n;
-    if (omit[n]) {
-      img.removeAttribute("src");
-      img.alt = "";
-      img.hidden = true;
-      if (omitEl) omitEl.hidden = false;
-    } else {
-      img.hidden = false;
-      if (omitEl) omitEl.hidden = true;
-      img.src = src(n);
-      img.alt = D.slides[n - 1].a || "Slide " + n;
+    var asked = parseInt(n, 10);
+    n = Math.max(1, Math.min(N, asked || 1));
+    if (hidden[n]) {
+      /* a slide the site does not show. A step back from the slide after a run of them goes to the shown slide
+         before the run; anything else (a step forward, a typed number, an address) to the first shown slide after
+         it, or the last one before it at the end of the deck. */
+      var dir = n === cur - 1 ? -1 : 1;
+      n = shown(n, dir) || shown(n, -dir) || n;
     }
+    if (n === cur && !opts.force) {
+      /* the box and the address show the slide that is shown, not what was typed (0, 999, a hidden number) */
+      input.value = n;
+      if (n !== asked && history.replaceState) history.replaceState(null, "", "#s" + n);
+      return;
+    }
+    cur = n;
+    img.src = src(n);
+    img.alt = D.slides[n - 1].a || "Slide " + n;
     renderHot(n);
     renderPanel(n);
     var inRail = strip.contains(document.activeElement);
-    thumbs.forEach(function (t, i) {
-      var on = i === n - 1;
+    thumbs.forEach(function (t) {
+      var on = +t.getAttribute("data-n") === n;
       t.classList.toggle("is-cur", on);
       t.tabIndex = on ? 0 : -1;
       if (on) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current");
     });
     /* the focus, when it is in the column, stays on the current slide's thumbnail */
-    if (inRail && thumbs[n - 1]) thumbs[n - 1].focus({ preventScroll: true });
-    scrollWithin(strip, thumbs[n - 1], opts.force);
+    if (inRail && thumbAt[n]) thumbAt[n].focus({ preventScroll: true });
+    scrollWithin(strip, thumbAt[n], opts.force);
     var si = sectionIndex(n);
     secBtns.forEach(function (c, i) {
       if (i === si) {
@@ -236,8 +248,8 @@
     secEl.textContent = sectionAt(n);
     stepBtns.forEach(function (b, i) {
       var d = +b.getAttribute("data-step");
-      var target = d > 0 && n === N ? D.next : (d < 0 && n === 1 ? D.prev : null);
-      var atEdge = (d < 0 && n === 1) || (d > 0 && n === N);
+      var target = d > 0 && n === LAST ? D.next : (d < 0 && n === FIRST ? D.prev : null);
+      var atEdge = (d < 0 && n === FIRST) || (d > 0 && n === LAST);
       b.disabled = atEdge && !target;
       b.classList.toggle("is-jump", !!target);
       if (b.classList.contains("vw-hit")) {
@@ -246,9 +258,9 @@
         b.innerHTML = target ? jumpLabel(target, d > 0) : stepHtml[i];
       }
     });
-    if (!opts.noHash && history.replaceState) history.replaceState(null, "", "#s" + n);
-    preload(n + 1);
-    preload(n - 1);
+    if ((!opts.noHash || n !== asked) && history.replaceState) history.replaceState(null, "", "#s" + n);
+    preload(shown(n + 1, 1));
+    preload(shown(n - 1, -1));
   }
 
   /* Scroll the page to the deck, unless all of the slide is already on the screen (below the sticky header). */
@@ -314,7 +326,10 @@
     if (!stage.requestFullscreen) fullBtn.hidden = true;
     fullBtn.addEventListener("click", function () {
       if (document.fullscreenElement) document.exitFullscreen();
-      else if (stage.requestFullscreen) stage.requestFullscreen();
+      else if (stage.requestFullscreen) {
+        var p = stage.requestFullscreen();
+        if (p && p.catch) p.catch(function () {});   /* refused (no user gesture, say): nothing to do */
+      }
     });
     document.addEventListener("fullscreenchange", function () {
       fullBtn.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen";
@@ -327,7 +342,7 @@
   window.addEventListener("resize", function () {
     if (sized || window.innerWidth === lastW) return;
     sized = true;
-    window.requestAnimationFrame(function () { sized = false; lastW = window.innerWidth; scrollWithin(strip, thumbs[cur - 1], true); });
+    window.requestAnimationFrame(function () { sized = false; lastW = window.innerWidth; scrollWithin(strip, thumbAt[cur], true); });
   });
   window.addEventListener("hashchange", function () {
     var m = /^#s(\d+)$/.exec(location.hash);

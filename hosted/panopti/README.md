@@ -50,15 +50,42 @@ pack were compared as text. They differ only where listed here.
 1. **It runs on Cloudflare** instead of a laptop with ngrok. Each visitor has a Durable Object with its own SQLite
    database, instead of one `panopti.db` for everyone. The page still calls it `panopti.db`. The row counts in the
    panel and `/api/db` are that visitor's rows; order numbers count that visitor's orders.
-2. **The visitor cookie.** A random 32-character id in a cookie named `panopti_visitor` (7 days, renewed on each
-   page load) replaces Flask's session cookie. Where a browser blocks the cookie inside a frame, the page keeps the
-   id in `sessionStorage` and sends it in an `X-Panopti-Visitor` header; a privacy notice or terms page opened from
-   there loads itself again with that id. Without an id, the server meets a stranger.
+2. **The visitor cookie.** A random 32-character id in a cookie named `panopti_visitor` (7 days, renewed with every
+   response, so it lasts as long as the visitor's data) replaces Flask's session cookie. The page also keeps the id
+   in `sessionStorage` and sends it with its own requests in an `X-Panopti-Visitor` header, which stands in for the
+   cookie where a browser blocks it inside a frame; a privacy notice or terms page opened from such a frame loads
+   itself again with that id. Without an id, the server meets a stranger.
 3. **Deletion.** Everything a visitor generated is deleted 7 days after their last visit. Erasure (Art. 17) runs the
-   same steps and shows the same results as in class, including the rows it reports as retained, and then deletes
-   the visitor's whole database, retained orders and suppression hash included. The next request starts a new
-   visitor. A sentence under the top bar says this: "What you do on this page is sent to the course's server and
-   deleted after 7 days, or when you use erasure (v2, Your rights); use made-up details at checkout."
+   same steps and shows the same results as in class, including the rows it reports as retained, and then deletes the
+   visitor's whole database, retained orders and suppression hash included. One row is left, the time erasure ran, so
+   that for the next 7 days a page of the visitor still open in another tab cannot start the visitor again; it is
+   deleted then. The browser is then a stranger, and the next request from it starts a new visitor, unless that
+   request is a batch of what a page had collected (see below). A sentence under the top bar says this: "What you do
+   on this page is sent to the course's server and deleted after 7 days, or when you use erasure (v2, Your rights);
+   use made-up details at checkout."
+
+   A page that is still open when its visitor's data is deleted reloads at its next poll or batch (`/api/feed` and
+   `/api/observe` say when the visitor's session started), which for a hidden or unused page is when it is next shown
+   or used, and starts as a first visit, consent wall included; the same happens when another tab of the same visitor
+   resets the session, switches version, or uses erasure. If that happens again within a minute of the page's last
+   such reload, the page shows the consent wall and the new session's state without reloading, and its running
+   measures (scroll depth, mouse travel, and the like) carry on into the new visit. What such a page had waiting to
+   be sent is dropped, not added to the new visit. After a reset or a version switch in another tab, a page in use
+   learns of the change from the answer to a batch, and that batch has by then been stored in the new session.
+
+   After erasure, the server drops a batch that carries the erased visitor's id (one already on its way, or one from
+   a page in another tab), and a batch from a page whose visitor is not the one the browser's cookie names now
+   (another tab has started a new visitor since). Its answer tells the page that its session has ended, and the page
+   drops what it holds and reloads, as above. An answer to any other request that names a visitor other than the
+   page's counts as such a change too; what the page sent on purpose with that request (a token opened, a checkout
+   field typed in) goes to the visitor that answers it. A page that has just loaded as a stranger (after erasure in
+   another tab, say), with a new cookie, but uses the id its tab had kept is not such a page: until its first answer,
+   its requests say so in an `X-Panopti-Kept` header, and what it sends goes to the new cookie's visitor.
+
+   The tab that used erasure reloads when its receipt is closed in any way; in class, only Done reloaded it. From the
+   moment erasure's last step is sent until that reload, the page sends nothing, so the visitor after the reload
+   starts with nothing from before it. In class the page kept sending while the receipt was open, and the reload
+   joined the new visitor those requests had started.
 4. **Location and IP address** come from Cloudflare: the IP address the request came from, and Cloudflare's lookup of
    it (city, region, country, postal code). The approximate location in the panel uses that lookup, and the device
    record has one more entry, `ip_lookup`, with everything the lookup returned (including coordinates, network, and
@@ -66,23 +93,33 @@ pack were compared as text. They differ only where listed here.
 5. **Times** are shown in the time zone the visitor's browser reports (until it has, the one from Cloudflare's
    lookup), not the server's clock (Cloudflare's servers run on UTC). Appendix A of the access pack says
    "Timestamps are in the time zone your browser reported." instead of "Timestamps are server time."
-6. **Fewer requests.** In class the page sent observations to `/api/observe` every 0.9 seconds, its cursor and
-   scroll measurements to `/api/track` every 1.2 seconds (even when nothing had changed), and polled `/api/feed`
-   and `/api/rewards` every 2 seconds. Now the measurements travel with the observations in one request to
-   `/api/observe`, at most every 3 seconds and only when something is waiting; when the tab is hidden or closed,
-   what is waiting is sent at once with `keepalive`. The activity-log poll runs every 3 seconds, is skipped while a
-   panel update has just arrived, and stops while the tab is hidden. `/api/feed` now also returns the points meter,
-   and the whole panel when the log has moved or a minute has passed, so `/api/rewards` and `/api/state` are no
-   longer polled. As a result the panel's cursor readout moves every 3 seconds instead of every 1.2.
-   `/api/track` and `/api/rewards` still work.
-7. **Writes are batched.** Changes are kept in memory and written to SQLite during a later request: when the page's
-   next request comes 20 seconds or more after it last sent something, when the page is hidden or closed (its last
-   batch says so), or 2 minutes after the first unwritten change if the page never goes quiet. A version switch,
-   reset, consent choice, order, reward, export, access pack, or any other right is written at once. If a page
-   stops without sending its last batch (a browser crash, say), or Cloudflare restarts the visitor's Durable Object
-   (after a deploy, for example), up to 2 minutes of tracking data is not written. Point awards for the same reason
-   between two writes share one row, so the `points` row counts (in the database panel and in erasure's results)
-   are lower than in class; the point totals are the same.
+6. **Fewer requests.** In class the page sent observations to `/api/observe` every 0.9 seconds, its cursor and scroll
+   measurements to `/api/track` every 1.2 seconds (even when nothing had changed), and polled `/api/feed` and
+   `/api/rewards` every 2 seconds. Now the measurements travel with the observations in one request to
+   `/api/observe`, at most every 3 seconds and only when something is waiting. When the tab is hidden or the page is
+   left (another address, Back or Forward, closing the tab, or closing the course site's preview), a last batch is
+   sent at once with `keepalive`, even an empty one if a batch went out since the last such batch, so that the server
+   writes what it holds (item 7). The activity-log poll runs every 3 seconds, is skipped while a panel update has
+   just arrived or the previous poll has not answered (a poll gives up after 30 seconds), and stops while the tab is
+   hidden. After 30 minutes without input (moving or clicking the mouse, the wheel, a key, a touch, or switching back
+   to the window), the page sends the same last batch, and then the poll and the batches wait; the next input, or
+   showing the tab, brings the poll back at once, and the batches once it has answered. Scrolling and focus inside
+   the page do not count as input, because the panel's own updates can cause them with nobody there. This is the rule
+   the course's other hosted apps follow (`../_shared/public/_session/bar.js`), except that a hidden tab stops at
+   once instead of after 2 minutes. `/api/feed` now also returns the points meter, and the whole panel when the log
+   has moved or a minute has passed, so `/api/rewards` and `/api/state` are no longer polled. As a result the panel's
+   cursor readout moves every 3 seconds instead of every 1.2. `/api/track` and `/api/rewards` still work.
+7. **Tracking data is written in batches.** Signals and the cursor, scroll, view, and search measurements
+   (`/api/observe`, `/api/track`) are kept in memory and written to SQLite during a later request: when the page's
+   next request comes 20 seconds or more after it last sent something, when the page is hidden, left, or unused for
+   30 minutes (its last batch says so), or 2 minutes after the first unwritten change if the page never goes quiet.
+   Everything else that changes a visitor's data is written before the response is sent: opening a token, the cart,
+   v1 checkout keystrokes, the wallet, ad impressions and clicks, the device record, a version switch, reset, consent
+   choice, order, reward, export, access pack, and every right. Cloudflare drops a Durable Object from memory about
+   10 seconds after its last request, so if a page stops without sending its last batch (a browser crash or a lost
+   connection, say), or Cloudflare restarts the object (after a deploy, for example), up to 2 minutes of tracking
+   data is not written. Point awards for the same reason between two writes share one row, so the `points` row counts
+   (in the database panel and in erasure's results) are lower than in class; the point totals are the same.
 8. **Limits.** At most, per visitor: 300 identity values, 500 searches, 200 orders, 3,000 events, 50 exports, 3,000
    point awards, 3,000 ad events, 3,000 observations, and 400 distinct signals (120 per request). The device record
    keeps only the fields the page sends, with long values cut. Requests over 512 KB are refused. Page loads, and
@@ -142,16 +179,21 @@ checkout typed at a normal pace, v2 with four rights, then 13 minutes of listeni
 mouse movement, and three 30-second visits to another tab. The page made 423 requests to the app (227 activity-log
 polls, 121 observation batches, 53 checkout keystrokes in v1, 22 others), each one worker request and one Durable
 Object request, and the visitor's database had 297 rows written. Scripts, styles, and token pictures are static
-files, which do not run the worker and are not counted.
+files, which do not run the worker and are not counted. That measurement was made before deliberate actions were
+written at once (item 7), which adds rows: in a shorter scripted session with the same 53-keystroke v1 checkout,
+two tokens added to the cart, one token opened, and four rights, the visitor's database had 245 rows written
+before that change and 375 to 380 after, mostly one more row per checkout keystroke. The rows-written line below
+adds that difference, about 135 rows per student.
 
 | For 40 students, 20 minutes each | Use | Share of the daily allowance |
 |---|---|---|
 | Worker requests | about 17,000 | 17% |
 | Durable Object requests | about 17,000 | 17% |
-| Rows written | about 12,000 | 12% |
+| Rows written | about 17,000 | 17% |
 | Rows read | under 50,000 | under 1% |
 | Duration | under 100 GB-s | under 1% |
 
-A hidden tab sends nothing. A visitor who never stops moving the mouse and clicking sends about 23 requests a
-minute; in a 6-minute test such a visitor's rows were written at a rate of about 1,700 an hour. The Durable Object
-sets no timers, so between requests it can hibernate and is not billed for duration.
+A tab that is hidden, or visible but untouched for 30 minutes, sends nothing after its last batch until it is shown
+or used again. A visitor who never stops moving the mouse and clicking sends about 23 requests a minute; in a
+6-minute test such a visitor's rows were written at a rate of about 1,700 an hour. The Durable Object sets no timers,
+so between requests it can hibernate and is not billed for duration.

@@ -17,7 +17,8 @@
   ],
 
   // VISITOR: one Durable Object per visitor, holding that visitor's tables. Deleted 7 days after
-  // the visitor's last visit, or at once when they use erasure.
+  // the visitor's last visit. Erasure deletes them at once and keeps one row, the time it ran,
+  // which is deleted 7 days later.
   "durable_objects": {
     "bindings": [{ "name": "VISITOR", "class_name": "Visitor" }]
   },

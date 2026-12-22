@@ -25,18 +25,27 @@ function tojson(v) {
 
 // Runs before panopti.js. It keeps the visitor id the server assigned and adds it to the
 // page's own requests, so the app still works where the browser refuses the cookie.
+// A page served without the cookie uses the id its tab kept, if any (the cookie may be refused
+// in a frame). Until the first answer says which visitor the page is, its requests carry
+// X-Panopti-Kept, so that the worker does not drop its first batch for naming a visitor other
+// than the cookie's. After that, an answer for another visitor than the page's (its visitor was
+// erased, or another tab started a new one) is a session change for panopti.js: what the page
+// holds belongs to the visitor it had, so it is dropped and the page reloads.
 const SHIM = `<script>
 (function () {
   var KEY = "panopti.visitor", re = /^[0-9a-f]{32}$/;
   var m = document.querySelector('meta[name="panopti-visitor"]');
-  var id = m ? m.content : "";
+  var id = m ? m.content : "", unchecked = false;
   try {
     var kept = sessionStorage.getItem(KEY);
-    if (m && m.getAttribute("data-cookie") !== "1" && kept && re.test(kept)) id = kept;
+    if (m && m.getAttribute("data-cookie") !== "1" && kept && re.test(kept) && kept !== id) { id = kept; unchecked = true; }
   } catch (e) {}
   function keep(v) {
+    var was = id;
     id = re.test(v) ? v : "";
     try { if (id) sessionStorage.setItem(KEY, id); else sessionStorage.removeItem(KEY); } catch (e) {}
+    if (was && id && was !== id && !unchecked && window.PanoptiSessionCheck && window.PanoptiEpoch)
+      window.PanoptiSessionCheck(null, window.PanoptiEpoch());
   }
   keep(id);
   var orig = window.fetch.bind(window), waiting = null;
@@ -50,11 +59,13 @@ const SHIM = `<script>
     var opts = Object.assign({}, init || {});
     var h = new Headers(opts.headers || {});
     if (id) h.set("X-Panopti-Visitor", id);
+    if (unchecked) h.set("X-Panopti-Kept", "1");
     opts.headers = h;
     opts.credentials = "same-origin";
     var p = orig(input, opts).then(function (r) {
       var v = r.headers.get("X-Panopti-Visitor");
       if (v !== null) keep(v);
+      unchecked = false;
       return r;
     });
     if (!id) waiting = p.then(function () { waiting = null; }, function () { waiting = null; });

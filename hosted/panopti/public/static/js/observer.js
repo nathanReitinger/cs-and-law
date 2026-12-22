@@ -28,13 +28,28 @@
   /* Hosting: one request every 3 s at most (it was every 0.9 s), and only when
      something is waiting. The same request carries the page's pending telemetry
      (window.PanoptiTrack), which used to go to /api/track every 1.2 s on its own.
-     When the tab is hidden or closed, whatever is waiting goes at once, marked
-     `final` so that the server writes what it holds. A batch that could not be
-     delivered is put back and sent with the next one. */
+     While nobody is using the page (window.PanoptiIdle, in panopti.js), batches
+     wait. When the tab is hidden, the page is left, or nobody has used it for 30
+     minutes, a last batch goes at once, marked `final` so that the server writes
+     what it holds: even an empty one, if a batch went out since the last final
+     one, because the server keeps batches in memory and drops them if nothing
+     else arrives for about 10 seconds. A batch that could not be delivered is put
+     back and sent with the next one. */
   var sendingSince = 0;
+  var unsaved = false; /* a batch went out since the last final one */
+  var leaving = false; /* pagehide has fired: the page is being left */
+  var session = 0; /* counts PanoptiForget calls, below */
   function flush(final) {
+    /* From erasure's last step, or a reload panopti.js has started, until the
+       reload, nothing is sent: what this page collected would otherwise start
+       the next visitor (window.PanoptiHeld, in panopti.js). */
+    if (window.PanoptiHeld && window.PanoptiHeld()) {
+      QUEUE = [];
+      if (window.PanoptiTrack) window.PanoptiTrack();
+      return;
+    }
     var track = window.PanoptiTrack ? window.PanoptiTrack() : null;
-    if (!QUEUE.length && !track) return;
+    if (!QUEUE.length && !track && !(final && unsaved)) return;
     var batch = QUEUE.splice(0, 60);
     var body = { signals: batch, since: lastId };
     if (track) body.track = track;
@@ -45,23 +60,67 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body)
     });
-    if (final) { req.catch(function () {}); return; }
+    var mine = session;
+    function putBack() {
+      if (mine !== session) return false; /* it belonged to a session that has ended */
+      QUEUE = batch.concat(QUEUE).slice(0, 600);
+      if (track && window.PanoptiTrackRestore) window.PanoptiTrackRestore(track);
+      return true;
+    }
+    if (final) {
+      /* if the page is still here to hear that it failed, send it again later */
+      unsaved = false;
+      req.then(function (r) { if (!r.ok) throw new Error(String(r.status)); })
+        .catch(function () { if (putBack()) unsaved = true; });
+      return;
+    }
+    unsaved = true;
     sendingSince = Date.now();
+    var epoch = window.PanoptiEpoch ? window.PanoptiEpoch() : 0;
     req.then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then(function (e) {
         sendingSince = 0;
+        /* the answer says when the server's session started: if that is not
+           the session this page shows, panopti.js reloads the page */
+        if (e && e.started !== undefined && window.PanoptiSessionCheck &&
+            window.PanoptiSessionCheck(e.started, epoch)) return;
         if (e && e.feed && window.PanoptiFeed) window.PanoptiFeed(e.feed, e.feed_total);
         if (e && e.dossier && window.applyEnvelopeExternal) window.applyEnvelopeExternal(e);
       }).catch(function () {
         sendingSince = 0;
-        QUEUE = batch.concat(QUEUE).slice(0, 600);
-        if (track && window.PanoptiTrackRestore) window.PanoptiTrackRestore(track);
+        putBack();
       });
   }
+  var idleFinal = false; /* the last batch of this idle stretch has been sent */
+  var pausedAt = 0; /* when a tick last found the page hidden or idle, or PanoptiForget ran */
   setInterval(function () {
-    if (document.hidden || (sendingSince && Date.now() - sendingSince < 15000)) return;
+    if (leaving || (sendingSince && Date.now() - sendingSince < 15000)) return;
+    if (document.hidden) { pausedAt = Date.now(); return; }
+    /* idle: one last batch (the poll that would have made the server write has
+       stopped too), not repeated if it fails; then nothing until input */
+    if (window.PanoptiIdle && window.PanoptiIdle()) {
+      pausedAt = Date.now();
+      if (unsaved && !idleFinal) { idleFinal = true; flush(true); }
+      return;
+    }
+    idleFinal = false;
+    /* After a pause, batches wait for a poll to answer (the input, or showing
+       the tab, sent one at once): it says first whether the server still has
+       this page's session (see sessionMoved in panopti.js). If no poll has
+       answered within 30 seconds, they go anyway. */
+    if (pausedAt && window.PanoptiChecked && window.PanoptiChecked() < pausedAt &&
+        Date.now() - pausedAt < 30000) return;
+    pausedAt = 0;
     flush();
   }, 3000);
+
+  /* Hosting: panopti.js calls this when the server's session is no longer the
+     one this page was showing (the visitor's data was deleted, or another tab
+     started a new session), and when erasure's last step failed, which may
+     have deleted the visitor anyway. What is waiting here belongs to the old
+     session, so it is dropped rather than sent into the new one, and the next
+     batch waits for a poll to answer, as after a pause. */
+  window.PanoptiForget = function () { QUEUE = []; unsaved = false; session++; pausedAt = Date.now(); };
 
   var fmtMs = function (ms) {
     return ms < 1000 ? Math.round(ms) + " ms"
@@ -518,11 +577,19 @@
     });
   })();
 
-  /* registered last, so the signals the handlers above queue on hiding go too */
-  document.addEventListener("visibilitychange", function () {
-    if (document.hidden) setTimeout(function () { flush(true); }, 0);
+  /* The last batch. Leaving a page (another address, Back or Forward, closing the
+     tab, or the course site closing its preview, which removes the frame) fires
+     pagehide and visibilitychange, and timers may not run after them, so the
+     batch is sent at once by whichever comes first. The visibilitychange listener
+     is on window, which hears the event after every listener on document, so the
+     signals and counters those update on hiding go in the same batch. Once
+     pagehide has fired, what hiding queues waits: it is sent if the page comes
+     back from the back/forward cache. */
+  window.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden" && !leaving) flush(true);
   });
-  addEventListener("pagehide", function () { flush(true); });
+  addEventListener("pagehide", function () { leaving = true; flush(true); });
+  addEventListener("pageshow", function () { leaving = false; });
 
   flush();
 })();

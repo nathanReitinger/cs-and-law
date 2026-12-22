@@ -33,7 +33,20 @@ function toast(m) {
   clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("on"); }, 2800);
 }
 
+/* Hosting: true from the moment erasure's last step is sent until the page
+   reloads, and from the moment the page decides to reload after a session
+   change (see sessionMoved). The server deletes the visitor at that step and
+   clears the cookie, so anything sent after it would start a new visitor,
+   and the reloaded page would join that visitor through its cookie instead
+   of starting as a first visit. So the page sends nothing then: api(), the
+   poll, the ad, the large view, rewards and ad clicks do nothing, and
+   observer.js drops its batches (it asks window.PanoptiHeld). If that step
+   fails, the page sends again. */
+var held = false;
+window.PanoptiHeld = function () { return held; };
+
 function api(path, body) {
+  if (held) return new Promise(function () {});
   return fetch(path, {
     method: body === undefined ? "GET" : "POST",
     headers: { "Content-Type": "application/json" },
@@ -323,21 +336,122 @@ window.applyEnvelopeExternal = function (e) { applyEnvelope(e); };
    every batch it sends. */
 var lastLogCount = -1, logTimer = null, lastEnvelopeAt = 0;
 
+/* Hosting: a tab nobody is using stops asking, as in the course's other hosted
+   apps (hosted/_shared/public/_session/bar.js). After 30 minutes without input
+   (moving or clicking the mouse, the wheel, a key, a touch, or switching back
+   to the window), the poll below and observer.js's batches (which ask
+   window.PanoptiIdle) wait; observer.js first sends a last batch so the server
+   writes what it holds. The next input, or showing the tab, brings the poll
+   back at once, and the batches once it has answered (window.PanoptiChecked).
+   Scroll events and focus inside the page do not count: the panel's own
+   repaints can cause them with nobody there, and scrolling by keyboard, wheel
+   or touch starts with one of the inputs above. While the tab is hidden the
+   poll and the batches do not run at all, as before; bar.js waits 2 minutes
+   first. */
+var IDLE_MS = 30 * 60 * 1000;
+var lastInput = Date.now();
+function idleNow() { return document.hidden || Date.now() - lastInput > IDLE_MS; }
+window.PanoptiIdle = idleNow;
+function noteInput() {
+  var wasIdle = Date.now() - lastInput > IDLE_MS;
+  lastInput = Date.now();
+  if (wasIdle && !document.hidden) pollLog();
+}
+["pointerdown", "pointermove", "keydown", "wheel", "touchstart"].forEach(function (type) {
+  window.addEventListener(type, noteInput, { capture: true, passive: true });
+});
+/* the window itself getting focus (focus does not bubble, so this is not a field's focus) */
+window.addEventListener("focus", function (e) { if (e.target === window) noteInput(); });
+
+/* Hosting: the session this page shows must still be the server's. It is not
+   when the visitor's data was deleted (7 days after their last visit) while
+   the tab stayed open, or when another of their tabs reset it, switched
+   version or used erasure. /api/feed says when the server's session started,
+   and so does /api/observe, so a page in use notices too (while observer.js
+   sends batches every 3 s, they keep the panel fresh and the poll stands
+   down; it passes their `started` to window.PanoptiSessionCheck). If that
+   changes without this page asking, the page reloads, so the visitor starts
+   again as a first visit, consent wall included, instead of silently carrying
+   on as someone new. While this page changes the session itself, and for
+   answers to requests sent before it finished, nothing is compared; the next
+   poll, sent at once, learns the new start. Once a change is seen, answers to
+   requests sent before it are not compared either. Until the page knows the
+   start, the poll is not skipped for a fresh panel. */
+var sessionStarted = null, sessionEpoch = 0, sessionChanging = 0;
+function ownSessionChange(p) {
+  sessionChanging++; sessionEpoch++; sessionStarted = null;
+  var done = function () { sessionChanging--; sessionEpoch++; setTimeout(pollLog, 0); };
+  p.then(done, done);
+  return p;
+}
+function sessionMoved(started, epoch) {
+  if (started === undefined || sessionChanging || epoch !== sessionEpoch) return false;
+  /* `started: null` comes only with a batch the server dropped, because the
+     visitor this page was sending to is gone or is no longer the browser's
+     (see worker.js): a change even before this page has learned its start. */
+  if (started !== null && (sessionStarted === null || started === sessionStarted)) { sessionStarted = started; return false; }
+  sessionStarted = started;
+  sessionEpoch++;
+  forgetPending();
+  /* At most one reload a minute, in case something keeps starting sessions.
+     Within the minute, the page takes the new session's state and shows the
+     consent wall instead. A time stored in the future (the clock was turned
+     back) does not count. */
+  try {
+    var sinceReload = Date.now() - (+sessionStorage.getItem("panopti.reloaded") || 0);
+    if (sinceReload >= 0 && sinceReload < 60000) {
+      api("/api/state").then(function (e) { applyEnvelope(e); openWall(); }).catch(function () {});
+      return true;
+    }
+    sessionStorage.setItem("panopti.reloaded", String(Date.now()));
+  } catch (e) {}
+  held = true;
+  location.reload();
+  return true;
+}
+window.PanoptiEpoch = function () { return sessionEpoch; };
+window.PanoptiSessionCheck = sessionMoved;
+
+/* when a poll last answered for the session this page shows; observer.js
+   waits for one after the page has been hidden or idle */
+var checkedAt = 0;
+window.PanoptiChecked = function () { return checkedAt; };
+
+/* What this page collected and has not sent yet belongs to the session that
+   ended, so it is dropped instead of going into the new one (observer.js
+   drops its queue too). */
+function forgetPending() {
+  clearTimeout(window.__sq); /* a search typed just before, waiting to be noted */
+  COUNTERS.forEach(function (k) { P[k] = 0; });
+  sentScroll = P.scroll;
+  pendingViews = {}; pendingSearches = []; pendingEvents = [];
+  if (window.PanoptiForget) window.PanoptiForget();
+}
+
+/* when the poll on its way was sent; a later one waits for it, and it gives up
+   after 30 s, as GET requests do in bar.js */
+var pollSince = 0;
 function pollLog() {
-  if (document.hidden) return;
-  if (lastLogCount !== -1 && Date.now() - lastEnvelopeAt < 4000) return;
+  if (held || idleNow() || (pollSince && Date.now() - pollSince < 30000)) return;
+  if (sessionStarted !== null && lastLogCount !== -1 && Date.now() - lastEnvelopeAt < 4000) return;
   var stale = lastLogCount !== -1 && Date.now() - lastEnvelopeAt > 60000;
-  fetch("/api/feed?since=0&known=" + lastLogCount + (stale ? "&env=1" : ""))
+  var epoch = sessionEpoch, mine = pollSince = Date.now();
+  var opts = {};
+  try { if (window.AbortSignal && AbortSignal.timeout) opts.signal = AbortSignal.timeout(30000); } catch (e) {}
+  fetch("/api/feed?since=0&known=" + lastLogCount + (stale ? "&env=1" : ""), opts)
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (!d || typeof d.total !== "number") return;
+      if (sessionMoved(d.started, epoch)) return;
+      checkedAt = Date.now();
       if (d.rewards) paintPoints(d.rewards);
       var first = lastLogCount === -1;
       if (d.envelope) applyEnvelope(d.envelope);
       lastLogCount = d.total;
       if (first) paintLogInto(d.feed);
     })
-    .catch(function () {});
+    .catch(function () {})
+    .then(function () { if (pollSince === mine) pollSince = 0; });
 }
 
 /* Patch just the log's own <pre> between full repaints, so new lines appear
@@ -357,10 +471,14 @@ function startLogPolling() {
   clearInterval(logTimer);
   pollLog();
   logTimer = setInterval(pollLog, 3000);
-  /* stop asking while the tab is hidden; resume the moment it is back */
+  /* stop asking while the tab is hidden; resume the moment it is back (showing
+     the tab counts as input) */
   document.addEventListener("visibilitychange", function () {
     clearInterval(logTimer);
-    if (!document.hidden) { pollLog(); logTimer = setInterval(pollLog, 3000); }
+    if (!document.hidden) {
+      lastInput = Date.now();
+      pollLog(); logTimer = setInterval(pollLog, 3000);
+    }
   });
 }
 
@@ -368,6 +486,7 @@ function startLogPolling() {
 
 /* ====================== the large view ====================== */
 function openToken(tid) {
+  if (held) return;
   fetch("/api/token/" + encodeURIComponent(tid))
     .then(function (r) { return r.json(); })
     .then(function (d) {
@@ -456,6 +575,7 @@ function nextAdTile() {
 }
 
 function convert(adId, label) {
+  if (held) return;
   fetch("/api/ad/click", {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ id: adId })
@@ -492,6 +612,7 @@ function paintPoints(sum) {
 var lastRewards = null;
 
 function openRewards() {
+  if (held) return;
   fetch("/api/rewards").then(function (r) { return r.json(); }).then(function (d) {
     lastRewards = d;
     var rates = Object.keys(d.rates || {}).map(function (k) {
@@ -538,6 +659,7 @@ function openRewards() {
 var currentAd = null;
 
 function loadAd() {
+  if (held) return;
   fetch("/api/ad").then(function (r) { return r.json(); }).then(function (d) {
     currentAd = d;
     SLATE = d.slate || []; slateIx = 0;
@@ -560,6 +682,7 @@ function loadAd() {
       "</p>" +
       '<p class="adwhy">' + esc(d.ad.why) + "</p>";
     $("#adCta").onclick = function () {
+      if (held) return;
       fetch("/api/ad/click", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: d.ad.id })
@@ -1144,7 +1267,21 @@ function sheet(title, art, body, foot) {
     art + '</div></div><div class="sheet-body">' + body + '</div><div class="sheet-foot">' +
     foot + "</div>";
 }
-function closeSheet() { $("#sheetBack").classList.remove("on"); }
+/* Hosting: once erasure has finished, closing its receipt in any way (Done,
+   Escape, a click outside it) reloads the page, so that the page does not
+   carry on as a new visitor without the consent wall. */
+var erasureDone = false;
+function closeSheet() {
+  $("#sheetBack").classList.remove("on");
+  if (erasureDone !== true) return;
+  erasureDone = "reloading";
+  toast("Erased. Reloading as a stranger\u2026");
+  // The server cleared the session cookie on the final step. There is no
+  // in-session memory of an erased subject, so a reload starts collection
+  // again from nothing, exactly as a first visit would. (Hosting: the page
+  // has sent nothing since that step; see `held`.)
+  setTimeout(function () { location.reload(); }, 700);
+}
 function deadline() {
   return new Date(Date.now() + 30 * 864e5).toLocaleDateString(undefined,
     { day: "numeric", month: "long", year: "numeric" });
@@ -1365,6 +1502,26 @@ function loadSar() {
 window.PanoptiSaveBlob = saveBlob;
 
 function runErasure() {
+  /* Hosting: the last step deletes the visitor, and closing the receipt
+     reloads the page (see closeSheet), so while the pipeline runs a new
+     session is not treated as a change made elsewhere (see sessionMoved).
+     When it has finished, the check starts again from the session the poll
+     sees next; if it stopped on an error, the page keeps comparing against
+     the session it had, so a deletion whose answer was lost still reloads
+     the page. From the moment the last step is sent the page sends nothing
+     (see `held`); if that step fails, it sends again, without what it had
+     collected, which may belong to a visitor that no longer exists. */
+  sessionChanging++;
+  var resumed = false;
+  var resume = function (finished) {
+    if (resumed) return;
+    resumed = true; sessionChanging--; sessionEpoch++;
+    if (finished) sessionStarted = null;
+  };
+  var failed = function () {
+    if (held) { held = false; forgetPending(); }
+    resume(false);
+  };
   api("/api/rights/erase/plan").then(function (plan) {
     var steps = plan.steps;
     sheet("Deleting your data", "Article 17 \u2014 erasure in progress",
@@ -1376,21 +1533,21 @@ function runErasure() {
     var i = 0;
     (function step() {
       if (i >= steps.length) {
+        resume(true);
+        erasureDone = true;
+        forgetPending();
         var b = $("#sGo");
         if (b) {
           b.disabled = false; b.textContent = "Done"; b.className = "sbtn pri";
-          b.onclick = function () {
-            closeSheet();
-            toast("Erased. Reloading as a stranger\u2026");
-            // The server cleared the session cookie on the final step. There is no
-            // in-session memory of an erased subject, so a reload starts collection
-            // again from nothing, exactly as a first visit would.
-            setTimeout(function () { location.reload(); }, 700);
-          };
+          b.onclick = closeSheet;
         }
+        /* the receipt was closed while the steps ran */
+        if (!$("#sheetBack").classList.contains("on")) closeSheet();
         return;
       }
-      api("/api/rights/erase/step", { index: i }).then(function (r) {
+      var req = api("/api/rights/erase/step", { index: i });
+      if (i === steps.length - 1) held = true;
+      req.then(function (r) {
         var el = $("#pl" + i), res = $("#pr" + i);
         if (el) {
           el.classList.add("on");
@@ -1403,9 +1560,9 @@ function runErasure() {
         if (r.counts) renderDbGrid(r.counts);
         if (r.envelope) applyEnvelope(r.envelope);
         i++; setTimeout(step, 190);
-      });
+      }).catch(failed);
     })();
-  });
+  }).catch(failed);
 }
 
 var HUB = [
@@ -1610,7 +1767,7 @@ function init() {
   $("#v1").onclick = function () { switchVersion(1); };
   $("#v2").onclick = function () { switchVersion(2); };
   $("#resetBtn").onclick = function () {
-    api("/api/reset", {}).then(function (e) {
+    ownSessionChange(api("/api/reset", {})).then(function (e) {
       firstRender = true; started = Date.now(); minuteClock = 0; nagCount = 0;
       applyEnvelope(e); showTab("market"); reseedDevice();
       toast("Session reset"); openWall();
@@ -1651,7 +1808,7 @@ function reseedDevice() {
 }
 
 function switchVersion(v) {
-  api("/api/version", { version: v }).then(function (e) {
+  ownSessionChange(api("/api/version", { version: v })).then(function (e) {
     firstRender = true; started = Date.now(); minuteClock = 0; nagCount = 0;
     $("#stTime").textContent = "0 min";
     $("#search").value = ""; search = ""; renderGrid();

@@ -8,11 +8,15 @@
 // The worker:
 //   - serves the page to a stranger itself, without creating anything;
 //   - finds the visitor's object from the cookie, or from the X-Panopti-Visitor header that
-//     the page adds to its own requests when the browser blocks the cookie in a frame;
+//     the page adds to all its own requests (it stands in for the cookie where a browser blocks
+//     the cookie in a frame);
 //   - passes the object the request plus the visitor's IP address and Cloudflare's lookup of
 //     it (city, region, country, timezone, coordinates, network), which stand in for what
 //     the class version read from the request;
-//   - limits request rates, refuses cross-site POSTs, and clears the cookie after erasure.
+//   - limits request rates, refuses cross-site POSTs, sets the cookie again with every
+//     response, and clears it after erasure;
+//   - drops a batch of what a page collected when it carries the id of a visitor that was
+//     erased, or of a visitor other than the one the cookie names now.
 //
 // Static files (/static/..., and the 44 token pictures at /art/<id>.svg) are served from
 // public/ without running the worker.
@@ -26,7 +30,9 @@ import catalog from "./catalog.json";
 export { Visitor };
 
 const COOKIE = "panopti_visitor";
-const COOKIE_AGE = 7 * 86400; // the visitor's data is deleted 7 days after their last visit
+// The visitor's data is deleted 7 days after their last request. The cookie is set again with
+// every response, so it lasts as long as the data it points to.
+const COOKIE_AGE = 7 * 86400;
 const ID_RE = /^[0-9a-f]{32}$/;
 const MAX_BODY = 512 * 1024;
 
@@ -99,6 +105,17 @@ async function readBody(request) {
 const html = (body, headers = {}) =>
   new Response(body, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", ...headers } });
 
+// The answer to a batch (/api/observe, /api/track) that is not stored. `started: null` tells the
+// page that the session it was sending to has ended (observer.js passes it to PanoptiSessionCheck
+// in panopti.js): the page drops what it holds and reloads, instead of sending it with its next
+// batch. The empty X-Panopti-Visitor makes the page forget the id it kept.
+function droppedBatch(clearTheCookie) {
+  const headers = new Headers({ "Content-Type": "application/json", "Cache-Control": "no-store", "X-Panopti-Visitor": "" });
+  if (clearTheCookie) headers.append("Set-Cookie", clearCookie(COOKIE));
+  return new Response(JSON.stringify({ dropped: true, started: null }), { headers });
+}
+const isBatch = (path) => path === "/api/observe" || path === "/api/track";
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -155,6 +172,14 @@ export default {
       }
       body = await readBody(request);
       if (body === null) return new Response("Too large.", { status: 413 });
+      // A batch from a page that kept one visitor's id while the cookie names another: another
+      // tab started a new visitor after erasure, say. What the page collected belongs to the
+      // visitor it had, so it is not stored under the cookie's visitor. The cookie stays. Not so
+      // for a page that has just loaded without the cookie and uses an id its tab had kept: until
+      // it has had an answer, it says so with X-Panopti-Kept (src/pages.js), and what it sends
+      // was collected since it loaded, so it goes to the cookie's visitor, as before.
+      if (isBatch(path) && fromCookie && fromHeader && fromCookie !== fromHeader &&
+          request.headers.get("X-Panopti-Kept") !== "1") return droppedBatch(false);
     }
 
     // A stranger's page needs nothing stored: render it here.
@@ -186,6 +211,11 @@ export default {
     if (!id) id = newId();
     let res = await send(id);
     if (res.status === 410 && res.headers.get("X-Panopti-Gone") === "1") {
+      // A batch from a page of the erased visitor (one already on its way, or one from a page in
+      // another tab, until 7 days after the erasure: see markErased in visitor.js): dropped, so
+      // that what that page collected does not start the next visitor. The cookie is cleared if
+      // it named the erased visitor.
+      if (isBatch(path)) return droppedBatch(fromCookie === id);
       // This id was erased a moment ago (in another tab, say): the server meets a stranger.
       id = newId();
       res = await send(id);
@@ -198,7 +228,7 @@ export default {
       out.headers.set("X-Panopti-Visitor", "");
       return out;
     }
-    if (id !== fromCookie || (method === "GET" && path === "/")) out.headers.append("Set-Cookie", setCookie(COOKIE, id, COOKIE_AGE));
+    out.headers.append("Set-Cookie", setCookie(COOKIE, id, COOKIE_AGE));
     if (id !== fromHeader) out.headers.set("X-Panopti-Visitor", id);
     return out;
   },

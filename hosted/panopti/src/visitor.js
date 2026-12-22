@@ -7,20 +7,28 @@
 //
 // Load and storage (the free plan allows 100,000 rows written a day across all the apps):
 //   - The visitor's rows are read from SQLite once, when the object starts, and kept in memory.
-//   - Changed rows are written in one batch, during a request: when the page's next request
-//     comes IDLE_FLUSH_MS or more after it last sent something, when the page is hidden or
-//     closed (its last batch says so), or MAX_FLUSH_MS after the first unwritten change if it
-//     never stops. Rights actions, orders, consent, and version switches are written before
-//     the response is sent.
+//   - Everything the visitor does on purpose is written before the response is sent: opening a
+//     token, the cart, checkout keystrokes in v1, the wallet, ad clicks, consent, version
+//     switches, reset, orders, rewards, and every right. So are the device record and the ad
+//     impressions, which arrive a few times per page load. Such routes return `urgent: true`.
+//   - Tracking data (/api/observe and /api/track: signals, cursor, scroll, views, searches) is
+//     written in one batch, during a request: with any of the requests above, when the page's
+//     next request comes IDLE_FLUSH_MS or more after it last sent something, when the page is
+//     hidden, left, or unused for 30 minutes (its last batch says so, and a batch arriving just
+//     after that one is written too), or MAX_FLUSH_MS after the first unwritten change if it
+//     never stops.
 //   - There are no batch timers. A pending setTimeout keeps the object from hibernating, and an
 //     object that cannot hibernate is billed for duration while it waits; an alarm costs a row
-//     write each time it is set and a request each time it fires. The cost: if a page stops
-//     without sending its last batch, or the object restarts (after a deploy, say), up to
-//     MAX_FLUSH_MS of tracking data is not written. Rights actions are never left unwritten.
+//     write each time it is set and a request each time it fires. The cost: Cloudflare drops an
+//     object from memory about 10 seconds after its last request, so if a page stops without
+//     sending its last batch (a crash, a lost connection) and nothing else arrives in that
+//     time, or the object restarts (after a deploy, say), up to MAX_FLUSH_MS of tracking data
+//     is not written. What the visitor did on purpose is never left unwritten.
 //   - Nothing is written for a visitor who has only sent GET requests (a crawler, say).
 //
 // Retention: one alarm per visitor deletes all of its storage 7 days after the visitor was
-// last active. The erasure pipeline (Art. 17) deletes all of it at once, at its last step.
+// last active. The erasure pipeline (Art. 17) deletes all of it at once, at its last step, and
+// keeps only the time it ran, which the alarm deletes 7 days later (see markErased).
 
 import { DurableObject } from "cloudflare:workers";
 import catalog from "./catalog.json";
@@ -42,6 +50,7 @@ const STOP_SIGNAL = "USER SELECTED STOP.";
 
 export const IDLE_FLUSH_MS = 20 * 1000;
 export const MAX_FLUSH_MS = 2 * 60 * 1000;
+const LATE_MS = 5 * 1000; // a POST this soon after the page's last batch is written at once
 const RETENTION_S = 7 * 86400;
 const ACTIVE_PERSIST_S = 3600; // the last-active time is written at most once an hour
 const MAX_SIGNALS_PER_REQUEST = 120;
@@ -115,8 +124,12 @@ export class Visitor extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.st = null;
-    this.gone = false; // set after erasure: this object no longer stands for anyone
+    // Set after erasure: this object no longer stands for anyone. Erasure keeps one row, the time it
+    // ran (see markErased), so that this still holds after the object has left memory.
+    this.gone = this.readMeta().erased !== undefined;
+    this.instanceAt = Date.now(); // for the dev routes: when this instance started
     this.lastPostAt = 0; // ms
+    this.finalAt = 0; // ms, when the page's last batch (marked `final`) arrived
     this.dirtySince = 0; // ms, first change not yet written
     this.persistOk = false;
     this.lastActive = 0;
@@ -178,26 +191,49 @@ export class Visitor extends DurableObject {
     if (this.lastActive && (this.savedActive === 0 || this.lastActive - this.savedActive >= ACTIVE_PERSIST_S)) {
       this.writeMeta("lastActive", this.lastActive);
       this.savedActive = this.lastActive;
-      this.ctx.storage.setAlarm((this.savedActive + RETENTION_S + ACTIVE_PERSIST_S) * 1000).catch(() => {});
+      // If the alarm could not be set, the next request writes the date and sets it again.
+      this.ctx.storage.setAlarm((this.savedActive + RETENTION_S + ACTIVE_PERSIST_S) * 1000)
+        .catch(() => { this.savedActive = 0; });
     }
   }
 
-  async deleteEverything() {
+  // inAlarm: called from alarm(). There the alarm is not deleted first: a failed alarm is retried
+  // only if the handler did not delete it, and deleteAll() removes the alarm as well on this
+  // compatibility date (wrangler.jsonc).
+  async deleteEverything(inAlarm = false) {
     this.dirtySince = 0;
-    await this.ctx.storage.deleteAlarm();
+    if (!inAlarm) await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
     this.st = null;
     this.persistOk = false;
     this.savedActive = 0;
   }
 
+  // After erasure (deleteEverything), one row is kept: the time erasure ran. Without it, the object
+  // knew it was erased only while it stayed in memory, and a page of the visitor still open in
+  // another tab could start the visitor again later, with what that page had collected (its last
+  // batch when the tab is closed, say), and the cookie set to the old id. The alarm deletes the row
+  // RETENTION_S later. If the alarm cannot be set, the row is not kept.
+  async markErased() {
+    const t = nowTs();
+    this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS _meta (k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID");
+    this.ctx.storage.sql.exec("INSERT INTO _meta (k, v) VALUES ('erased', ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", String(t));
+    try {
+      await this.ctx.storage.setAlarm((t + RETENTION_S) * 1000);
+    } catch {
+      this.ctx.storage.sql.exec("DELETE FROM _meta WHERE k = 'erased'");
+    }
+  }
+
   // Retention: delete everything 7 days after the visitor was last active.
+  // After erasure, the row erasure keeps is deleted RETENTION_S after it.
   async alarm() {
     const meta = this.readMeta();
-    const last = Math.max(Number(meta.lastActive) || 0, this.lastActive || 0);
+    const last = Math.max(Number(meta.lastActive) || 0, Number(meta.erased) || 0, this.lastActive || 0);
     if (!last || nowTs() - last >= RETENTION_S) {
-      await this.deleteEverything();
+      await this.deleteEverything(true);
       this.lastActive = 0;
+      this.gone = false;
       return;
     }
     await this.ctx.storage.setAlarm((last + RETENTION_S + ACTIVE_PERSIST_S) * 1000);
@@ -205,13 +241,13 @@ export class Visitor extends DurableObject {
 
   // ---- requests ----------------------------------------------------------------
   async fetch(request) {
-    if (this.gone) return new Response("This visitor's data was erased.", { status: 410, headers: { "X-Panopti-Gone": "1" } });
     const url = new URL(request.url);
     const method = request.method === "HEAD" ? "GET" : request.method;
+    // A POST's body is read even for an erased visitor: left unread, it kept the object in
+    // memory (seen with wrangler dev).
     const raw = method === "POST" ? await request.text() : "";
-    if (this.gone) return new Response("This visitor's data was erased.", { status: 410, headers: { "X-Panopti-Gone": "1" } });
-
     if (url.pathname.startsWith("/__dev/")) return this.dev(url);
+    if (this.gone) return new Response("This visitor's data was erased.", { status: 410, headers: { "X-Panopti-Gone": "1" } });
 
     this.load();
     this.lastActive = nowTs();
@@ -244,11 +280,15 @@ export class Visitor extends DurableObject {
     if (out.erase) {
       await this.deleteEverything();
       this.gone = true;
+      await this.markErased();
       return out.res;
     }
-    // The page's last batch before it is hidden or closed is marked `final`: write now.
+    // The page's last batch before it is hidden or left is marked `final`: write now. A POST
+    // that arrives just after it (a batch that was still on its way) is written at once too.
     const last = method === "POST" && url.pathname === "/api/observe" && body.final === 1;
-    this.scheduleFlush(!!out.urgent || last, method === "POST");
+    const late = method === "POST" && Date.now() - this.finalAt < LATE_MS;
+    if (last) this.finalAt = Date.now();
+    this.scheduleFlush(!!out.urgent || last || late, method === "POST");
     return out.res;
   }
 
@@ -270,7 +310,7 @@ export class Visitor extends DurableObject {
         case "/api/rights/sar.pdf": return { res: html(sarPage()) };
         case "/api/rights/sar.json": return this.sarJson();
         case "/api/rights/informed": return { res: J(this.informed()) };
-        case "/api/ad": return { res: J(this.ad()) };
+        case "/api/ad": return { res: J(this.ad()), urgent: true };
         case "/api/rewards": return { res: J(this.rewardsPayload()) };
         case "/privacy": return { res: html(this.policy("privacy")) };
         case "/terms": return { res: html(this.policy("terms")) };
@@ -358,7 +398,7 @@ export class Visitor extends DurableObject {
       this.st.addEvent("token_opened", tid);
       this.st.recordSignals([["token.opened", d.name]], MAX_SIGNAL_KEYS);
     }
-    return { res: jsonResponse({ ...d, envelope: this.envelope() }) };
+    return { res: jsonResponse({ ...d, envelope: this.envelope() }), urgent: true };
   }
 
   device(body) {
@@ -380,7 +420,7 @@ export class Visitor extends DurableObject {
     }
     this.st.saveDevice(dev, n.ip ?? null);
     this.st.addEvent("device_fingerprinted", str(body.fingerprintId === undefined ? "" : body.fingerprintId));
-    return { res: jsonResponse(this.envelope()) };
+    return { res: jsonResponse(this.envelope()), urgent: true };
   }
 
   // The firehose. The browser reports signals as bare keys and values; the sentences are
@@ -428,17 +468,27 @@ export class Visitor extends DurableObject {
       }
     }
     return { ...this.envelope(since), refused,
-      reason: restricted ? PAUSE_SIGNAL : (stopped && refused ? STOP_SIGNAL : null) };
+      reason: restricted ? PAUSE_SIGNAL : (stopped && refused ? STOP_SIGNAL : null), started: this.started() };
   }
 
-  // /api/feed, plus (added for hosting) the points meter, and the whole panel when the log
-  // moved or the page asks for it. The page used to poll /api/rewards and /api/state for these.
+  // When the visitor's current session began. /api/feed and /api/observe return it: a page that
+  // sees it change without having asked (the data was deleted after 7 days, or another tab reset
+  // it, switched version or used erasure) reloads, so it starts as a first visit instead of
+  // carrying on silently.
+  started() {
+    return (this.st.getSession() || {}).created ?? null;
+  }
+
+  // /api/feed, plus (added for hosting) the points meter, the whole panel when the log moved or
+  // the page asks for it, and when the session started (see started()). The page used to poll
+  // /api/rewards and /api/state for these.
   feed(q) {
     const since = toInt(q.get("since") || 0);
     const total = this.st.countObservations();
     if (!q.has("known")) return { feed: this.st.getObservations(120, since), total };
     const known = toInt(q.get("known"), -1);
-    const out = { feed: known < 0 ? this.st.getObservations(120, since) : [], total, rewards: this.rewardsPayload() };
+    const out = { feed: known < 0 ? this.st.getObservations(120, since) : [], total, rewards: this.rewardsPayload(),
+      started: this.started() };
     if (q.get("env") === "1" || (known >= 0 && known !== total)) out.envelope = this.envelope();
     return out;
   }
@@ -504,7 +554,7 @@ export class Visitor extends DurableObject {
     if (op === "add" && !truthy((this.st.getSession() || {}).restricted)) {
       this.st.bumpViews({ [tid]: { v: 1, d: 0 } }, PRODUCTS);
     }
-    return { res: jsonResponse(this.envelope()) };
+    return { res: jsonResponse(this.envelope()), urgent: true };
   }
 
   // v1 writes every keystroke straight to the database. v2 waits for submit.
@@ -513,7 +563,7 @@ export class Visitor extends DurableObject {
     if ((row.version || 1) !== 1 || truthy(row.erased)) return { res: jsonResponse({ ignored: true }) };
     const value = body.value === undefined || body.value === null ? "" : str(body.value);
     this.st.saveIdentityPartial(str(body.field ?? ""), value, "keystroke capture, before submit");
-    return { res: jsonResponse(this.envelope()) };
+    return { res: jsonResponse(this.envelope()), urgent: true };
   }
 
   wallet(body) {
@@ -521,7 +571,7 @@ export class Visitor extends DurableObject {
     this.st.setSession({ wallet: addr });
     this.st.linkWallet(addr, this.st.getIdentity().name ?? null);
     this.st.addEvent("wallet_connected", addr.slice(0, 12));
-    return { res: jsonResponse(this.envelope()) };
+    return { res: jsonResponse(this.envelope()), urgent: true };
   }
 
   // A real checkout against a fake shop: nothing is charged, everything is logged.
@@ -824,7 +874,7 @@ export class Visitor extends DurableObject {
       st.addObservation("ad.clicked", narrate.render("ad.clicked", ad.advertiser, `$${fmtFixed(rev, 2)}`)[0], 3);
     }
     return { res: jsonResponse({ ...this.envelope(), summary: this.adPayload(), revenue: rev,
-      points_awarded: targeted ? PTS["ad conversion"] : 0, advertiser: ad.advertiser, reason: why }) };
+      points_awarded: targeted ? PTS["ad conversion"] : 0, advertiser: ad.advertiser, reason: why }), urgent: true };
   }
 
   redeem(body) {
@@ -875,7 +925,8 @@ export class Visitor extends DurableObject {
         if (r.name.startsWith("_cf_") || r.name.startsWith("sqlite_")) continue;
         tables[r.name] = this.ctx.storage.sql.exec(`SELECT COUNT(*) AS n FROM "${r.name.replace(/"/g, '""')}"`).one().n;
       }
-      return J({ rowsWritten: this.st.rowsWritten, writtenBy: this.st.writtenBy, flushes: this.flushes, dirty: this.st.hasDirty(),
+      return J({ gone: this.gone, instanceAt: this.instanceAt, erased: this.readMeta().erased ?? null,
+        rowsWritten: this.st.rowsWritten, writtenBy: this.st.writtenBy, flushes: this.flushes, dirty: this.st.hasDirty(),
         persistOk: this.persistOk, lastActive: this.lastActive, savedActive: this.savedActive,
         lastPostAt: this.lastPostAt, dirtySince: this.dirtySince, now: Date.now(),
         alarm: await this.ctx.storage.getAlarm(), tables, memory: this.st.tableCounts() });
@@ -891,13 +942,14 @@ export class Visitor extends DurableObject {
       return J({ evicted: true });
     }
     if (op === "age") {
-      // Pretend the visitor was last active `days` days ago.
+      // Pretend the visitor was last active `days` days ago (for an erased visitor: erased then).
       const days = Number(url.searchParams.get("days") || 8);
       this.flush();
       const t = nowTs() - days * 86400;
       this.lastActive = t;
       this.savedActive = t;
       if (this.st && this.persistOk) this.writeMeta("lastActive", t);
+      if (this.readMeta().erased !== undefined) this.ctx.storage.sql.exec("UPDATE _meta SET v = ? WHERE k = 'erased'", String(t));
       return J({ lastActive: t });
     }
     if (op === "alarm") {
